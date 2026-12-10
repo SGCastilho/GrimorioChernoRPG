@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>Wiki de mundos · Grimório Cherno RPG</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/wiki/css/wiki.css">
+  <script type="module" src="/wiki/js/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="wordmark" href="/#/home">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" aria-hidden="true">
+          <path d="M16 2 28 9V23L16 30 4 23V9Z" stroke-width="1.4"/>
+          <path d="M16 2V30M4 9 28 23M28 9 4 23" opacity=".65"/>
+        </svg>
+        <span class="brand-name">Grimório</span>
+      </a>
+      <a class="back" href="/#/home"><span aria-hidden="true">←</span> Voltar ao compêndio</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="atlas" aria-labelledby="title">
+      <p class="kicker">Cherno RPG</p>
+      <h1 id="title">Wiki de mundos</h1>
+      <p>Escolha um mundo para consultar sua história.</p>
+    </section>
+    <section aria-labelledby="world-title" class="worlds">
+      <div class="section-title">
+        <h2 id="world-title">Mundos públicos</h2>
+        <nav id="paging" aria-label="Páginas de mundos" hidden>
+          <button id="prev" type="button" aria-label="Página anterior">←</button>
+          <span id="page"></span>
+          <button id="next" type="button" aria-label="Próxima página">→</button>
+        </nav>
+      </div>
+      <div id="notice" role="status">Carregando mundos…</div>
+      <noscript>Ative o JavaScript para consultar a Wiki.</noscript>
+      <button id="retry" type="button" hidden>Tentar novamente</button>
+      <div id="choices" role="group" aria-labelledby="world-title"></div>
+    </section>
+    <section class="catalog" aria-labelledby="catalog-title" aria-live="polite">
+      <svg viewBox="0 0 48 48" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="none" aria-hidden="true">
+        <path d="M24 15Q15 9 5 11V36Q15 34 24 40Q33 34 43 36V11Q33 9 24 15V40M10 17L18 19M10 23L18 25M30 19L38 17M30 25L38 23"/>
+      </svg>
+      <div>
+        <p class="kicker">Catálogo de entidades</p>
+        <h2 id="catalog-title">Em preparação</h2>
+        <p id="description">Os registros de cada mundo ficarão disponíveis aqui.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

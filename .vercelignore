@@ -1,0 +1,15 @@
+# Material de operação e credenciais locais ficam fora do envio pela CLI.
+.env*
+**/.env*
+.git/
+.codex/
+.agents/
+dist-site/
+docs/
+tests/
+supabase/
+AGENTS.md
+*.zip
+node_modules/
+tools/smoke-wiki.mjs
+tools/wiki-*.sql

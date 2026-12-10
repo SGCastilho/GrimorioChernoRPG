@@ -1,3 +1,16 @@
+## 6.0.0 — Wiki Foundation — Etapa B
+
+- Isola a sessão HTTPS do Preview, restringe a saída estática do site e adiciona testes do SDK e da auditoria de privilégios.
+- Aplica a migration inicial no Supabase dedicado à homologação. Confirma cinco tabelas vazias, RLS e grants, leitura pelas APIs e estado vazio na Wiki local.
+- Valida a visibilidade dos quatro estados de mundo, o bloqueio do acesso direto pelo gateway com JWT de usuário e a limpeza da carga temporária.
+- Documenta a configuração de homologação, a sondagem de leitura do Supabase e a proposta da Functional Wiki 6.1.0. [Registro da Etapa B](docs/wiki/HOMOLOGATION-6.0.0.md).
+
+## 6.0.0 — Wiki Foundation — Etapa A (experimental, sem publicação)
+
+- Introduz `/wiki` com seleção de mundos, APIs públicas e administrativas de leitura, migração PostgreSQL e testes locais. A Wiki vem desativada.
+- Reutiliza a sessão do Grimório Admin e separa os dados da Wiki do fluxo Git-backed. Corrige o retorno ao compêndio em `/` no servidor local.
+- Mantém o compêndio em 5.70.0 e as versões do Foundry. A homologação da infraestrutura fica para a Etapa B. Consulte [o guia da Wiki](docs/wiki/SETUP.md).
+
 ## 5.69.1
 
 ## 5.70.0 — Alquimista FMA e Especializações Modulares

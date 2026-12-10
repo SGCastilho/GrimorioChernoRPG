@@ -92,7 +92,11 @@ export const SPELL_REPOSITORY_FILES = Object.freeze([...SPELL_CONTENT_FILES, 'ma
 export const ALLOWED_REPOSITORY_FILES = new Set([...REPOSITORY_FILES, ...METADATA_REPOSITORY_FILES, ...FEAT_REPOSITORY_FILES, ...RACE_REPOSITORY_FILES, ...SPELL_REPOSITORY_FILES]);
 
 export const isProduction = () => process.env.VERCEL_ENV === 'production';
-export const cookieName = () => isProduction() ? '__Host-grimorio_admin' : 'grimorio_admin_dev';
+export function cookieName() {
+  if (isProduction()) return '__Host-grimorio_admin';
+  if (process.env.VERCEL_ENV === 'preview') return '__Host-grimorio_admin_preview';
+  return 'grimorio_admin_dev';
+}
 
 export function writeMode() {
   return process.env.GRIMORIO_ADMIN_WRITE_MODE === 'github' && isProduction() ? 'github' : 'mock';

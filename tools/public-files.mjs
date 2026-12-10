@@ -1,0 +1,14 @@
+// Arquivos estáticos do site e recursos distribuíveis do módulo Foundry.
+export const publicDirectories = ['admin', 'assets', 'css', 'data', 'foundry', 'js', 'wiki'];
+export const publicRootFiles = ['index.html', 'manifest.json'];
+
+export function isPublicFile(relative) {
+  if (/[\\:\x00-\x1f]/.test(relative) || relative.split('/').some(part =>
+    !part || part.startsWith('.') || /[. ]$/.test(part))) return false;
+  if (publicRootFiles.includes(relative)) return true;
+  return /^(?:admin\/index\.html|wiki\/(?:index\.html|atlas\.svg|css\/[\w-]+\.css|js\/[\w-]+\.js))$/.test(relative)
+    || /^(?:js|data)\/.+\.js$/.test(relative)
+    || /^css\/.+\.css$/.test(relative)
+    || /^assets\/.+\.(?:png|jpe?g|webp|gif|svg|woff2?)$/i.test(relative)
+    || /^foundry\/grimorio-importer\/(?:module\.json|README\.md|scripts\/.+\.js|templates\/.+\.hbs|lang\/.+\.json|styles\/.+\.css|packs\/.+\.(?:ldb|log|db|json))$/.test(relative);
+}

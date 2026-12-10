@@ -1,0 +1,36 @@
+# Arquitetura e contratos HTTP
+
+## Fluxo
+
+`/wiki` entrega HTML estático. `wiki/js/app.js` controla seleção e estados. `api.js` usa fetch de mesma origem, sem cookie, para obter a primeira página e navegar. O status é uma sondagem opcional. A tela solicita diretamente a lista, evitando uma viagem extra. A página não consome o registro de D&D.
+
+Duas funções Node com exports por método preservam a separação entre leitores e administração. Os módulos em `api/_lib/wiki/` não são funções individuais. `config` valida o ambiente na requisição. `authorization` usa o Admin. `validation` restringe parâmetros. `service` coordena o repositório, `serialize` projeta campos permitidos e `errors` padroniza falhas em conjunto com `json` e `safe` do Admin.
+
+`repository` seleciona uma implementação explícita com `listPublicWorlds`, `listAdminWorlds` e `check`. O adaptador Supabase usa o cliente oficial em `database` e a Data API. Não guarda estado de usuário. Não segue redirecionamentos e limita cada fetch a cinco segundos sem repetição automática. O mock usa registros fictícios em memória. Nenhum adaptador grava no Git.
+
+## Rotas
+
+Todas as respostas dos handlers são JSON UTF-8, com `Cache-Control: no-store, private`. Consultas aceitam apenas os parâmetros indicados, sem repetições. Não há escrita de conteúdo.
+
+| Método e caminho | Permissão | Sucesso 200 |
+| --- | --- | --- |
+| `GET /api/wiki/public?op=status` | Pública | `{"ok":true,"available":false}` quando desligada. true indica configuração válida, sem abrir conexão. |
+| `GET /api/wiki/public?op=worlds` | Pública | Lista paginada apenas de publicados. Cada item contém slug, name e description. |
+| `GET /api/wiki/admin` | Sessão Admin | Lista paginada dos quatro estados. Acrescenta id, status e updatedAt a cada item. |
+| `POST /api/wiki/admin` | Sessão, Origin igual à origem da requisição e X-CSRF-Token | Diagnóstico sem corpo e sem parâmetros. Lê até um id mesmo em tabela vazia. Em Supabase retorna `{"ok":true,"mode":"supabase","connected":true}` apenas após sucesso. Em mock retorna `{"ok":true,"mode":"mock","connected":false}`. |
+
+As duas listas aceitam `page` (1 a 10000, padrão 1) e `limit` (1 a 50, padrão 20), inteiros decimais sem zeros iniciais. Ordenação por slug ascendente. O repositório filtra **antes** de aplicar o intervalo e busca uma linha extra. O serviço calcula hasMore e descarta a linha adicional. Nenhum total global é serializado. Uma página sem linhas retorna 200.
+
+```json
+{"ok":true,"worlds":[],"page":1,"limit":20,"hasMore":false}
+```
+
+Erros controlados seguem `{"ok":false,"error":{"code":"WIKI_UNAVAILABLE","message":"A Wiki está indisponível no momento."}}`. Parâmetro inválido resulta em 400 INVALID_QUERY, sessão inválida ou expirada em 401 UNAUTHENTICATED, origem ou CSRF incorretos em 403 INVALID_ORIGIN ou INVALID_CSRF. Admin sem configuração retorna 503 ADMIN_NOT_CONFIGURED. Configuração inválida, lista desativada ou falha de banco retornam 503 WIKI_UNAVAILABLE sem causa interna. Falha imprevista no handler usa 500 INTERNAL_ERROR. Métodos sem export são recusados pelo servidor (405 local). Não dependa do corpo de erros da plataforma.
+
+## Evolução
+
+No Preview da Etapa B, as funções seguem em api/ e os arquivos estáticos vêm de dist-site, montado por `npm run build:static`. A lista de arquivos públicos é compartilhada com o servidor local. As Functions administrativas continuam incluindo o manifesto e os dados para leitura no servidor. O diagnóstico de banco e os testes de aceite estão descritos no [registro de homologação](HOMOLOGATION-6.0.0.md).
+
+Uma mutação futura deve validar sessão, origem e CSRF antes de acessar o repositório, limitar o corpo com readJson do Admin, validar campos por operação e conferir permissão sobre o mundo. Mudanças correlacionadas exigem transação e verificação de concorrência. Um novo acesso ao banco exige migration de privilégios e teste negativo. Não ofereça uma API genérica que aceite tabela, coluna, filtro SQL ou caminho do cliente.
+
+O Admin usa History API e o compêndio usa fragmentos. A única nova reescrita é de /wiki para /wiki/index.html. Recursos locais usam caminhos absolutos por módulo. Não há roteador global novo. Veja [configuração](SETUP.md) e [segurança](SECURITY.md).

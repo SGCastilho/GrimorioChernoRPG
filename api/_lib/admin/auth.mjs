@@ -1,6 +1,6 @@
 import { createHash, createHmac, randomBytes, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
-import { authConfig, cookieName, isProduction } from './config.mjs';
+import { authConfig, cookieName } from './config.mjs';
 import { fail } from './errors.mjs';
 
 const scrypt = promisify(scryptCallback);
@@ -8,6 +8,7 @@ const SESSION_SECONDS = 8 * 60 * 60;
 const SCRYPT = Object.freeze({ N: 16384, r: 8, p: 1, length: 64 });
 const encode = value => Buffer.from(value).toString('base64url');
 const sign = (value, secret) => createHmac('sha256', secret).update(value).digest();
+const signSession = (body, secret) => sign(process.env.VERCEL_ENV === 'preview' ? 'preview:' + body : body, secret);
 const same = (left, right) => left.length === right.length && timingSafeEqual(left, right);
 
 export async function hashPassword(password, salt = randomBytes(16)) {
@@ -57,7 +58,7 @@ export function createSession(now = Date.now()) {
     av: authVersion(passwordHash)
   };
   const body = encode(JSON.stringify(payload));
-  return { token: `${body}.${encode(sign(body, sessionSecret))}`, payload };
+  return { token: `${body}.${encode(signSession(body, sessionSecret))}`, payload };
 }
 
 export function parseCookies(header = '') {
@@ -74,7 +75,7 @@ export function authenticate(request, now = Date.now()) {
     if (!token) throw new Error('missing');
     const [body, signature, extra] = token.split('.');
     if (!body || !signature || extra !== undefined) throw new Error('format');
-    const expectedSignature = sign(body, sessionSecret);
+    const expectedSignature = signSession(body, sessionSecret);
     const actualSignature = Buffer.from(signature, 'base64url');
     if (!same(expectedSignature, actualSignature)) throw new Error('signature');
     const payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
@@ -98,7 +99,7 @@ export function verifyCsrf(request, payload) {
 
 export function sessionCookie(token, maxAge = SESSION_SECONDS) {
   const parts = [`${cookieName()}=${token}`, 'Path=/', 'HttpOnly', 'SameSite=Strict', `Max-Age=${maxAge}`];
-  if (isProduction()) parts.push('Secure');
+  if (cookieName().startsWith('__Host-')) parts.push('Secure');
   return parts.join('; ');
 }
 
