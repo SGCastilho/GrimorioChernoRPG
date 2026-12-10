@@ -1,3 +1,16 @@
+## 6.1.0 — Functional Wiki (prévia experimental, sem publicação)
+
+- Implementa gerenciamento de mundos, tipos e entidades, editor de texto simples, rascunhos e publicação explícita; catálogo público com pesquisa, filtro, cards/lista e páginas compartilháveis.
+- Adiciona migration incremental com RPCs restritas, publicação transacional, controle de concorrência e projeções públicas explícitas; mantém as duas funções serverless existentes.
+- A prévia local utiliza mock volátil; Supabase/PostgREST e Vercel Preview ainda dependem de homologação. Compêndio e Foundry mantêm versões e dados existentes.
+- Consulte [o relatório da prévia](docs/wiki/IMPLEMENTATION-REPORT-6.1.0-PREVIEW.md).
+
+## 6.0.0 — Wiki Foundation — Etapa A (experimental, sem publicação)
+
+- Introduz `/wiki` com seleção de mundos, APIs públicas e administrativas de leitura, migração PostgreSQL e testes locais. A Wiki vem desativada.
+- Reutiliza a sessão do Grimório Admin e separa os dados da Wiki do fluxo Git-backed. Corrige o retorno ao compêndio em `/` no servidor local.
+- Mantém o compêndio em 5.70.0 e as versões do Foundry. A homologação da infraestrutura fica para a Etapa B. Consulte [o guia da Wiki](docs/wiki/SETUP.md).
+
 ## 5.69.1
 
 ## 5.70.0 — Alquimista FMA e Especializações Modulares

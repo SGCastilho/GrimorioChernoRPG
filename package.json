@@ -10,6 +10,7 @@
     "admin:hash-password": "node tools/hash-admin-password.mjs",
     "admin:dev": "node --env-file-if-exists=.env.local tools/dev-admin-server.mjs",
     "test:admin": "node --test --test-concurrency=1 tests/admin/*.test.mjs",
+    "test:wiki": "node --test --test-concurrency=1 tests/wiki/*.test.mjs",
     "test:foundry": "node foundry/grimorio-importer/tests/run-all.mjs",
     "validate:admin": "node tools/validate-admin-5.70.0.mjs",
     "validate": "node tools/validate-project.js && node tools/validate-paraprismatic-content-5.70.0.js && node tools/validate-paraprismatic-spells-5.70.0.js && node tools/validate-advanced-weapon-masteries-5.70.0.js && node tools/validate-race-collapsibles-5.70.0.js && node tools/validate-alchemist-fma-5.70.js && npm run validate:race-build && node tools/validate-foundry-class-bundle.js && node tools/validate-deep-links-5.39.js && npm run test:foundry && npm run test:admin && npm run validate:admin",
@@ -20,6 +21,10 @@
     "test:foundry-rc": "node foundry/grimorio-importer/tests/validate-release-rc-013.mjs && node foundry/grimorio-importer/tests/validate-release-homologation-013.mjs && node foundry/grimorio-importer/tests/validate-race-actor-013.mjs && node foundry/grimorio-importer/tests/validate-race-automation-013.mjs && node foundry/grimorio-importer/tests/validate-race-materializer-013.mjs && node foundry/grimorio-importer/tests/validate-race-preflight-013.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.120.0",
     "acorn": "8.18.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3"
   }
 }

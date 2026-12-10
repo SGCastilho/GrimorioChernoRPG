@@ -1,0 +1,25 @@
+# Segurança e privacidade
+
+## Fronteiras atuais
+
+1. A flag começa desligada. A página estática só fornece estrutura e recursos. Nenhum dado privado está embutido nela. O cliente usa credenciais omitidas, texto literal e apenas o endpoint público.
+2. Um cookie válido não amplia consultas públicas. A consulta inclui `status = published` antes da ordenação e do intervalo. A resposta só contém slug, nome e descrição, além dos metadados de paginação. Uma linha inesperada ou um valor não textual interrompe a operação. Campos de mundo publicado são públicos por definição. Nunca grave segredos na descrição.
+3. O administrador atual tem escopo global. A função administrativa valida a sessão existente antes de consultar configuração e banco. GET recusa origem divergente se informada. Métodos de comando exigem Origin e X-CSRF-Token vinculado à sessão. O POST atual só diagnostica conectividade. O login, as regras de expiração, a assinatura e os cookies continuam sob controle do Admin.
+4. A Data API não concede acesso direto aos papéis anon e authenticated. Todas as tabelas têm RLS sem políticas permissivas. A chave secreta do Supabase pode ignorar RLS. A migration revoga grants automáticos e permite a service_role ler somente seis colunas de worlds. A chave ainda pode ter privilégios em outros objetos do projeto. Isole o projeto, restrinja acesso operacional e mantenha a verificação de autorização no servidor.
+5. O servidor não devolve host, chave, metadados de banco ou texto do SDK. O diagnóstico distingue simulação de conexão confirmada. Respostas JSON têm no-store e private. A CSP local e a configuração Vercel restringem scripts e conexões à origem, impedem enquadramento e desabilitam objetos e formulários na Wiki.
+
+## Extensões obrigatórias antes de novas leituras
+
+- Resolver permissão e mundo antes de cada consulta. Itens inexistentes e inacessíveis devem ter resposta pública indistinguível. Não entregar uma lista completa ao navegador para filtragem. Aplicar a mesma projeção a pesquisa, facetas, paginação, contagens, links, autocompletar e mensagens.
+- Exigir publicação do mundo e da entidade, revisão apontada e aprovada, tipo visível e campos autorizados. Nunca incluir notas, versões de trabalho ou referências internas não resolvidas. Validar referências estruturadas e bloquear HTML arbitrário. Autores precisam revisar também segredos escritos em texto livre.
+- Para relações, conferir permissão de ambos os extremos, tipo, vínculo, descrição e reciprocidade. Não expor nem mesmo um identificador, rótulo ou contador de um alvo secreto.
+- Armazenar originais e derivados em buckets privados com políticas restritivas. Autorizar cada leitura e emitir URLs assinadas de curta duração somente após validar visibilidade. Não gravar URLs assinadas no conteúdo ou em cache compartilhado.
+- Exigir transação para aprovação, mudança de visibilidade e revisão de vínculos. Adicionar proteção contra conflitos, limitação de frequência e trilha de auditoria antes de liberar escrita ou tráfego público sustentado.
+
+## Operação
+
+Mantenha os segredos separados por ambiente. Não publique .env, saída de supabase status, dumps, cookies ou cabeçalhos de autenticação. Se houver suspeita de vazamento, desative a Wiki no ambiente afetado, revogue ou rotacione a chave comprometida, revise acessos e restaure o serviço somente após nova validação. Desligar a flag por si só não revoga chaves. Use [a referência de chaves](https://supabase.com/docs/guides/getting-started/api-keys) e [o guia de RLS](https://supabase.com/docs/guides/database/postgres/row-level-security).
+
+## Prévia funcional 6.1.0
+
+As RPCs `SECURITY DEFINER` não são executáveis por `anon`, `authenticated` ou PUBLIC. `service_role` mantém os grants diretos de leitura já existentes e recebe somente execução das RPCs; a chave é um segredo elevado do servidor. A API pública não aceita flags administrativas, consulta exclusivamente revisões aprovadas e aplica uma segunda allowlist de campos. A API administrativa exige sessão e CSRF para comandos. O texto é exibido literalmente via DOM textContent. SQL e HTTP foram validados localmente; PostgREST, gateway, Preview e cookies HTTPS ainda não. Nunca habilitar Production com base apenas nesses testes.

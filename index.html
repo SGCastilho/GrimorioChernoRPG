@@ -34,6 +34,7 @@
     <button class="search-trigger" onclick="openPalette()" aria-label="Buscar no grimório">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span class="search-label">Buscar no grimório…</span><span class="kbd"><span>Ctrl</span><span>K</span></span>
     </button>
+    <a id="wiki-entry" class="search-trigger" href="/wiki" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 6C8 3 5 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-6-1-10 2zm0 0v15"/></svg><span class="search-label">Wiki de mundos</span></a>
     <nav class="nav" id="navContent"></nav>
     <div class="sidebar-footer">
       <button class="icon-btn" onclick="navigate('classes')" aria-label="Classes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="footer-label">Classes</span></button>
@@ -162,5 +163,6 @@
 <script src="js/exporters/foundry-class-export-ui.js"></script>
 <script src="js/exporters/foundry-feat-export-ui.js"></script>
 <script src="js/exporters/foundry-race-export-ui.js"></script>
+<script src="js/wiki-entry.js" defer></script>
 </body>
 </html>

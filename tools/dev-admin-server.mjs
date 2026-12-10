@@ -1,13 +1,16 @@
 #!/usr/bin/env node
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const port = Number(process.env.PORT || 3000);
-process.env.VERCEL_ENV = 'development';
+const { headers } = JSON.parse(readFileSync(path.join(root, 'vercel.json'), 'utf8'));
+const wikiHeaders = headers.find(rule => rule.source === '/wiki/:path*').headers;
 const functions = new Map([
+  ['/api/wiki/public', await import('../api/wiki/public.mjs')],
+  ['/api/wiki/admin', await import('../api/wiki/admin.mjs')],
   ['/api/admin/login', await import('../api/admin/login.mjs')],
   ['/api/admin/logout', await import('../api/admin/logout.mjs')],
   ['/api/admin/session', await import('../api/admin/session.mjs')],
@@ -54,13 +57,14 @@ function sendWebResponse(result, response) {
   return result.arrayBuffer().then(buffer => response.end(Buffer.from(buffer)));
 }
 
-createServer(async (request, response) => {
+async function handleRequest(request, response) {
   try {
     const url = new URL(request.url, `http://${request.headers.host || `localhost:${port}`}`);
     const api = functions.get(url.pathname);
     if (api) {
       const handler = api[request.method || 'GET'];
       if (!handler) {
+        response.setHeader('Cache-Control', 'no-store, private');
         response.writeHead(405, { Allow: Object.keys(api).filter(key => /^[A-Z]+$/.test(key)).join(', ') });
         response.end('Método não permitido');
         return;
@@ -69,8 +73,11 @@ createServer(async (request, response) => {
       return;
     }
     let relative = decodeURIComponent(url.pathname).replace(/^\/+/, '');
-    if (!relative || relative === 'admin' || relative.startsWith('admin/')) relative = relative === 'admin/index.html' ? relative : 'admin/index.html';
-    if (relative.startsWith('api/') || relative.split('/').some(part => part.startsWith('.'))) {
+    if (!relative) relative = 'index.html';
+    if (relative === 'admin' || relative.startsWith('admin/')) relative = 'admin/index.html';
+    if (relative === 'wiki' || relative === 'wiki/') relative = 'wiki/index.html';
+    if (/^(api|supabase|node_modules|tests)\//i.test(relative) || /[\\:\0]/.test(relative)
+        || relative.split('/').some(part => part.startsWith('.') || /[. ]$/.test(part))) {
       response.writeHead(404);
       response.end('Não encontrado');
       return;
@@ -82,6 +89,9 @@ createServer(async (request, response) => {
       return;
     }
     response.setHeader('Content-Type', mime[path.extname(absolute).toLowerCase()] || 'application/octet-stream');
+    if (relative.startsWith('wiki/')) {
+      for (const { key, value } of wikiHeaders) response.setHeader(key, value);
+    }
     if (relative.startsWith('admin/') || relative.startsWith('js/admin/') || relative === 'css/admin.css') response.setHeader('Cache-Control', 'no-store');
     createReadStream(absolute).pipe(response);
   } catch (error) {
@@ -89,7 +99,17 @@ createServer(async (request, response) => {
     if (!response.headersSent) response.writeHead(500);
     response.end('Erro interno');
   }
-}).listen(port, '127.0.0.1', () => {
-  console.log(`Grimório Admin local: http://127.0.0.1:${port}/admin`);
-  console.log('Modo de escrita efetivo: mock');
-});
+}
+
+export function createDevServer() {
+  process.env.VERCEL_ENV = 'development';
+  return createServer(handleRequest);
+}
+
+if (path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  createDevServer().listen(port, '127.0.0.1', () => {
+    console.log(`Grimório Admin local: http://127.0.0.1:${port}/admin`);
+    console.log(`Wiki local: http://127.0.0.1:${port}/wiki`);
+    console.log('Modo de escrita do Admin: mock');
+  });
+}

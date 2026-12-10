@@ -1,0 +1,16 @@
+# Decisões da 6.0.0 — Etapa A
+
+| Decisão | Justificativa e consequência |
+| --- | --- |
+| Isolar /wiki e manter o frontend modular | Evita conflito com fragmentos do compêndio e rotas do Admin. Retorno por /#/home. Sem link global para a área experimental enquanto desativada. |
+| Manter pacote, lock, manifesto e APP_VERSION em 5.70.0 | Validadores da versão estável exigem sincronismo. A identificação da 6.0.0 experimental fica no changelog, na documentação e na branch. Sem release, tag ou mudança no Importer. |
+| Duas funções com quatro operações | Separação entre superfície pública e privada. Nove entradas existentes mais duas ficam dentro do limite conservador de 12 sem framework. Conferir o plano real antes de ampliar. |
+| Diagnóstico via POST protegido e sem escrita | Testa autorização de comandos e o acesso à tabela, sem criar um CRUD ou expor a configuração. O status público não sonda o banco. |
+| Reusar a sessão administrativa | Mantém o cookie, a proteção CSRF e o login existentes. world_members fica para a definição de usuários e escopos. |
+| SDK oficial no servidor, somente chaves sb_secret_ | Evita credenciais de banco no frontend e conexões SQL persistentes por função. A instalação aceita a origem padrão do projeto hospedado ou loopback em desenvolvimento. Domínio personalizado demanda revisão. |
+| Cinco tabelas iniciais | O recorte permite demonstrar isolamento, privacidade e snapshots. Adiar campos, mídias, classificações, vínculos e membros evita fixar contratos de editores e identidades ainda não definidos. |
+| FKs compostas e revisão aprovada imutável | UUID sozinho não prova pertencimento ao mundo. O banco rejeita vínculos cruzados e publicação de um rascunho. |
+| PostgreSQL embarcado no teste | Executa SQL e verificações reais de privilégios sem exigir Docker. Não cobre o gateway, PostgREST ou a infraestrutura hospedada. |
+| Corrigir a raiz local | O servidor anterior fazia / abrir o Admin. A nova separação permite testar a viagem de volta ao compêndio e preserva /admin e descendentes. |
+
+Reabrir decisões em caso de mudança do contrato do Admin, do plano da Vercel, do modelo de autorização ou dos requisitos editoriais. Registrar impactos e evidências antes de ampliar privilégios.
