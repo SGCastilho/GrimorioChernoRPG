@@ -66,6 +66,7 @@
     sidebar.classList.toggle('open',value);
     document.body.classList.toggle('sidebar-mobile-open',value);
     sidebar.setAttribute('aria-hidden',value?'false':'true');
+    document.querySelector('#openMenu')?.setAttribute('aria-expanded',String(value));
     if(value){
       const close=sidebar.querySelector('.sidebar-mobile-close');
       window.setTimeout(()=>close?.focus({preventScroll:true}),20);
@@ -167,7 +168,7 @@
         if(event.detail>0)window.requestAnimationFrame(()=>actionable.blur?.());
         return;
       }
-      if(actionable.classList.contains('sidebar-mobile-close'))return;
+      if(actionable.matches('.sidebar-mobile-close,[aria-controls="classNavItems"]'))return;
       window.setTimeout(()=>setMobileOpen(false),0);
     });
 

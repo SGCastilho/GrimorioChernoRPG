@@ -234,41 +234,6 @@ function classSourceLine(c) {
   return '<div class="source-line class-source-line"><span>' + esc(c.source.title) + '</span><span>' + esc(c.source.chapter) + '</span><span>p. ' + esc(c.source.pages) + '</span></div>';
 }
 
-renderNav = function() {
-  const nav = document.getElementById('navContent');
-  const activeSubclass = route.view === 'subclass' ? getSubclass(route.id) : null;
-  const activeClassId = route.view === 'class' ? route.id : activeSubclass?.classId;
-  const navA=(view,id,label,iconHtml,active=false,style='',extra={})=>'<a href="'+attr(routeHref(view,id,extra))+'" data-grimorio-route class="nav-item '+(active?'active':'')+'" style="'+style+'">'+iconHtml+'<span class="nav-label">'+label+'</span></a>';
-  let html = '<div class="nav-section"><div class="nav-title">Início</div>'
-    +(window.GRIMORIO_STATIC_NAV||[]).map(entry=>navA(entry.view,null,entry.label,entry.icon,entry.activeViews.includes(route.view))).join('')
-    +'</div>';
-  html += '<div class="nav-section"><div class="nav-title">Classes <span class="count">' + allClasses().length + '</span></div>';
-
-  allClasses().forEach(c => {
-    const active = activeClassId === c.id;
-    html += '<a href="'+attr(routeHref('class',c.id))+'" data-grimorio-route class="nav-item ' + (route.view === 'class' && route.id === c.id ? 'active' : '') + '" style="' + (active ? 'color:' + attr(c.color) : '') + '"><span class="nav-sigil" style="color:' + attr(c.color) + '">' + sigil(c.sigilKey || 'book') + '</span><span class="nav-label">' + esc(c.name) + '</span><span class="nav-subcount">' + subclassesOf(c.id).length + '</span></a>';
-    if (active) {
-      subclassesOf(c.id).forEach(s => {
-        html += '<a href="'+attr(routeHref('subclass',s.id,{classId:c.id}))+'" data-grimorio-route class="nav-item sub ' + (route.view === 'subclass' && route.id === s.id ? 'active' : '') + '"><span class="nav-sigil" style="color:' + attr(c.color) + '"></span><span class="nav-label">' + esc(s.name) + '</span></a>';
-      });
-    }
-  });
-
-  const pendingParents = allSubclasses().filter(s => s.pendingParent && !getClass(s.classId));
-  if (pendingParents.length) {
-    html += '</div><div class="nav-section"><div class="nav-title">Subclasses sem classe-base <span class="count">' + pendingParents.length + '</span></div>';
-    pendingParents.forEach(s => {
-      html += '<a href="'+attr(routeHref('subclass',s.id,{classId:s.classId}))+'" data-grimorio-route class="nav-item sub ' + (route.view === 'subclass' && route.id === s.id ? 'active' : '') + '"><span class="nav-sigil" style="color:#9d465b">' + sigil('book') + '</span><span class="nav-label">' + esc((s.parentClassName || s.classId) + ' · ' + s.name) + '</span></a>';
-    });
-  }
-
-  html += '</div><div class="nav-section"><div class="nav-title">Magias <span class="count">' + allSpells().length + '</span></div>'
-    +navA('spells',null,'Catálogo de magias','<svg class="nav-sigil" style="color:var(--arcane)" viewBox="0 0 32 32">' + SIGILS.spell + '</svg>',route.view==='spells'||route.view==='spell')
-    +navA('about',null,'Sobre e licença','<svg class="nav-sigil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>',route.view==='about')
-    +'</div>';
-  nav.innerHTML = html;
-};
-
 classCard = function(c) {
   const subs = subclassesOf(c.id);
   const preview = subs.slice(0, 2);

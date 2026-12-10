@@ -16,6 +16,9 @@ function selectWorld(button, world) {
   for (const item of choices.children) item.setAttribute('aria-pressed', String(item === button));
   title.textContent = world.name;
   description.textContent = world.description;
+  const url = new URL(location.href);
+  url.searchParams.set('world', world.slug);
+  history.replaceState({}, '', url);
   catalog(world);
 }
 
@@ -43,7 +46,9 @@ async function load(page) {
     notice.textContent = data.worlds.length ? '' : 'Nenhum mundo publicado nesta página.';
     choices.replaceChildren(...data.worlds.map(worldButton));
     const requested=new URLSearchParams(location.search).get('world');
-    if (requested && page===1) await selectedWorld(requested);
+    const selected = data.worlds.findIndex(world => world.slug === requested);
+    if (selected >= 0) selectWorld(choices.children[selected], data.worlds[selected]);
+    else if (requested && page===1) await selectedWorld(requested);
     else if (choices.firstChild) selectWorld(choices.firstChild, data.worlds[0]);
     paging.hidden = page === 1 && !data.hasMore;
     byId('page').textContent = 'Página ' + page;

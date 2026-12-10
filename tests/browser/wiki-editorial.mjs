@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
+import path from 'node:path';
 import { chromium } from 'playwright-core';
 import { hashPassword } from '../../api/_lib/admin/auth.mjs';
 import { createDevServer } from '../../tools/dev-admin-server.mjs';
@@ -25,14 +26,50 @@ test('oficina, publicação, URL estável e leitura responsiva em Chromium', asy
     await (await localDatabase()).close();
   });
   const origin = 'http://127.0.0.1:' + app.address().port;
+  const capture = async (page,name) => {
+    if (process.env.WIKI_SCREENSHOTS) await page.screenshot({
+      path:path.join(process.env.WIKI_SCREENSHOTS,name+'.png'),
+      animations:'disabled',
+      fullPage:name === 'catalogo-notebook'
+    });
+  };
   const studio = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const reader = await browser.newPage({ viewport: { width: 360, height: 780 } });
+  await reader.route('**/*',route => route.request().url().startsWith(origin+'/') ? route.continue() : route.abort());
   const errors = [];
   for (const page of [studio, reader]) page.on('pageerror', (error) => errors.push(error.name));
   const button = (page, name) => page.getByRole('button', { name, exact: true });
   const title = 'Divindade fictícia de teste',
     notes = 'Somente o mestre conhece a sentinela privada';
   const material = '<img src=x onerror="document.body.dataset.inseguro=1">';
+  await reader.goto(origin + '/#/home');
+  await button(reader,'Abrir menu').click();
+  const classes = reader.locator('.classes-toggle');
+  await classes.waitFor();
+  assert.equal(await classes.getAttribute('aria-expanded'),'false');
+  await classes.press('Space');
+  assert.equal(await classes.getAttribute('aria-expanded'),'true');
+  const classLinks = reader.locator('#classNavItems a[href^="#/class/"]');
+  assert.equal(await classLinks.count(), Number(await classes.locator('.nav-subcount').textContent()));
+  const classLink = await classLinks.first().getAttribute('href');
+  await reader.reload();
+  await button(reader,'Abrir menu').click();
+  assert.equal(await classes.getAttribute('aria-expanded'),'true');
+  await classes.click();
+  assert.equal(await classes.getAttribute('aria-expanded'),'false');
+  await reader.goto(origin+'/'+classLink);
+  await reader.locator('#classNavItems a.active').waitFor({state:'attached'});
+  assert.equal(await classes.getAttribute('aria-expanded'),'true');
+  assert.equal(await reader.evaluate(()=>[...document.body.childNodes].some(n=>n.nodeType===3&&n.textContent.includes(String.fromCharCode(92)+'n'))),false);
+  await reader.setViewportSize({width:1366,height:900});
+  await reader.locator('#sidebar').hover();
+  await reader.getByRole('button',{name:'Fixar menu lateral'}).click();
+  await reader.locator('#sidebar.is-pinned').waitFor();
+  await capture(reader,'compendio-desktop');
+  await reader.locator('#navContent a[href="/wiki"]').click();
+  await reader.getByRole('heading',{name:'Wiki de mundos'}).waitFor();
+  await reader.locator('#navContent a[href="/#/home"]').click();
+  await reader.waitForURL('**/#/home');
   studio.on('dialog', (d) => d.accept());
   await studio.goto(origin + '/admin');
   await studio.getByLabel('Senha').fill(password);
@@ -42,7 +79,12 @@ test('oficina, publicação, URL estável e leitura responsiva em Chromium', asy
   await studio.getByLabel('Nome', { exact: true }).fill('Teste fictício do navegador');
   await button(studio, 'Salvar mundo').click();
   await button(studio, 'Nova entidade').click();
+  await studio.setViewportSize({width:1024,height:768});
+  await studio.getByRole('button',{name:'Divindade',exact:true}).waitFor();
+  await capture(studio,'tipos-notebook');
   await studio.getByRole('button', { name: 'Divindade', exact: true }).click();
+  assert.equal(await studio.locator('.context-panel select[aria-label="Tipo principal"]').count(),1);
+  await studio.setViewportSize({width:390,height:844});
   await studio.getByLabel('Título').fill(title);
   await studio.getByLabel('Resumo', { exact: true }).fill('Resumo público fictício');
   await studio.getByLabel('Artigo', { exact: true }).fill(material);
@@ -61,18 +103,32 @@ test('oficina, publicação, URL estável e leitura responsiva em Chromium', asy
   assert.equal(await studio.locator('.article-body').textContent(), material);
   const fit = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   assert.equal(await fit(studio), true);
+  await capture(studio,'editor-mobile');
   await button(studio, 'Editar mundo').click();
   await studio.getByLabel('Estado', { exact: true }).selectOption('published');
   await button(studio, 'Salvar mundo').click();
   await studio.getByText('Mundo salvo.', { exact: true }).waitFor();
+  await studio.getByRole('searchbox',{name:'Pesquisar por título'}).fill('resultado inexistente');
+  await studio.getByText('Nenhuma entidade corresponde aos filtros.').waitFor();
+  await studio.getByRole('searchbox',{name:'Pesquisar por título'}).fill('');
+  await studio.getByLabel('Tipo de entidade').selectOption('divindade');
+  await studio.getByLabel('Estado de publicação').selectOption('draft');
+  await studio.getByLabel('Ordenar entidades').selectOption('desc');
+  await button(studio,title).waitFor();
+  await studio.setViewportSize({width:1366,height:900});
+  await capture(studio,'oficina-desktop');
   const catalogue = origin + '/wiki?world=teste-ficticio-do-navegador';
   await reader.goto(catalogue);
   await reader.getByText('Nenhuma entidade encontrada.').waitFor();
   await button(studio, title).click();
   await button(studio, 'Publicar').click();
-  await studio.getByText('Estado atualizado.').waitFor();
+  await studio.getByText('Publicação concluída.').waitFor();
   await reader.reload();
+  await reader.setViewportSize({width:1024,height:768});
+  await reader.getByRole('link',{name:new RegExp(title)}).waitFor();
+  await capture(reader,'catalogo-notebook');
   await button(reader, 'Ver em lista').click();
+  await reader.setViewportSize({width:360,height:780});
   await reader.getByRole('link', { name: new RegExp(title) }).click();
   await reader.getByRole('heading', { name: title }).waitFor();
   const share = reader.url();
@@ -87,7 +143,7 @@ test('oficina, publicação, URL estável e leitura responsiva em Chromium', asy
   await reader.goto(share);
   await reader.getByRole('heading', { name: title }).waitFor();
   await button(studio, 'Publicar').click();
-  await studio.getByText('Estado atualizado.').waitFor();
+  await studio.getByText('Publicação concluída.').waitFor();
   await reader.setViewportSize({ width: 1366, height: 900 });
   await reader.reload();
   await reader.getByRole('heading', { name: 'Segunda revisão fictícia' }).waitFor();

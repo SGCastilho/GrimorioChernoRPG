@@ -150,8 +150,15 @@ test('ciclo editorial com isolamento de mundos, versões, conteúdo, notas e met
   assert.equal((await pub('article', article)).type, 'item');
   await save('draft', { ...draft, slug: 'novo' }, 409);
   const extra = await save('draft', { ...draft, slug: 'outro', title: 'AAA' });
+  const filtered = await call('admin','entities',{world,q:'mudança',type:'item',status:'published',sort:'desc',limit:1});
+  assert.equal(filtered.total,1);
+  assert.equal(filtered.items[0].id,row.id);
+  assert.equal((await call('admin','entities',{world,status:'draft',sort:'updated',limit:1})).items[0].id,extra.id);
+  assert.equal((await call('admin','entities',{world:other,q:'mudança',sort:'asc'})).total,0);
+  await call('admin','entities',{world,sort:'unknown'},null,400);
   await save('visibility', { world, id: extra.id, version: extra.version, status: 'published' });
   const page = await pub('catalog', { world: a.slug, limit: 1 });
+  assert.equal((await pub('catalog',{world:a.slug,sort:'desc',limit:1})).items[0].id,row.id);
   assert.equal(page.total, 2);
   assert.equal(page.items[0].title, 'AAA');
   assert.equal((await pub('catalog', { world: a.slug, page: 2, limit: 1 })).items[0].id, row.id);

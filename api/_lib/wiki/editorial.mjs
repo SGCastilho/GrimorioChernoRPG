@@ -66,7 +66,7 @@ export async function publicRead(request, config, op) {
   const allowed = {
     world: ['world'],
     article: ['world', 'slug', 'id'],
-    catalog: ['world', 'q', 'type', 'page', 'limit']
+    catalog: ['world', 'q', 'type', 'page', 'limit', 'sort']
   };
   if (!Object.hasOwn(allowed, op)) invalidQuery();
   const p = queryParams(request, ['op', ...allowed[op]]);
@@ -79,6 +79,7 @@ export async function publicRead(request, config, op) {
     if (op === 'article') args.article = handle(p.get('slug'));
   }
   if (op === 'catalog') {
+    if (p.has('sort')) return catalogPage(config, p, 'reader', args.w);
     const { offset, limit } = pagination(p);
     Object.assign(args, {
       q: string(p.get('q') ?? '', 160),
@@ -93,7 +94,7 @@ export async function adminRead(request, config, op) {
   const allowed = {
     worlds: ['page', 'limit'],
     types: ['world'],
-    entities: ['world', 'page', 'limit'],
+    entities: ['world', 'page', 'limit', 'q', 'type', 'status', 'sort'],
     edit: ['world', 'id']
   };
   if (!Object.hasOwn(allowed, op)) invalidQuery();
@@ -101,8 +102,23 @@ export async function adminRead(request, config, op) {
   const args = { op };
   if (op !== 'worlds') args.w = id(p.get('world'));
   if (op === 'edit') args.e = id(p.get('id'));
+  if (op === 'entities' && ['q','type','status','sort'].some(key => p.has(key))) {
+    return catalogPage(config, p, 'editor', args.w.toLowerCase());
+  }
   const { offset, limit } = pagination(p);
   return rpc(config, 'wiki_admin_read', { ...args, skip_rows: offset, take_rows: limit });
+}
+function catalogPage(config, params, audience, worldKey) {
+  const sort = params.get('sort') ?? 'asc';
+  const state = params.get('status') ?? '';
+  if (!['asc','desc',...(audience === 'editor' ? ['updated'] : [])].includes(sort)
+    || (state && !states.includes(state))) invalidQuery();
+  const {offset,limit} = pagination(params);
+  const type = params.get('type') ?? '';
+  return rpc(config, 'wiki_catalog_page', {
+    audience, world_key:worldKey, q:string(params.get('q') ?? '',160),
+    type_key:type ? handle(type) : '', state, sort_order:sort, skip_rows:offset, take_rows:limit
+  });
 }
 export function command(config, op, data) {
   const fields = {

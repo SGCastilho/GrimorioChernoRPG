@@ -29,6 +29,9 @@ export function catalog(world) {
   search.setAttribute('aria-label', 'Pesquisar entidades');
   const types = el('select');
   types.setAttribute('aria-label', 'Filtrar por tipo');
+  const sort = el('select');
+  sort.setAttribute('aria-label', 'Ordenar entidades');
+  sort.append(new Option('Título A–Z','asc'), new Option('Título Z–A','desc'));
   let page = 1,
     layout = 'cards',
     timer;
@@ -41,7 +44,7 @@ export function catalog(world) {
     toggle.textContent = layout === 'cards' ? 'Ver em lista' : 'Ver em cards';
   });
   const bar = el('div', undefined, 'toolbar');
-  bar.append(search, types, toggle);
+  bar.append(search, types, sort, toggle);
   host.replaceChildren(bar, info, results, pager);
   async function update() {
     if (!host.contains(search)) return;
@@ -56,6 +59,7 @@ export function catalog(world) {
         q: search.value,
         page,
         limit: 12,
+        sort: sort.value,
         ...(filter ? { type: filter } : {})
       });
       if (seq !== generation || !host.contains(search)) return;
@@ -108,6 +112,7 @@ export function catalog(world) {
     page = 1;
     update();
   };
+  sort.onchange = () => {page=1;update();};
   update();
 }
 export async function selectedWorld(slug) {

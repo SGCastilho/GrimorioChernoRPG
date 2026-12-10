@@ -1,3 +1,8 @@
+## 6.1.1 experimental — Unified Interface & UX
+
+- Integra Wiki e compêndio na sidebar adaptativa, recolhe o grupo Classes e corrige separadores de linha renderizados no compêndio.
+- Reorganiza a Oficina com editor central e painel contextual. Acrescenta busca, filtros e ordenação no catálogo administrativo com paginação de banco. [Relatório da 6.1.1](docs/wiki/IMPLEMENTATION-REPORT-6.1.1.md)
+
 ## 6.1.0 experimental — Functional Wiki
 
 - Acrescenta a oficina de mundos e entidades ao Grimório Admin, com onze tipos iniciais, notas privadas, prévia, rascunhos e publicação transacional com controle de versão.

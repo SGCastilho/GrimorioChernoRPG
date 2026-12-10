@@ -26,6 +26,11 @@ async function smoke() {
     const client = connect(config);
     const check = await client.rpc('wiki_admin_read',{op:'worlds',take_rows:1});
     if(check.error || !Array.isArray(check.data?.items)) throw new Error('admin');
+    const filters = await client.rpc('wiki_catalog_page', {
+      audience:'editor',world_key:'00000000-0000-4000-8000-000000000000',
+      q:'',type_key:'',state:'',sort_order:'asc',skip_rows:0,take_rows:1
+    });
+    if (filters.error || filters.data?.total !== 0) throw new Error('catálogo filtrado');
     if(!catalog.worlds.length){
       const missing=await client.rpc('wiki_public_read',{op:'world',w:'wiki-smoke-ausente'});
       if(missing.error?.code!=='P0002')throw new Error('mundo indisponível');

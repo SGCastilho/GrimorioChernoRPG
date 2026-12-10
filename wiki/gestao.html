@@ -9,24 +9,40 @@
     <link rel="stylesheet" href="/wiki/css/wiki.css" />
     <link rel="stylesheet" href="/wiki/css/editorial.css" />
     <script type="module" src="/wiki/js/studio.js"></script>
-  </head>
+    <link rel="stylesheet" href="/css/adaptive-sidebar.css">
+  <script defer src="/js/static-nav.js"></script>
+  <script defer src="/js/adaptive-sidebar.js"></script>
+  <script type="module" src="/wiki/js/navigation.js"></script>
+</head>
   <body>
-    <header class="masthead">
-      <div class="wrap">
-        <a class="brand-name" href="/admin">Grimório Admin</a>
-        <nav class="toolbar">
-          <a href="/#/home">Compêndio</a><a href="/wiki">Wiki pública</a
-          ><button type="button" id="logout" hidden>Sair</button>
-        </nav>
-      </div>
-    </header>
+    <div class="app wiki-shell">
+  <aside class="sidebar" id="sidebar">
+    <button class="sidebar-mobile-close" type="button" aria-label="Fechar menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="sidebar-pin-row">
+      <button class="sidebar-pin" id="sidebarPin" type="button" aria-pressed="false" aria-label="Fixar menu lateral" title="Fixar menu lateral">
+        <svg class="pin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 4l6 6-3 1-3.5 3.5.5 4.5-2 2-3-6-5-3 2-2 4.5.5L10 7l1-3z"/><path d="M8.5 15.5L4 20"/></svg>
+        <span class="sidebar-pin-label">Fixar menu</span>
+      </button>
+    </div>
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" fill="none"><path d="M16 2 L28 9 V23 L16 30 L4 23 V9 Z" stroke="currentColor" stroke-width="1.4"/><path d="M16 2 V30 M4 9 L28 23 M28 9 L4 23" stroke="currentColor" stroke-width="1" opacity=".5"/></svg>
+      <div class="brand-copy"><div class="brand-name">Grimório</div><div class="brand-sub">Compêndio de Campanha</div></div>
+    </div>
+    <nav class="nav" id="navContent" aria-label="Grimório"></nav>
+  </aside>
+<div class="content-wrap">
+<header class="wiki-top"><button type="button" id="openMenu" aria-controls="sidebar" aria-expanded="false" aria-label="Abrir menu">☰</button><a class="brand-name" href="/#/home" aria-label="Voltar ao compêndio">Grimório</a><span class="section-trail">Wiki / Oficina</span><button type="button" id="logout" hidden>Sair</button></header>
     <main class="wrap">
-      <section class="atlas">
-        <p class="kicker">Grimório Cherno RPG</p>
+      <section class="studio-heading">
+        <p class="kicker">Gerenciamento da Wiki</p>
         <h1>Oficina da Wiki</h1>
       </section>
       <p id="feedback" role="status" aria-live="polite"></p>
       <div id="studio"></div>
     </main>
-  </body>
+  </div>
+</div>
+</body>
 </html>

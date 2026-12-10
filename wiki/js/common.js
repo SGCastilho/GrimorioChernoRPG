@@ -1,6 +1,9 @@
 export async function request(url, init) {
-  const response = await fetch(url, { cache: 'no-store', ...init });
-  const body = await response.json();
+  let response;
+  try { response = await fetch(url, { cache: 'no-store', ...init }); }
+  catch { throw new Error('Falha de conexão. Confira a rede e tente novamente.'); }
+  const body = await response.json().catch(() => ({}));
+  if (response.status === 401) throw new Error('Sessão expirada. Entre novamente no Grimório Admin.');
   if (!response.ok || !body.ok)
     throw new Error(body.error?.message || 'Não foi possível concluir a operação.');
   return body;

@@ -21,6 +21,16 @@ const ok = message => console.log('✓ ' + message);
 const fail = message => errors.push(message);
 const warn = message => warnings.push(message);
 
+for (const page of ['index.html', 'admin/index.html', 'wiki/index.html', 'wiki/gestao.html']) {
+  const html = fs.readFileSync(path.join(root, page), 'utf8');
+  // Procura só separadores entre elementos, preservando escapes nos blocos de código e no texto.
+  const markup = html.replace(/(<script\b[^>]*>)[\s\S]*?(<\/script>)/gi, '$1$2')
+    .replace(/<!--[^]*?-->/g, '');
+  if (/>\s*\\[nr](?:\s*\\[nr])*\s*</.test(markup)) {
+    fail(page + ' contém um separador de linha literal entre elementos HTML.');
+  }
+}
+
 for (const relative of scriptPaths) {
   const filename = path.join(root, relative);
   try {

@@ -1,5 +1,7 @@
 # Identidade e interação
 
+Na 6.1.1, as páginas da Wiki usam a mesma sidebar adaptativa e o mesmo estado de fixação do compêndio. O banner astronômico fica no catálogo. A Oficina usa título compacto, canvas editorial e painel contextual à direita. Em telas estreitas, os controles de mundo e publicação vêm antes do conteúdo. Cards e lista compartilham ícones e cores de tipo. O estado de publicação sempre aparece por escrito. A barra de ações do editor acompanha a rolagem e os avisos de sessão, conflito e conexão aparecem na área de feedback.
+
 A Wiki compartilha `/css/styles.css` com o compêndio. Mantenha ajustes específicos em `wiki/css/wiki.css`. A marca usa o sigilo geométrico e a palavra Grimório. O céu e o globo de `wiki/atlas.svg` são ornamentais e locais. Não representam geografia oficial.
 
 | Função | Referência do Grimório |

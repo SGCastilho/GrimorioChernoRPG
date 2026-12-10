@@ -22,6 +22,8 @@ async function open() {
   }
   const installed=await db.query("select to_regclass('public.wiki_visible_articles') as view_name");
   if (!installed.rows[0].view_name) await db.exec(await migration('20261210000100_functional_wiki.sql'));
+  const filters = await db.query("select to_regprocedure('public.wiki_catalog_page(text,text,text,text,text,text,integer,integer)') as rpc");
+  if (!filters.rows[0].rpc) await db.exec(await migration('20261210000200_wiki_catalog_filters.sql'));
   await db.exec('set role service_role');
   return db;
 }

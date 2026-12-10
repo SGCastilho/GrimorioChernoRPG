@@ -5,6 +5,7 @@
 | 6.0.0 A · Wiki Foundation | Arquitetura, leitura de mundos, página inicial, migration e testes locais | Revisão da branch e do relatório pelo responsável |
 | 6.0.0 B · Homologação da fundação | Após autorização, validar Supabase real de homologação, grants, RLS, Data API, cookies, roteamento e build Vercel isolado | Evidências, plano de reversão e aceite explícito |
 | 6.1.0 · Functional Wiki | Cadastro, edição e publicação de mundos, cadastro dos tipos iniciais, criação e edição de entidades no Admin, editor básico, rascunhos, publicação e despublicação. Catálogo público em cartões e lista, pesquisa básica, filtros por tipo e páginas individuais. Persistência real no Supabase. | Publicação transacional e controle de concorrência. Validação estrita do conteúdo e isolamento de metadados em rascunho. |
+| 6.1.1 · Unified Interface & UX | Navegação integrada, grupo de classes recolhível, catálogo público refinado e Oficina com painel contextual e filtros globais | Revisão local em três larguras, preservação dos registros e homologação das migrations e do Preview |
 | 6.2.0 · Classificação avançada | Atributos dinâmicos, tipos personalizados, tags, classificações secundárias e seus filtros | Validação dos formatos e das referências dentro do mesmo mundo |
 | 6.3.0 · Advanced Editor | Editor estruturado, após avaliar Tiptap, sanitização e evolução do esquema | Rascunhos não alteram a versão publicada |
 | 6.4.0 · Media Library | Storage privado, capas, retratos, banners e galerias | Verificação de formato, acesso, recorte e expiração de URLs |

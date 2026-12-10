@@ -1,5 +1,7 @@
 # Decisões da 6.0.0 — Etapa A
 
+Na 6.1.1, a navegação usa links nativos entre compêndio, Wiki e Oficina. Os links internos do compêndio continuam identificados para o roteador de fragmentos. A pesquisa e os filtros do catálogo são avaliados no banco antes da paginação para que a contagem cubra o mundo inteiro. A migration de UX acrescenta apenas uma RPC de leitura. [Relatório da interface](IMPLEMENTATION-REPORT-6.1.1.md)
+
 Na 6.1, os dois endpoints reutilizam a sessão existente e delegam a transações RPC as escritas que envolvem múltiplas tabelas. A página individual usa UUID estável na query string e o editor usa texto versionado em JSONB. O desenvolvimento local executa as mesmas funções em PostgreSQL embarcado. [Decisões e contratos da Functional Wiki](IMPLEMENTATION-REPORT-6.1.0.md).
 
 | Decisão | Justificativa e consequência |

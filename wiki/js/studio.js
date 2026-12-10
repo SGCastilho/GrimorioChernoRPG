@@ -1,5 +1,7 @@
 import { request, el, action, link, renderArticle, sigil, contentText } from './common.js';
 
+import { studioCatalog } from './studio-catalog.js';
+
 const root = document.querySelector('#studio'),
   feedback = document.querySelector('#feedback');
 const labels = { draft: 'Rascunho', published: 'Publicado', private: 'Privado', archived: 'Arquivado' };
@@ -8,6 +10,7 @@ let csrf,
   world,
   types = [],
   panel,
+  details,
   dirty = false,
   busy = false;
 function status(text) {
@@ -93,12 +96,15 @@ function pageTitle(text) {
   panel.replaceChildren(el('h2', text));
   changed(false);
   status('');
+  details.replaceChildren();
 }
 async function choose(id) {
-  world = worlds.find((w) => w.id === id) || worlds[0];
+  const nextWorld = worlds.find((w) => w.id === id) || worlds[0];
+  const nextTypes = nextWorld ? await get('types', { world: nextWorld.id }) : [];
+  world = nextWorld;
+  types = nextTypes;
   if (world) localStorage.setItem('grimorio.wiki.active', world.id);
-  types = world ? await get('types', { world: world.id }) : [];
-  const aside = el('aside', undefined, 'panel'),
+  const aside = el('aside', undefined, 'panel context-panel'),
     label = el('label', 'Mundo ativo'),
     select = el('select');
   select.replaceChildren(...worlds.map((w) => new Option(w.name, w.id)));
@@ -109,6 +115,7 @@ async function choose(id) {
     if (mayLeave()) run(() => choose(id));
   };
   label.append(select);
+  aside.append(el('h2', 'Contexto'));
   aside.append(
     label,
     button('Novo mundo', () => {
@@ -126,9 +133,11 @@ async function choose(id) {
         })
       )
     );
-  panel = el('section', undefined, 'panel');
+  details = el('section', undefined, 'context-details');
+  aside.append(details);
+  panel = el('section', undefined, 'panel studio-main');
   const layout = el('div', undefined, 'workspace');
-  layout.append(aside, panel);
+  layout.append(panel, aside);
   root.replaceChildren(layout);
   if (world) await listEntities();
   else worldForm(null);
@@ -148,7 +157,7 @@ async function refresh(id) {
 function worldForm(w) {
   pageTitle(w ? 'Editar mundo' : 'Novo mundo');
   const title = field(panel, 'Nome', w?.name, { max: 160 }),
-    slug = slugField(panel, title, w?.slug),
+    slug = slugField(details, title, w?.slug),
     description = field(panel, 'Descrição', w?.description, { rows: 4, max: 2000 });
   const label = el('label', 'Estado'),
     state = el('select');
@@ -157,8 +166,8 @@ function worldForm(w) {
   state.value = w?.status || 'draft';
   state.onchange = () => changed(true);
   label.append(state);
-  panel.append(label);
-  if (w) panel.append(dates(w));
+  details.append(label);
+  if (w) details.append(dates(w));
   panel.append(
     button('Salvar mundo', async () => {
       if (
@@ -193,22 +202,15 @@ function dates(row) {
       new Date(row.updated_at).toLocaleString('pt-BR')
   );
 }
-async function listEntities(page = 1) {
-  const batch = await get('entities', { world: world.id, page, limit: 20 });
-  pageTitle('Entidades de ' + world.name);
-  panel.append(toolbar(button('Nova entidade', pickType), el('small', labels[world.status])));
-  if (!batch.items.length) panel.append(el('p', 'Nenhuma entidade nesta página.'));
-  for (const item of batch.items)
-    panel.append(
-      toolbar(
-        button(item.title, async () => editor(await get('edit', { world: world.id, id: item.id }))),
-        el('small', labels[item.status])
-      )
-    );
-  const nav = toolbar();
-  if (page > 1) nav.append(button('← Anterior', () => listEntities(page - 1)));
-  if (page * 20 < batch.total) nav.append(button('Próxima →', () => listEntities(page + 1)));
-  panel.append(nav);
+function listEntities() {
+  pageTitle(world.name);
+  details.append(el('span', labels[world.status], 'badge badge-' + world.status), dates(world));
+  studioCatalog({
+    panel, types, labels,
+    load: params => get('entities', {world:world.id,...params}),
+    edit: item => run(async () => editor(await get('edit', {world:world.id,id:item.id}))),
+    create: pickType
+  });
 }
 function pickType() {
   pageTitle('Nova entidade');
@@ -229,13 +231,14 @@ function pickType() {
         status: 'draft'
       })
     );
+    b.classList.add('type-tile');
     b.append(sigil(t.slug), el('span', t.name));
     grid.append(b);
   }
 }
 function editor(row) {
   pageTitle(row.title || 'Nova entidade');
-  panel.append(el('small', labels[row.status]));
+  details.append(el('span', labels[row.status], 'badge badge-' + row.status));
   const typeLabel = el('label', 'Tipo principal'),
     type = el('select');
   type.setAttribute('aria-label', 'Tipo principal');
@@ -243,15 +246,20 @@ function editor(row) {
   type.value = row.type;
   type.onchange = () => changed(true);
   typeLabel.append(type);
-  panel.append(typeLabel);
+  details.append(typeLabel);
   const title = field(panel, 'Título', row.title, { max: 240 }),
-    slug = slugField(panel, title, row.slug);
+    slug = slugField(details, title, row.slug);
   const summary = field(panel, 'Resumo', row.summary, { rows: 3, max: 4000 });
   const content = field(panel, 'Artigo', contentText(row.content), { rows: 11, max: 40000 });
-  const notes = field(panel, 'Notas privadas do mestre', row.notes, { rows: 4, max: 8000 });
+  title.classList.add('title-input');
+  const privateNotes = el('details', undefined, 'private-notes');
+  privateNotes.open = true;
+  privateNotes.append(el('summary','Notas do mestre · Privadas'));
+  const notes = field(privateNotes, 'Notas privadas do mestre', row.notes, { rows: 4, max: 8000 });
+  panel.append(privateNotes);
   const preview = el('article', undefined, 'paper');
   preview.hidden = true;
-  if (row.id) panel.append(dates(row));
+  if (row.id) details.append(dates(row));
   async function save() {
     const saved = await post('draft', {
       id: row.id,
@@ -273,10 +281,9 @@ function editor(row) {
     if (dirty || !row.id) await save();
     await post('visibility', { world: world.id, id: row.id, version: row.version, status: state });
     editor(await get('edit', { world: world.id, id: row.id }));
-    status('Estado atualizado.');
+    status(state === 'published' ? 'Publicação concluída.' : 'Estado atualizado.');
   }
-  panel.append(
-    toolbar(
+  const commands = toolbar(
       button('Salvar rascunho', async () => {
         await save();
         editor(await get('edit', { world: world.id, id: row.id }));
@@ -295,10 +302,12 @@ function editor(row) {
         preview.scrollIntoView({ block: 'nearest' });
       }),
       button('Publicar', () => transition('published'))
-    )
   );
+  commands.classList.add('editor-commands');
+  commands.firstElementChild.classList.add('primary');
+  panel.insertBefore(commands, panel.children[1]);
   if (row.id)
-    panel.append(
+    details.append(
       toolbar(
         button('Despublicar', () => transition('draft')),
         button('Tornar privada', () => transition('private')),
