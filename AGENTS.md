@@ -1,6 +1,8 @@
 # Orientações do Grimório Cherno RPG
 
-Leia [o plano](docs/wiki/MASTER-PLAN.md), [as decisões](docs/wiki/DECISIONS.md) e [o relatório](docs/wiki/IMPLEMENTATION-REPORT-6.0.0.md) antes de continuar a Wiki. A Etapa A foi aprovada para preparação da Etapa B. Consulte [a homologação](docs/wiki/HOMOLOGATION-6.0.0.md) para os destinos e as verificações pendentes. A aplicação remota da migration, o deployment de Preview e o início da 6.1.0 dependem da autorização correspondente.
+A 6.1.0 experimental está autorizada para desenvolvimento local. Leia o [relatório funcional](docs/wiki/IMPLEMENTATION-REPORT-6.1.0.md) e a [homologação da 6.1](docs/wiki/HOMOLOGATION-6.1.0.md). A aplicação da migration incremental, o Preview e a 6.2 exigem autorização específica.
+
+Leia [o plano](docs/wiki/MASTER-PLAN.md), [as decisões](docs/wiki/DECISIONS.md) e [o relatório da fundação](docs/wiki/IMPLEMENTATION-REPORT-6.0.0.md) antes de continuar a Wiki. A [homologação da 6.0](docs/wiki/HOMOLOGATION-6.0.0.md) registra os testes já realizados no projeto Supabase dedicado.
 
 - Confira branch, estado do Git e alterações preexistentes. Preserve o trabalho local. Não faça merge em main, deploy, publicação ou alteração de banco remoto sem autorização específica.
 - Use Node 22.x, JavaScript, HTML e CSS do projeto. Mantenha interface e orientação administrativa em pt-BR. Preserve links `#/`, identificadores, dados, contratos e versões dos bundles Foundry.

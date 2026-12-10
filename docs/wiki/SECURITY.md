@@ -1,5 +1,7 @@
 # Segurança e privacidade
 
+Na 6.1 experimental, o banco concede EXECUTE em cinco funções ao backend. A projeção aprovada exclui notas e referências ao rascunho. Versões, transações e FKs compostas protegem as alterações, e a oficina exige a sessão e o CSRF do Admin. Revise a [superfície de segurança da 6.1](HOMOLOGATION-6.1.0.md#privilégios-e-riscos) junto aos controles da fundação.
+
 ## Fronteiras atuais
 
 1. A flag começa desligada. A página estática só fornece estrutura e recursos. Nenhum dado privado está embutido nela. O cliente usa credenciais omitidas, texto literal e apenas o endpoint público.

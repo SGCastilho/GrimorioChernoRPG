@@ -1,5 +1,7 @@
 # Worldbuilding Update · Plano da Wiki
 
+A etapa de desenvolvimento atual é a [Functional Wiki 6.1.0 experimental](IMPLEMENTATION-REPORT-6.1.0.md). A fundação foi preservada na branch 6.0.0. A aplicação remota da nova migration e o Preview aguardam os passos de [homologação](HOMOLOGATION-6.1.0.md).
+
 ## Destino
 
 Permitir ao administrador manter mundos, publicar histórias e organizar vínculos pela interface. Alterações de conteúdo da Wiki devem chegar ao leitor pelas APIs do Grimório, sem commit ou novo build. O compêndio de D&D e o Foundry seguem seus contratos atuais. A inspiração funcional no WorldCraft se limita à organização de navegação, seleção de mundo, catálogo e edição.

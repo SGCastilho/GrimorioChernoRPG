@@ -11,7 +11,7 @@ let step = 'configuração e destino';
 
 async function smoke() {
   const stage = process.argv[2] ?? 'empty';
-  if (!['empty', 'fixtures'].includes(stage)) throw new Error('etapa');
+  if (!['empty', 'fixtures', 'functional'].includes(stage)) throw new Error('etapa');
   const config = wikiConfig();
   if (config?.mode !== 'supabase' || config.url !== homologationOrigin) throw new Error('destino');
   const service = wikiService(config);
@@ -21,6 +21,24 @@ async function smoke() {
   step = 'mundos da etapa e projeção pública';
   const admin = await service.adminWorlds(window);
   const catalog = await service.publicWorlds(window);
+  if (stage === 'functional') {
+    step = 'RPCs de leitura da Functional Wiki';
+    const client = connect(config);
+    const check = await client.rpc('wiki_admin_read',{op:'worlds',take_rows:1});
+    if(check.error || !Array.isArray(check.data?.items)) throw new Error('admin');
+    if(!catalog.worlds.length){
+      const missing=await client.rpc('wiki_public_read',{op:'world',w:'wiki-smoke-ausente'});
+      if(missing.error?.code!=='P0002')throw new Error('mundo indisponível');
+    }
+    for(const world of catalog.worlds){
+      const result=await client.rpc('wiki_public_read',{op:'catalog',w:world.slug,take_rows:1});
+      if(result.error || !Number.isInteger(result.data?.total)) throw new Error('catalog');
+    }
+    const denied=await client.from('wiki_visible_articles').select('id').limit(1);
+    if(denied.error?.code!=='42501')throw new Error('grants');
+    console.log('OK · RPCs de leitura e bloqueio da view.');
+    return;
+  }
   const expected = stage === 'empty' ? [] : states;
   if (admin.hasMore || admin.worlds.length !== expected.length ||
       !expected.every(state => admin.worlds.some(w => w.slug === marker + state && w.status === state))) {

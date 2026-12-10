@@ -6,7 +6,7 @@ export function isPublicFile(relative) {
   if (/[\\:\x00-\x1f]/.test(relative) || relative.split('/').some(part =>
     !part || part.startsWith('.') || /[. ]$/.test(part))) return false;
   if (publicRootFiles.includes(relative)) return true;
-  return /^(?:admin\/index\.html|wiki\/(?:index\.html|atlas\.svg|css\/[\w-]+\.css|js\/[\w-]+\.js))$/.test(relative)
+  return /^(?:admin\/index\.html|wiki\/(?:index\.html|gestao\.html|atlas\.svg|css\/[\w-]+\.css|js\/[\w-]+\.js))$/.test(relative)
     || /^(?:js|data)\/.+\.js$/.test(relative)
     || /^css\/.+\.css$/.test(relative)
     || /^assets\/.+\.(?:png|jpe?g|webp|gif|svg|woff2?)$/i.test(relative)

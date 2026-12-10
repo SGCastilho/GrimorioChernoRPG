@@ -1,5 +1,7 @@
 # Arquitetura e contratos HTTP
 
+Na 6.1 os handlers também atendem consultas editoriais, catálogo e comandos autenticados. O adaptador local executa as mesmas RPCs em PGlite, instalado pelo servidor de desenvolvimento. O servidor hospedado usa PostgREST. Consulte a [tabela de operações, payloads e respostas](IMPLEMENTATION-REPORT-6.1.0.md#contratos-http). Os contratos da fundação abaixo continuam disponíveis.
+
 ## Fluxo
 
 `/wiki` entrega HTML estático. `wiki/js/app.js` controla seleção e estados. `api.js` usa fetch de mesma origem, sem cookie, para obter a primeira página e navegar. O status é uma sondagem opcional. A tela solicita diretamente a lista, evitando uma viagem extra. A página não consome o registro de D&D.

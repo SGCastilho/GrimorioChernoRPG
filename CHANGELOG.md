@@ -1,3 +1,8 @@
+## 6.1.0 experimental — Functional Wiki
+
+- Acrescenta a oficina de mundos e entidades ao Grimório Admin, com onze tipos iniciais, notas privadas, prévia, rascunhos e publicação transacional com controle de versão.
+- O catálogo público oferece busca, filtros, paginação e URLs estáveis. A migration incremental aguarda aplicação autorizada no Supabase de homologação. [Relatório da entrega](docs/wiki/IMPLEMENTATION-REPORT-6.1.0.md).
+
 ## 6.0.0 — Wiki Foundation — Etapa B
 
 - Isola a sessão HTTPS do Preview, restringe a saída estática do site e adiciona testes do SDK e da auditoria de privilégios.

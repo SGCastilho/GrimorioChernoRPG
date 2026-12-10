@@ -1,0 +1,157 @@
+main.wrap {
+  padding-bottom: 4rem;
+}
+.toolbar,
+.actions {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+.toolbar a,
+.paper a,
+#studio a {
+  color: var(--gold);
+}
+#records,
+.paper,
+.workspace {
+  margin: 1.5rem 0;
+}
+.paper,
+.panel,
+.entry {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.cards,
+.type-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 205px), 1fr));
+  gap: 0.8rem;
+  margin: 1rem 0;
+}
+.list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.entry {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+  color: var(--text);
+  text-decoration: none;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.list .entry {
+  grid-template-columns: 2.4rem 1fr;
+  align-items: center;
+}
+.list .entry p,
+.list .entry h3 {
+  grid-column: 2;
+}
+.sigil {
+  display: inline-grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: #282435;
+  font-size: 1.4rem;
+}
+.ouro {
+  color: #e6c981;
+}
+.lilás {
+  color: #cab5ec;
+}
+.verde {
+  color: #93cbbb;
+}
+.azul {
+  color: #95bde1;
+}
+.cobre {
+  color: #e1ac94;
+}
+.entry h3 {
+  font: 1.35rem var(--serif);
+  margin: 0;
+}
+.entry:hover,
+button[aria-pressed='true'] {
+  border-color: var(--gold);
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(195px, 1fr) minmax(0, 3fr);
+  gap: 1rem;
+  align-items: start;
+}
+.panel {
+  min-width: 0;
+}
+.panel label {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.85rem 0;
+}
+#studio input,
+#studio select,
+#studio textarea,
+#records input,
+#records select {
+  color: var(--text);
+  background: var(--bg-elev);
+  border: 1px solid var(--border-hi);
+  border-radius: 6px;
+  padding: 0.65rem;
+  font: inherit;
+  min-width: 0;
+  max-width: 100%;
+}
+#studio textarea {
+  resize: vertical;
+}
+.paper {
+  max-width: 78ch;
+  overflow-wrap: anywhere;
+}
+.article-body {
+  white-space: pre-wrap;
+  line-height: 1.75;
+  margin: 1.4rem 0;
+}
+.standfirst {
+  margin-top: 0.8rem;
+}
+#feedback:not(:empty) {
+  padding: 0.8rem 1rem;
+  border-left: 2px solid var(--gold);
+}
+#studio .type-grid button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: left;
+}
+button {
+  cursor: pointer;
+}
+@media (max-width: 720px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .masthead .wrap {
+    flex-wrap: wrap;
+  }
+  .toolbar > input {
+    width: 100%;
+  }
+}

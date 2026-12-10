@@ -1,5 +1,7 @@
 # Guia de configuração da Wiki
 
+Para a oficina 6.1, consulte a [execução local](IMPLEMENTATION-REPORT-6.1.0.md#execução-local) e o [roteiro da migration incremental](HOMOLOGATION-6.1.0.md). A preparação da fundação permanece descrita abaixo.
+
 Para a Etapa B, siga o [roteiro da homologação](HOMOLOGATION-6.0.0.md). Ele identifica a referência informada pelo responsável, os campos da Vercel por branch e os comandos conferidos com a CLI 3.5.0.
 
 A Etapa A não exige conta externa. Use o mock para a interface e PGlite para os testes. Nenhum comando do ciclo local deve apontar para um banco hospedado.

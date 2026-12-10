@@ -1,4 +1,5 @@
 import { fetchWorlds } from './api.js';
+import { catalog, individual, selectedWorld } from './catalog.js';
 
 const byId = id => document.getElementById(id);
 const choices = byId('choices');
@@ -9,11 +10,13 @@ const title = byId('catalog-title');
 const description = byId('description');
 const placeholder = description.textContent;
 let currentPage = 1;
+let loadingVersion = 0;
 
 function selectWorld(button, world) {
   for (const item of choices.children) item.setAttribute('aria-pressed', String(item === button));
   title.textContent = world.name;
   description.textContent = world.description;
+  catalog(world);
 }
 
 function worldButton(world) {
@@ -26,22 +29,28 @@ function worldButton(world) {
 }
 
 async function load(page) {
+  const version=++loadingVersion;
   choices.replaceChildren();
+  document.getElementById('records').hidden=true;
   title.textContent = 'Em preparação';
   description.textContent = placeholder;
   notice.textContent = 'Carregando mundos…';
   paging.hidden = retry.hidden = true;
   try {
     const data = await fetchWorlds(page);
+    if (version!==loadingVersion) return;
     currentPage = page;
     notice.textContent = data.worlds.length ? '' : 'Nenhum mundo publicado nesta página.';
     choices.replaceChildren(...data.worlds.map(worldButton));
-    if (choices.firstChild) selectWorld(choices.firstChild, data.worlds[0]);
+    const requested=new URLSearchParams(location.search).get('world');
+    if (requested && page===1) await selectedWorld(requested);
+    else if (choices.firstChild) selectWorld(choices.firstChild, data.worlds[0]);
     paging.hidden = page === 1 && !data.hasMore;
     byId('page').textContent = 'Página ' + page;
     byId('prev').disabled = page === 1;
     byId('next').disabled = !data.hasMore;
   } catch {
+    if (version!==loadingVersion) return;
     notice.textContent = 'A Wiki está indisponível no momento. O compêndio continua acessível.';
     retry.hidden = false;
   }
@@ -50,4 +59,7 @@ async function load(page) {
 byId('prev').addEventListener('click', () => load(currentPage - 1));
 byId('next').addEventListener('click', () => load(currentPage + 1));
 retry.addEventListener('click', () => load(currentPage));
-load(1);
+const route=new URLSearchParams(location.search);
+if(route.has('articleId')) individual({id:route.get('articleId')});
+else if(route.has('slug')) individual({world:route.get('world'),slug:route.get('slug')});
+else load(1);

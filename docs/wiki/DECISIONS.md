@@ -1,5 +1,7 @@
 # Decisões da 6.0.0 — Etapa A
 
+Na 6.1, os dois endpoints reutilizam a sessão existente e delegam a transações RPC as escritas que envolvem múltiplas tabelas. A página individual usa UUID estável na query string e o editor usa texto versionado em JSONB. O desenvolvimento local executa as mesmas funções em PostgreSQL embarcado. [Decisões e contratos da Functional Wiki](IMPLEMENTATION-REPORT-6.1.0.md).
+
 | Decisão | Justificativa e consequência |
 | --- | --- |
 | Isolar /wiki e manter o frontend modular | Evita conflito com fragmentos do compêndio e rotas do Admin. Retorno por /#/home. Sem link global para a área experimental enquanto desativada. |

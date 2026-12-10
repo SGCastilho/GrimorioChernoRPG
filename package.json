@@ -13,6 +13,7 @@
     "admin:dev": "node --env-file-if-exists=.env.local tools/dev-admin-server.mjs",
     "test:admin": "node --test --test-concurrency=1 tests/admin/*.test.mjs",
     "test:wiki": "node --test --test-concurrency=1 tests/wiki/*.test.mjs",
+    "test:wiki:browser": "node --test tests/browser/wiki-editorial.mjs",
     "test:foundry": "node foundry/grimorio-importer/tests/run-all.mjs",
     "validate:admin": "node tools/validate-admin-5.70.0.mjs",
     "validate": "node tools/validate-project.js && node tools/validate-paraprismatic-content-5.70.0.js && node tools/validate-paraprismatic-spells-5.70.0.js && node tools/validate-advanced-weapon-masteries-5.70.0.js && node tools/validate-race-collapsibles-5.70.0.js && node tools/validate-alchemist-fma-5.70.js && npm run validate:race-build && node tools/validate-foundry-class-bundle.js && node tools/validate-deep-links-5.39.js && npm run test:foundry && npm run test:admin && npm run validate:admin",
@@ -27,6 +28,7 @@
     "acorn": "8.18.0"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.6.3"
+    "@electric-sql/pglite": "0.6.3",
+    "playwright-core": "1.61.1"
   }
 }

@@ -42,6 +42,9 @@ function adminLayout(content) {
     nav.append(link);
   }
   const logout = element('button', 'admin-logout', 'Sair');
+  const wiki = element('a', '', 'Gerenciar Wiki');
+  wiki.href = '/wiki/gestao.html';
+  nav.append(wiki);
   logout.type = 'button';
   logout.addEventListener('click', doLogout);
   header.append(brand, nav, logout);

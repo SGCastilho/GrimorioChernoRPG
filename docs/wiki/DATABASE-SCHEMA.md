@@ -1,5 +1,7 @@
 # Banco da Wiki
 
+A migration 20261210000100 acrescenta versões a worlds e entities, draft_slug, draft_type_id e draft_revision_id a entities, referências compostas, uma projeção pública e as rotinas de consulta e escrita. A revisão publicada conserva o ponteiro separado do rascunho. As notas permanecem em entity_private_notes. Consulte a [migration incremental](../../supabase/migrations/20261210000100_functional_wiki.sql) e a [auditoria de privilégios](HOMOLOGATION-6.1.0.md).
+
 A [migration inicial](../../supabase/migrations/20261209000100_wiki_foundation.sql) destina-se a um projeto Supabase dedicado, no schema public. É transacional, sem seed, sem DROP e sem substituição de objetos. Nomes ocupados devem interromper a instalação para revisão. Um PostgreSQL sem os papéis do Supabase exige preparação isolada, como no teste PGlite.
 
 ## Estruturas ativas

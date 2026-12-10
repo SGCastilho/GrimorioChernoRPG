@@ -4,6 +4,9 @@ import { createServer } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isPublicFile } from './public-files.mjs';
+import { installLocalDatabase } from '../api/_lib/wiki/local-provider.mjs';
+
+installLocalDatabase(async()=> (await import('./wiki-local-db.mjs')).localDatabase());
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const port = Number(process.env.PORT || 3000);
