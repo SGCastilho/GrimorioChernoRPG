@@ -1,5 +1,13 @@
 # Decisões da 6.0.0 — Etapa A
 
+## Classificação avançada · 6.2.0 experimental
+
+- O tipo principal fornece o template. Tipos secundários classificam e participam da busca. Somente o template principal e os campos exclusivos daquela entidade participam da validação obrigatória.
+- Campos e tipos podem mudar de nome e ordem conservando seus UUIDs. Alterações de formato com valores históricos são bloqueadas. A remoção de uma opção usada também é recusada. Um administrador pode criar um novo campo e arquivar o anterior para executar a transição explicitamente.
+- Arquivar um tipo impede novas associações. Entidades existentes continuam disponíveis e editáveis com aquele tipo. A publicação anterior conserva sua classificação. Campos arquivados deixam o formulário e conservam seus valores nas revisões. Tags arquivadas podem ser removidas de vínculos existentes e deixam de estar disponíveis para novos vínculos. Uma tag presente em uma publicação continua identificando aquele artigo até a próxima revisão que a remova.
+- Alterações de rótulo, opções, ordem e associação entram em uma nova publicação pela ação **Publicar**. Restringir a privacidade de um campo e despublicar um alvo de referência têm efeito imediato na leitura. Registros históricos são preservados.
+- Os onze conjuntos de atributos sugeridos são instalados por solicitação e identificados pela origem do template e do campo. A reinstalação conserva personalizações. Atributos exclusivos requerem uma entidade com UUID já salvo. Datas de calendários fictícios usam texto curto ou longo.
+
 Na 6.1.1, a navegação usa links nativos entre compêndio, Wiki e Oficina. Os links internos do compêndio continuam identificados para o roteador de fragmentos. A pesquisa e os filtros do catálogo são avaliados no banco antes da paginação para que a contagem cubra o mundo inteiro. A migration de UX acrescenta apenas uma RPC de leitura. [Relatório da interface](IMPLEMENTATION-REPORT-6.1.1.md)
 
 Na 6.1, os dois endpoints reutilizam a sessão existente e delegam a transações RPC as escritas que envolvem múltiplas tabelas. A página individual usa UUID estável na query string e o editor usa texto versionado em JSONB. O desenvolvimento local executa as mesmas funções em PostgreSQL embarcado. [Decisões e contratos da Functional Wiki](IMPLEMENTATION-REPORT-6.1.0.md).

@@ -1,4 +1,4 @@
-import {action,el,sigil} from './common.js';
+import {action,el,sigil,tagFilter,tagBadges} from './common.js';
 
 function select(label, options) {
   const node = el('select');
@@ -32,7 +32,10 @@ export function studioCatalog({panel,types,labels,load,edit,create}) {
     layout.textContent = cards ? 'Ver em cards' : 'Ver em lista';
   });
   const controls = el('div', undefined, 'catalog-controls');
-  controls.append(search, type, state, sort, layout);
+  const tags=tagFilter();
+  controls.append(search, type, tags.box,state, sort, layout, action('Limpar filtros',()=>{
+    search.value=type.value=state.value='';tags.reset();sort.value='asc';refilter(0);
+  }));
   panel.append(header, controls, list, pager);
 
   const limit = 12;
@@ -46,8 +49,9 @@ export function studioCatalog({panel,types,labels,load,edit,create}) {
     list.replaceChildren();
     pager.replaceChildren();
     try {
-      const batch = await load({page,limit,q:search.value,type:type.value,status:state.value,sort:sort.value});
+      const batch = await load({page,limit,q:search.value,type:type.value,status:state.value,sort:sort.value,tags:tags.value()});
       if (ticket !== revision || !panel.contains(controls)) return;
+      tags.draw(batch.tags||[],()=>refilter(0));
       description.textContent = batch.total === 1 ? '1 entidade' : batch.total + ' entidades';
       for (const item of batch.items) {
         const card = action('', () => edit(item));
@@ -56,11 +60,12 @@ export function studioCatalog({panel,types,labels,load,edit,create}) {
         const details = el('div', undefined, 'entry-details');
         details.append(el('small',item.type_name),el('h3',item.title),
           el('span',labels[item.status],'badge badge-' + item.status));
-        card.append(sigil(item.type), details);
+        details.append(tagBadges(item.tags,2));
+        card.append(sigil(item), details);
         list.append(card);
       }
       if (!batch.items.length) {
-        list.append(el('p',search.value || type.value || state.value
+        list.append(el('p',search.value || type.value || state.value || tags.value()
           ? 'Nenhuma entidade corresponde aos filtros.' : 'Este mundo ainda não tem entidades.','empty-state'));
       }
       if (page > 1) pager.append(action('← Anterior', () => {page--;update();}));

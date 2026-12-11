@@ -22,17 +22,26 @@ Os estados de mundos e entidades são draft, published, private e archived. O pa
 
 A FK de publicação verifica world_id, id da entidade, id da revisão e o valor verdadeiro de required_approval gerado pelo banco. Assim, rascunhos e revisões de outra entidade não são publicáveis nesse registro. Um gatilho rejeita edição e exclusão de snapshots aprovados. Para revisar, insira outra linha, mantendo o ponteiro anterior até aprovação explícita. O fluxo completo de aprovação será implementado depois. Para o catálogo futuro, exija também mundo publicado, tipo ativo e referência autorizada. Nunca use a revisão mais recente por data. Metadados de roteamento e classificação devem mudar em transação de publicação se fizerem parte de uma edição em rascunho.
 
-## Extensões planejadas, ainda sem tabelas
+## Classificação por revisão · 6.2.0 experimental
+
+| Relação | Identidade e integridade |
+| --- | --- |
+| entity_types | UUID por mundo, nomes singular e plural, slug, descrição, ícone permitido, cor hexadecimal, ordem, versão e arquivamento. Cada alteração no template incrementa a versão do tipo. |
+| entity_type_fields | UUID estável, FK composta ao tipo, escopo opcional de uma entidade, slug único por escopo, formato, ajuda, opções, valor inicial, ordem, obrigatoriedade, privacidade e arquivamento. Um valor inicial de referência também possui FK ao mundo. |
+| revision_types | Uma linha por revisão classificada. Liga revisão, mundo e tipo principal, com nome, slug, ícone e cor capturados. Na instalação, recebe a classificação de cada revisão atualmente publicada. |
+| entity_attributes | Um valor por campo e revisão. FKs compostas exigem o tipo da revisão e o campo desse tipo. Uma referência possui coluna UUID com FK à entidade do mesmo mundo. A definição capturada contém rótulo, formato, ordem, arquivamento e privacidade. |
+| entity_secondary_types | Uma classificação por revisão e tipo, com nome e slug capturados. As FKs conferem mundo e tipo principal. Uma restrição impede repetir o principal como secundário. |
+| tags e entity_tags | Tags com UUID, unicidade por slug e nome normalizado no mundo. Cada par revisão–tag é único e guarda nome, slug e cor do momento da gravação. |
+
+Salvar rascunho ou publicar cria linhas novas na mesma transação da revisão. A publicação valida o template vigente. A aplicação consulta apenas o ponteiro correspondente ao público ou à Oficina. A [migration da 6.2](../../supabase/migrations/20261210000300_advanced_entities.sql) mantém as revisões e os ponteiros existentes.
+
+## Extensões futuras
 
 Todas as novas tabelas terão UUID, datas, RLS e privilégios mínimos. Inclua world_id em cada FK composta dos dois lados das associações. Para tabelas de junção, adicione unicidade da tupla de negócio por mundo. Nenhuma referência a objetos deve depender apenas de IDs dentro do JSONB.
 
 | Estrutura | Colunas e dependências previstas |
 | --- | --- |
 | world_members | world_id, user_id, papel, estado e unicidade por par. Depende da definição de identidade e de Auth. |
-| entity_type_fields | world_id, type_id, slug, formato, opções, obrigatoriedade, ordem e versão da definição. FK ao tipo e slug por tipo. |
-| entity_attributes | world_id, entity_id, revision_id, type_id, field_id, valor tipado ou target_entity_id. Validar tipo do campo e da entidade, formato, cardinalidade e alvo no mesmo mundo. |
-| entity_secondary_types | world_id, entity_id, revision_id e type_id. Vínculo único e distinto do tipo principal. |
-| tags e entity_tags | Tag com slug por mundo. Junção única entre revisão da entidade e tag desse mundo. |
 | media_assets e entity_media | Ativo com dono lógico, chave privada de objeto, MIME, tamanho e visibilidade. Vínculo à revisão por função (capa, banner, retrato ou galeria), posição e recorte. O mundo poderá referenciar uma capa por FK composta. |
 | relationship_types | world_id, slug, nomes direto e inverso, simetria e regras de autorreferência. |
 | entity_relationships | world_id, tipo, origem, destino, descrição, visibilidade e aprovação. FKs compostas para as duas entidades e o tipo. Deduplicar pares simétricos em ordem canônica e validar os dois extremos na leitura. |

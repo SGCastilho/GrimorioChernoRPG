@@ -1,4 +1,4 @@
-import { request, el, link, action, renderArticle, sigil } from './common.js';
+import { request, el, link, action, renderArticle, sigil,tagFilter,tagBadges } from './common.js';
 const read = async (op, params) =>
   (await request('/api/wiki/public?' + new URLSearchParams({ op, ...params }))).data;
 const host = document.getElementById('records');
@@ -44,7 +44,10 @@ export function catalog(world) {
     toggle.textContent = layout === 'cards' ? 'Ver em lista' : 'Ver em cards';
   });
   const bar = el('div', undefined, 'toolbar');
-  bar.append(search, types, sort, toggle);
+  const tags=tagFilter();
+  bar.append(search, types,tags.box, sort, toggle,action('Limpar filtros',()=>{
+    search.value='';types.value='';tags.reset();sort.value='asc';page=1;update();
+  }));
   host.replaceChildren(bar, info, results, pager);
   async function update() {
     if (!host.contains(search)) return;
@@ -60,6 +63,7 @@ export function catalog(world) {
         page,
         limit: 12,
         sort: sort.value,
+        tags:tags.value(),
         ...(filter ? { type: filter } : {})
       });
       if (seq !== generation || !host.contains(search)) return;
@@ -68,16 +72,17 @@ export function catalog(world) {
         ...data.types.map((t) => new Option(t.name, t.slug))
       );
       types.value = filter;
+      tags.draw(data.tags||[],()=>{page=1;update();});
       info.textContent = data.total === 0 ? 'Nenhuma entidade encontrada.'
         : data.total === 1 ? '1 entidade publicada' : data.total + ' entidades publicadas';
       for (const item of data.items) {
         const a = link('', '/wiki?' + new URLSearchParams({ articleId: item.id }));
         a.className = 'entry';
         a.append(
-          sigil(item.type),
+          sigil(item),
           el('small', item.type_name),
           el('h3', item.title),
-          el('p', item.summary)
+          el('p', item.summary), tagBadges(item.tags,2)
         );
         results.append(a);
       }

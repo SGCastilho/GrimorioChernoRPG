@@ -77,6 +77,8 @@ test('RPCs protegidas e view inacessível aos papéis da aplicação', async () 
     { expected_functions: true, execute_grants: true, fixed_path: true, private_view: true }
   ]);
   await assert.rejects(db.query('select id from public.wiki_visible_articles'), { code: '42501' });
+  const advanced = await readFile(new URL('../../tools/wiki-advanced-grants.sql',import.meta.url),'utf8');
+  assert.deepEqual((await db.query(advanced)).rows,[{api:true,execute_grants:true,fixed_path:true,rls:true,isolated:true}]);
 });
 test('escritas exigem sessão, origem, CSRF e payload estrito', async () => {
   const data = worldPayload('teste-permissoes');
@@ -181,4 +183,110 @@ test('ciclo editorial com isolamento de mundos, versões, conteúdo, notas e met
   const html = await direct.text();
   assert.ok(!html.includes(draft.notes));
   await pub('article', article, 404);
+});
+
+test('classificação avançada por revisão, formatos, concorrência e revogação na leitura pública',async()=>{
+  const world=await save('world',{...worldPayload('classificacao'),status:'published'});
+  const foreign=await save('world',worldPayload('outro-escopo'));
+  const settings=()=>call('admin','settings',{world});
+  const typeData={world,id:null,version:0,name:'Guardião Espiritual',plural:'Guardiões Espirituais',slug:'guardiao-espiritual',
+    description:'Tipo de teste',icon:'✦',color:'#996633',position:3,archived:false};
+  const type=await save('type',typeData);
+  const info=async(id=type)=>(await settings()).types.find(t=>t.id===id);
+  const divinity=(await settings()).types.find(t=>t.slug==='divindade');
+  const install=async()=>save('templates',{world,type:divinity.id,version:(await info(divinity.id)).version});
+  await install();await install();
+  assert.equal((await info(divinity.id)).fields.length,6);
+  const createTag=(slug)=>save('tag',{world,id:null,version:0,name:slug,slug,color:'#caab66',archived:false});
+  const red=await createTag('vermelho'), blue=await createTag('azul'), hidden=await createTag('tag-privada');
+  await save('tag',{world,id:null,version:0,name:'VERMELHO',slug:'outra',color:'#caab66',archived:false},409);
+  const draft=(slug,kind=type)=>({world,id:null,version:0,type:kind,title:slug,slug,summary:'',content:{version:1,text:'Texto'},notes:''});
+  const ref=await save('draft',draft('alvo',divinity.id));
+  await save('visibility',{world,...ref,status:'published'});
+  const outsideType=(await call('admin','types',{world:foreign}))[0];
+  const outside=await save('draft',{...draft('externa',outsideType.id),world:foreign});
+  const config=async(field,code=200)=>save('field',{world,type,version:(await info()).version,...field},code);
+  const valid={short:'Breve',long:'História',integer:17,decimal:1.5,date:'2024-02-29',boolean:false,
+    single:'Ouro',multi:['Ouro','Prata'],reference:ref.id};
+  const invalid={short:5,long:false,integer:1.5,decimal:'abc',date:'2023-02-29',boolean:'sim',
+    single:'Bronze',multi:['Prata','Prata'],reference:'desconhecido'};
+  const fields={};const values={};
+  for(const [index,format] of Object.keys(valid).entries()){
+    const data={id:null,owner_id:null,name:'Campo '+format,slug:format,help:'',format,
+      options:['single','multi'].includes(format)?['Prata','Ouro']:[],initial:null,required:format==='short',
+      private:format==='long',archived:false,position:9-index};
+    const id=await config(data);
+    fields[format]={...data,id};values[id]=valid[format];
+  }
+  assert.deepEqual((await info()).fields.map(f=>f.format),Object.keys(valid).reverse());
+  const clone=await save('duplicate',{world,type,version:(await info()).version,name:'Cópia',slug:'copia'});
+  assert.equal((await info(clone)).fields.length,9);
+  const meta={version:(await info()).version,values:{},tags:[red,blue],secondary:[divinity.id]};
+  let saved=await save('draft',{...draft('guardiao'),metadata:meta});
+  const article={id:saved.id};
+  const published=()=>pub('article',article);
+  const visibility=(state,code=200)=>save('visibility',{world,...saved,status:state},code);
+  const change=(metadata,code=200)=>save('draft',{...draft('guardiao'),...saved,metadata},code);
+  await visibility('published',400);
+  for(const [format,value] of Object.entries(invalid)) await change({...meta,values:{[fields[format].id]:value}},400);
+  await change({...meta,values:{[fields.reference.id]:outside.id}},400);
+  await change({...meta,secondary:[outsideType.id]},400);
+  await change({...meta,secondary:[type]},400);
+  await change({...meta,tags:[red,red]},400);
+  const full={...meta,values};
+  saved=await change(full);
+  const originalVersion=saved.version;
+  await visibility('published');
+  const first=await published();
+  assert.equal(first.attributes.length,8);
+  assert.ok(!JSON.stringify(first).includes('História'));
+  assert.ok(first.attributes.some(f=>f.value==='alvo'));
+  const filter=(tags,more={})=>pub('catalog',{world:'classificacao',tags:tags.join(','),type:'divindade',sort:'asc',limit:1,...more});
+  const combined=await filter([red,blue]);
+  assert.equal(combined.total,1);assert.equal(combined.items[0].id,saved.id);
+  assert.equal((await filter([])).total,2);
+  assert.equal((await filter([],{page:2})).items[0].id,saved.id);
+  await change(full,409);
+  saved.version=(await edit(world,saved.id)).version;
+  saved=await change({...full,tags:[hidden],secondary:[],values:{...values,[fields.short.id]:'Rascunho secreto'}});
+  assert.ok(saved.version>originalVersion);
+  assert.deepEqual(await published(),first);
+  assert.ok(!JSON.stringify(await filter([])).includes('tag-privada'));
+  assert.equal((await call('admin','entities',{world,tags:hidden,sort:'asc'})).total,1);
+  await config({...fields.single,options:['Prata']},400);
+  await config({...fields.integer,format:'short'},400);
+  await config({...fields.short,name:'Nome novo',private:true});
+  await change(full,409);
+  const narrowed=await published();
+  assert.ok(!JSON.stringify(narrowed).includes('Breve'));
+  await save('visibility',{world,id:ref.id,version:(await edit(world,ref.id)).version,status:'private'});
+  assert.ok(!(await published()).attributes.some(f=>f.name==='Campo reference'));
+  await save('type',{...typeData,id:type,version:(await info()).version,name:'Renomeado',archived:true});
+  assert.equal((await published()).type_name,'Guardião Espiritual');
+  await save('draft',draft('indevido'),400);
+  saved=await change({...full,version:(await info()).version});
+  await visibility('published');
+  assert.equal((await published()).type_name,'Renomeado');
+  await save('type',{...typeData,id:type,version:(await info()).version});
+  const edited=await edit(world,saved.id);
+  assert.equal(edited.values[fields.long.id],'História');
+  const exclusive=await config({...fields.short,id:null,slug:'exclusivo',owner_id:saved.id});
+  assert.ok(!(await info()).fields.some(f=>f.id===exclusive));
+  assert.ok((await edit(world,saved.id)).exclusive.some(f=>f.id===exclusive));
+  const privateEdit=await call('public','article',article,null,200,session);
+  assert.deepEqual(privateEdit,await published());
+  await save('tag',{world,id:red,version:1,name:'Escarlate',slug:'escarlate',color:'#aa3322',archived:true});
+  assert.ok((await published()).tags.some(t=>t.name==='vermelho'));
+  assert.equal((await settings()).tags.find(t=>t.id===red).archived,true);
+  await save('tag',{world,id:red,version:1,name:'Obsoleta',slug:'obsoleta',color:'#aa3322',archived:false},409);
+  const db=await localDatabase();
+  for(const [format,value] of Object.entries(invalid)){
+    // A função interna é executada pelo dono nos testes de formato do PostgreSQL.
+    await db.exec('reset role');
+    try {
+      const opts=fields[format].options;
+      assert.equal((await db.query('select public.wiki_value_valid($1,$2,$3) as valid',
+        [format,JSON.stringify(value),JSON.stringify(opts)])).rows[0].valid,false);
+    } finally {await db.exec('set role service_role');}
+  }
 });

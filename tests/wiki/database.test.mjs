@@ -5,7 +5,8 @@ import { PGlite } from '@electric-sql/pglite';
 
 const db = new PGlite();
 const migrations = new URL('../../supabase/migrations/', import.meta.url);
-const tables = ['worlds', 'entity_types', 'entities', 'entity_revisions', 'entity_private_notes'];
+const tables = ['worlds', 'entity_types', 'entities', 'entity_revisions', 'entity_private_notes',
+  'revision_types', 'tags', 'entity_type_fields', 'entity_attributes', 'entity_tags', 'entity_secondary_types'];
 const query = async (sql, args = []) => (await db.query(sql, args)).rows;
 const insert = async (sql, args) => (await query(sql + ' returning id', args))[0].id;
 let a, b, typeA, typeB, entityA, entityB;

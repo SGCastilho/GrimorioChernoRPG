@@ -1,3 +1,8 @@
+## 6.2.0 experimental — Advanced Entities
+
+- A Oficina permite criar e duplicar tipos, instalar sugestões de atributos e editar nove formatos de valores, classificações secundárias e tags por mundo.
+- A ficha pública usa a revisão aprovada e verifica a privacidade atual dos campos e das referências. Os catálogos combinam pesquisa, tipo e múltiplas tags antes da paginação. [Relatório da 6.2.0](docs/wiki/IMPLEMENTATION-REPORT-6.2.0.md)
+
 ## 6.1.1 experimental — Unified Interface & UX
 
 - Integra Wiki e compêndio na sidebar adaptativa, recolhe o grupo Classes e corrige separadores de linha renderizados no compêndio.

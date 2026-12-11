@@ -151,6 +151,55 @@ test('oficina, publicação, URL estável e leitura responsiva em Chromium', asy
   await studio.getByText('Estado atualizado.').waitFor();
   await reader.reload();
   await reader.getByText('Registro indisponível.').waitFor();
+  await button(studio,'Tipos e atributos').click();
+  await button(studio,'Criar tipo').click();
+  await studio.getByLabel('Nome',{exact:true}).first().fill('Guardião Espiritual');
+  await studio.getByLabel('Nome plural').fill('Guardiões Espirituais');
+  await studio.getByLabel('Ícone').selectOption('☀');
+  await studio.getByLabel('Cor',{exact:true}).fill('#aa7733');
+  await button(studio,'Salvar tipo').click();
+  for(const [field,privateField] of [['Domínio',false],['Segredo',true]]) {
+    await button(studio,'Criar atributo').click();
+    await studio.getByLabel('Nome',{exact:true}).fill(field);
+    if(privateField) await studio.getByLabel('Privado',{exact:true}).check();
+    await button(studio,'Salvar atributo').click();
+    await studio.getByRole('button',{name:field+' · Texto curto',exact:true}).waitFor();
+  }
+  await button(studio,'Entidades').click();
+  await button(studio,'Nova entidade').click();
+  await button(studio,'Guardião Espiritual').click();
+  await studio.getByLabel('Título').fill('Sentinela fictícia');
+  await studio.getByLabel('Domínio',{exact:true}).fill('Bosque');
+  await studio.getByLabel('Segredo · Privado').fill('Sentinela privada do atributo');
+  await studio.getByText('Também é',{exact:true}).click();
+  await studio.getByRole('checkbox',{name:'Divindade',exact:true}).check();
+  await studio.locator('.context-details summary').filter({hasText:/^Tags$/}).click();
+  await studio.getByText('Criar tag',{exact:true}).click();
+  await studio.getByLabel('Nome',{exact:true}).fill('Floresta');
+  await button(studio,'Salvar tag').click();
+  await studio.getByRole('checkbox',{name:'Floresta',exact:true}).waitFor();
+  await button(studio,'Salvar rascunho').click();
+  await studio.getByText('Rascunho salvo.',{exact:true}).waitFor();
+  await button(studio,'Publicar').click();
+  await studio.getByText('Publicação concluída.',{exact:true}).waitFor();
+  await reader.goto(catalogue);
+  await reader.getByLabel('Filtrar por tipo').selectOption('divindade');
+  await reader.locator('.tag-filter summary').click();
+  await reader.getByLabel('Floresta',{exact:true}).check();
+  await reader.getByText('1 entidade publicada',{exact:true}).waitFor();
+  await reader.getByRole('link',{name:/Sentinela fictícia/}).click();
+  await reader.getByText('Bosque',{exact:true}).waitFor();
+  assert.ok(!(await reader.locator('main').innerText()).includes('Segredo'));
+  await studio.getByLabel('Domínio',{exact:true}).fill('Lago');
+  await button(studio,'Salvar rascunho').click();
+  await studio.getByText('Rascunho salvo.',{exact:true}).waitFor();
+  await reader.reload();
+  await reader.getByText('Bosque',{exact:true}).waitFor();
+  for(const width of [390,1024,1366]){
+    await reader.setViewportSize({width,height:844});
+    assert.equal(await fit(reader),true);
+    await capture(reader,'ficha-'+width);
+  }
   assert.deepEqual(errors, []);
   await reader.close();
   await studio.close();

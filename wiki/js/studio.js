@@ -1,6 +1,7 @@
 import { request, el, action, link, renderArticle, sigil, contentText } from './common.js';
 
 import { studioCatalog } from './studio-catalog.js';
+import { manager, editorialMetadata, section, fieldForm } from './advanced.js';
 
 const root = document.querySelector('#studio'),
   feedback = document.querySelector('#feedback');
@@ -9,6 +10,7 @@ let csrf,
   worlds = [],
   world,
   types = [],
+  settings = {types:[],tags:[]},
   panel,
   details,
   dirty = false,
@@ -100,9 +102,9 @@ function pageTitle(text) {
 }
 async function choose(id) {
   const nextWorld = worlds.find((w) => w.id === id) || worlds[0];
-  const nextTypes = nextWorld ? await get('types', { world: nextWorld.id }) : [];
+  settings = nextWorld ? await get('settings', { world: nextWorld.id }) : {types:[],tags:[]};
   world = nextWorld;
-  types = nextTypes;
+  types = settings.types;
   if (world) localStorage.setItem('grimorio.wiki.active', world.id);
   const aside = el('aside', undefined, 'panel context-panel'),
     label = el('label', 'Mundo ativo'),
@@ -130,7 +132,8 @@ async function choose(id) {
         }),
         button('Entidades', () => {
           if (mayLeave()) return listEntities();
-        })
+        }),
+        button('Tipos e atributos', () => { if (mayLeave()) return manage(); })
       )
     );
   details = el('section', undefined, 'context-details');
@@ -212,12 +215,21 @@ function listEntities() {
     create: pickType
   });
 }
+function context() {
+  return {world:world.id,get,button,status,changed,manage,save:(op,d)=>post(op,{...d,world:world.id})};
+}
+async function manage(id=null,newType=false) {
+  settings=await get('settings',{world:world.id});
+  types=settings.types;
+  pageTitle('Tipos e atributos');
+  manager(panel,settings,context(),id,newType);
+}
 function pickType() {
   pageTitle('Nova entidade');
-  panel.append(el('p', 'Escolha o tipo de entidade.'));
+  panel.append(toolbar(el('p', 'Escolha o tipo de entidade.'),button('Criar tipo',()=>manage(null,true))));
   const grid = el('div', undefined, 'type-grid');
   panel.append(grid);
-  for (const t of types) {
+  for (const t of types.filter(t=>!t.archived_at)) {
     const b = button('', () =>
       editor({
         id: null,
@@ -232,7 +244,8 @@ function pickType() {
       })
     );
     b.classList.add('type-tile');
-    b.append(sigil(t.slug), el('span', t.name));
+    b.setAttribute('aria-label',t.name);
+    b.append(sigil(t), el('span', t.name),el('small',t.fields.filter(f=>!f.archived).length+' atributos'));
     grid.append(b);
   }
 }
@@ -242,11 +255,24 @@ function editor(row) {
   const typeLabel = el('label', 'Tipo principal'),
     type = el('select');
   type.setAttribute('aria-label', 'Tipo principal');
-  type.append(...types.map((t) => new Option(t.name, t.id)));
+  type.append(...types.filter(t=>!t.archived_at||t.id===row.type).map((t) => new Option(t.name, t.id)));
   type.value = row.type;
   type.onchange = () => changed(true);
   typeLabel.append(type);
-  details.append(typeLabel);
+  section(details,'Classificação principal',true).append(typeLabel);
+  const metaHost=el('div');
+  details.append(metaHost);
+  metaHost.addEventListener('change',()=>changed(true));
+  metaHost.addEventListener('input',event=>{if(event.target.type!=='search') changed(true);});
+  const metadata=editorialMetadata(metaHost,row,type,settings,{...context(),exclusive:async(t,f={})=>{
+    if(dirty) await save();
+    pageTitle(f.id?'Editar atributo exclusivo':'Atributo exclusivo');
+    const host=el('div');panel.append(host);
+    fieldForm(host,t,f,context(),async()=>{
+      settings=await get('settings',{world:world.id});types=settings.types;
+      editor(await get('edit',{world:world.id,id:row.id}));
+    },row.id);
+  }});
   const title = field(panel, 'Título', row.title, { max: 240 }),
     slug = slugField(details, title, row.slug);
   const summary = field(panel, 'Resumo', row.summary, { rows: 3, max: 4000 });
@@ -270,13 +296,15 @@ function editor(row) {
       slug: slug.value,
       summary: summary.value,
       content: { version: 1, text: content.value },
-      notes: notes.value
+      notes: notes.value,
+      metadata: metadata()
     });
     row.id = saved.id;
     row.version = saved.version;
     changed(false);
   }
   async function transition(state) {
+    if(state==='published') metadata(true);
     if (!confirm('Confirmar a mudança para ' + labels[state] + '?')) return;
     if (dirty || !row.id) await save();
     await post('visibility', { world: world.id, id: row.id, version: row.version, status: state });

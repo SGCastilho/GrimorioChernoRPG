@@ -1,5 +1,13 @@
 # Segurança e privacidade
 
+## Divulgação dos atributos · 6.2.0 experimental
+
+Uma publicação guarda a visibilidade do campo. Para divulgá-lo, o servidor exige visibilidade pública tanto no snapshot quanto na definição atual. Tornar um campo privado suprime o valor na leitura seguinte. Um campo originalmente publicado como privado precisa de nova publicação para aparecer. O título de referência só é obtido pela projeção de entidades publicadas em mundos publicados. Despublicar o alvo remove da ficha o campo de referência inteiro. A projeção pública omite o UUID do alvo.
+
+Os filtros públicos de tags e classificações partem dos ponteiros aprovados. A presença de um cookie administrativo mantém a mesma projeção. Ícones têm uma lista de caracteres permitidos, cores exigem seis dígitos hexadecimais e o frontend cria nós de texto. A validação da aplicação e as restrições SQL cobrem valores, escopo e cardinalidade.
+
+As seis relações novas têm RLS, acesso direto revogado e nenhuma política permissiva. As sete RPCs de entrada usam `SECURITY DEFINER`, objetos qualificados, `search_path` vazio e execução restrita a `service_role`. As rotinas auxiliares e as implementações anteriores renomeadas têm execução revogada dos papéis da aplicação. O gateway administrativo verifica sessão, origem e CSRF. [Auditoria da 6.2](../../tools/wiki-advanced-grants.sql)
+
 Na 6.1 experimental, o banco concede EXECUTE em cinco funções ao backend. A projeção aprovada exclui notas e referências ao rascunho. Versões, transações e FKs compostas protegem as alterações, e a oficina exige a sessão e o CSRF do Admin. Revise a [superfície de segurança da 6.1](HOMOLOGATION-6.1.0.md#privilégios-e-riscos) junto aos controles da fundação.
 
 ## Fronteiras atuais

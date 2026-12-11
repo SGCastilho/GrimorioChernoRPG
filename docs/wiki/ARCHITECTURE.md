@@ -1,5 +1,13 @@
 # Arquitetura e contratos HTTP
 
+## Oficina e catálogo · 6.2.0 experimental
+
+As duas entradas HTTP da Wiki atendem a classificação avançada. O orçamento de Functions permanece em onze no projeto. `GET /api/wiki/admin?op=settings&world=UUID` entrega os tipos, suas definições globais e as tags do mundo. `op=edit` acrescenta os valores da revisão de trabalho, os IDs associados e as definições exclusivas daquela entidade.
+
+Os comandos POST `type`, `duplicate`, `templates`, `field` e `tag` chegam à RPC restrita `wiki_config_save`. O servidor permite somente as chaves de cada comando. As gravações verificam a versão da tag ou do template e serializam mudanças no mesmo mundo. O comando `draft` aceita o objeto opcional `metadata` com `version`, `values` indexado por UUID do campo, `secondary` e `tags`. Clientes anteriores podem omitir o objeto. O banco reaproveita valores e vínculos compatíveis da revisão de origem.
+
+Nos catálogos, `tags` é uma lista de UUIDs separados por vírgulas. A consulta exige **todas** as tags selecionadas e aceita o tipo principal **ou** secundário. A seleção, a busca e o estado antecedem a contagem, a ordenação e a paginação no PostgreSQL. As facetas públicas são extraídas de revisões visíveis. A página do artigo recebe atributos públicos com nomes e valores projetados, inclusive o título público atual de uma entidade referenciada.
+
 Na 6.1 os handlers também atendem consultas editoriais, catálogo e comandos autenticados. O adaptador local executa as mesmas RPCs em PGlite, instalado pelo servidor de desenvolvimento. O servidor hospedado usa PostgREST. Consulte a [tabela de operações, payloads e respostas](IMPLEMENTATION-REPORT-6.1.0.md#contratos-http). Os contratos da fundação abaixo continuam disponíveis.
 
 ## Fluxo
