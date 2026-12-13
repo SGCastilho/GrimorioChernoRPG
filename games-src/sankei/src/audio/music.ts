@@ -1,0 +1,178 @@
+import type { Save } from "../storage/save";
+type Options = Save["options"];
+const scores = [
+  [0, 7, 12, 14, 15, 14, 7, 5, 0, 3, 7, 10, 7, 3, 2, 7],
+  [0, 7, 10, 12, 15, 12, 7, 3, 5, 10, 12, 17, 15, 12, 10, 7],
+  [0, 3, 7, 12, 10, 7, 15, 14, 0, 5, 7, 10, 17, 15, 12, 7],
+  [0, 1, 7, 8, 12, 10, 7, 1, 0, 1, 5, 7, 13, 12, 8, 7],
+  [0, 7, 13, 12, 15, 13, 7, 5, 1, 8, 12, 13, 19, 15, 8, 7],
+  [0, 4, 7, 12, 14, 16, 19, 24, 16, 14, 12, 7, 4, 2, 7, 12],
+  [12, 10, 7, 5, 3, 2, 0, -5, 7, 5, 3, 0, 2, 0, -5, 0],
+];
+const sounds: Record<string, number[]> = {
+  o0: [990, 659],
+  o1: [370, 554],
+  o2: [196, 784, 1175],
+  o3: [659, 988, 1318],
+  o4: [293, 147, 83],
+  o5: [220, 330, 660],
+  foxen: [220, 330, 440, 659, 880, 1320],
+  eruption: [110, 55, 165, 660, 990],
+  unlock: [392, 493, 587, 784, 987, 1174, 1568],
+  corrupt: [98, 103, 49, 65],
+  tier0: [784, 988],
+  tier1: [659, 880],
+  tier2: [440, 659],
+  tier3: [277, 392],
+  tier4: [146, 73],
+  tap: [520],
+  ok: [392, 587],
+  xp: [987, 1318],
+  s0: [740, 440],
+  s1: [850],
+  s2: [196, 392, 784],
+  s3: [830, 990],
+  s4: [523, 1047, 1569],
+  s5: [100, 49],
+  hurt: [115, 66],
+  kill: [245, 124],
+  hit: [149],
+  level: [440, 659, 880, 1175],
+  chest: [294, 440, 587, 880],
+  evo: [440, 554, 659, 880, 1108],
+  boss: [98, 73, 49],
+  boom: [85, 40],
+  form: [147, 294, 440, 587, 880],
+};
+export class Music {
+  ctx?: AudioContext;
+  track = 0;
+  beat = 0;
+  muted = false;
+  last: Record<string, number> = {};
+  next = 0;
+  constructor(public opt: Options) {}
+  start() {
+    if (!this.ctx) {
+      this.ctx = new AudioContext();
+      setInterval(() => this.tick(), 40);
+    }
+    if (this.ctx.state === "suspended") void this.ctx.resume();
+  }
+  tone(
+    hz: number,
+    duration: number,
+    vol: number,
+    offset = 0,
+    bus = false,
+    drum = false,
+  ) {
+    const c = this.ctx;
+    if (!c || this.muted) return;
+    const v =
+      (vol * this.opt.master * (bus ? this.opt.music : this.opt.sound)) / 10000;
+    if (!v) return;
+    const o = c.createOscillator(),
+      amp = c.createGain(),
+      t = c.currentTime + offset;
+    o.type = drum || duration > 1 ? "sine" : "triangle";
+    o.frequency.value = hz;
+    if (drum) o.frequency.exponentialRampToValueAtTime(hz * 0.28, t + 0.13);
+    amp.gain.setValueAtTime(0.0001, t);
+    amp.gain.exponentialRampToValueAtTime(v, t + (duration > 1 ? 0.18 : 0.008));
+    amp.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+    o.connect(amp).connect(c.destination);
+    o.start(t);
+    o.stop(t + duration + 0.02);
+  }
+  noise?: AudioBuffer;
+  wind(duration: number, hz: number, vol: number, delay = 0) {
+    const c = this.ctx;
+    if (!c || this.muted || !this.opt.sound || !this.opt.master) return;
+    if (!this.noise) {
+      this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+      const d = this.noise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const src = c.createBufferSource(),
+      filter = c.createBiquadFilter(),
+      amp = c.createGain(),
+      t = c.currentTime + delay;
+    src.buffer = this.noise;
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(hz, t);
+    filter.frequency.exponentialRampToValueAtTime(hz * 0.18, t + duration);
+    amp.gain.setValueAtTime(0.0001, t);
+    amp.gain.linearRampToValueAtTime(
+      (vol * this.opt.master * this.opt.sound) / 10000,
+      t + 0.025,
+    );
+    amp.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+    src.connect(filter).connect(amp).connect(c.destination);
+    src.start(t);
+    src.stop(t + duration);
+  }
+  play = (id: string) => {
+    const now = performance.now();
+    if (now - this.last[id] < (id === "xp" ? 75 : 55)) return;
+    this.last[id] = now;
+    if (/^o[0-5]$/.test(id)) {
+      const i = Number(id[1]);
+      this.wind(
+        [0.24, 0.46, 0.66, 0.83, 0.9, 0.64][i],
+        [4300, 2700, 6500, 1800, 780, 1200][i],
+        0.39,
+      );
+      if (i === 1) this.wind(0.08, 7000, 0.54);
+    }
+    if (["foxen", "unlock", "evo", "corrupt", "eruption"].includes(id)) {
+      this.wind(1.4, id === "corrupt" ? 480 : 3200, 0.65);
+      if (id === "unlock")
+        for (let j = 0; j < 9; j++)
+          this.tone([587, 784, 880, 1174][j % 4], 1.5, 0.15, 0.8 + j * 0.27);
+      if (id === "eruption") {
+        this.tone(80, 1.4, 0.5, 0, false, true);
+        this.wind(1.5, 580, 0.8);
+      }
+    }
+    const notes = sounds[id] || sounds.ok,
+      short = notes.length <= 2;
+    notes.forEach((n, i) =>
+      this.tone(
+        n,
+        short ? 0.125 : 0.7,
+        short ? 0.056 : 0.15,
+        i * (short ? 0.035 : 0.09),
+        false,
+        n < 155,
+      ),
+    );
+  };
+  tick() {
+    if (!this.ctx || document.hidden || this.next > this.ctx.currentTime)
+      return;
+    const t = this.track,
+      b = this.beat++,
+      d = [0.41, 0.31, 0.23, 0.205, 0.185, 0.35, 0.52][t],
+      n = scores[t][b % 16],
+      root = t === 4 ? 130.81 : 146.83;
+    this.next = this.ctx.currentTime + d;
+    if (b % 4 === 0)
+      this.tone(
+        (root * 2 ** (scores[t][b % 16] / 12)) / 2,
+        d * 7,
+        0.24,
+        0,
+        true,
+      );
+    if (b % 2 === 0 || (t > 0 && t < 5)) {
+      const hz = root * 2 ** (n / 12);
+      this.tone(hz, 0.88, 0.13, 0, true);
+      this.tone(hz * 2, 0.47, 0.047, 0.025, true);
+      this.tone(hz, 0.76, 0.032, 0.32, true);
+    }
+    if (t >= 1 && t <= 4 && (b % 4 === 0 || (t > 1 && b % 8 === 3)))
+      this.tone(166, 0.44, 0.44, 0, true, true);
+    if (b % 8 === 5) this.tone(root * 2 ** (n / 12) * 2, 1.8, 0.13, 0, true);
+  }
+}

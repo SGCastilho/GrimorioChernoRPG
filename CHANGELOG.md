@@ -1,3 +1,8 @@
+## Compêndio 5.70.0 — conteúdo adicional (branch Wiki 6.2.0 experimental)
+
+- Integra **Caminho do Gigante** (Path of the Giant), subclasse oficial de Bárbaro de Bigby Presents: Glory of the Giants, com cinco características traduzidas a partir do PDF fornecido.
+- Atualiza catálogo de fontes, contagens, edição de metadados e exportação de subclasses Foundry. Sem alteração de schema, versões ou banco da Wiki.
+
 ## 6.2.0 experimental — Advanced Entities
 
 - A Oficina permite criar e duplicar tipos, instalar sugestões de atributos e editar nove formatos de valores, classificações secundárias e tags por mundo.

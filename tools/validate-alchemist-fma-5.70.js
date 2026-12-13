@@ -78,7 +78,7 @@ check((cls?.references||[]).filter(x=>x.kind==='sourceConflict').length===2,'Dua
 check(cls?.foundryExport?.supported===false,'Alquimista deve ficar fora do contrato Foundry legado.');
 check(/modulares/i.test(cls?.foundryExport?.reason||''),'Motivo de bloqueio Foundry deve explicar o sistema modular.');
 
-check(manifest.version==='5.70.0' && manifest.classes===28 && manifest.subclasses===400,'Manifesto 5.70.0 deve registrar 28 classes e manter 400 subclasses.');
+check(manifest.version==='5.70.0' && manifest.classes===28 && manifest.subclasses===401,'Manifesto 5.70.0 deve registrar 28 classes e manter 401 subclasses.');
 check(manifest.classIndex.some(x=>x.id==='alchemist-fma-homebrew'&&x.name==='Alquimista'),'Manifesto deve indexar Alquimista.');
 check(manifest.subclassCounts?.Alquimista===0,'Manifesto deve deixar explícito que Alquimista possui 0 subclasses.');
 check(manifest.alchemistFmaSpecializations===40 && manifest.alchemistFmaSpecializationCategories===10,'Manifesto deve registrar 40 Especializações/10 categorias.');
@@ -105,5 +105,5 @@ if(errors.length){
   process.exit(1);
 }
 console.log(`✓ Alquimista FMA v5.70.0 — ${checks}/${checks} verificações.`);
-console.log('  28 classes · 400 subclasses · 40 Especializações Alquímicas · 10 categorias.');
+console.log('  28 classes · 401 subclasses · 40 Especializações Alquímicas · 10 categorias.');
 console.log('  Foundry legado: Alquimista excluído conscientemente até existir contrato modular.');

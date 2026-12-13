@@ -43,6 +43,7 @@ export const METADATA_CONTENT_FILES = Object.freeze([
   'data/ryoko-subclasses.js',
   'data/xanathar-subclasses.js',
   'data/tasha-subclasses.js',
+  'data/bigby-subclasses.js',
   'data/scag-subclasses.js',
   'data/homebrew-paladin-bahamut.js'
 ]);

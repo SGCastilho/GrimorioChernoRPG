@@ -51,7 +51,7 @@ for(const [original,title] of refExpected){const sc=ours.find(s=>s.originalName=
 if(!errors.length)ok('Seções sem nível não foram convertidas em características de progressão');
 const flame=ours.find(s=>s.originalName==='Flamekeeper'); if(!flame?.aliases?.includes('Flamkeeper'))fail('Flamekeeper: typo Flamkeeper do índice não foi preservado como alias.'); else ok('Flamekeeper: alias editorial Flamkeeper preservado');
 const manifest=JSON.parse(read('manifest.json'));
-if(manifest.version!=='5.70.0'||manifest.subclasses!==400||manifest.paraprismaticTempestSubclasses!==18||manifest.paraprismaticTempestSubclassFeatures!==95||manifest.paraprismaticTempestSubclassReferences!==4||manifest.paraprismaticTempestSubclassTables!==8||manifest.registeredSources!==19)fail('manifest.json não está sincronizado com 5.70.0.'); else ok('Manifest 5.70.0 sincronizado');
+if(manifest.version!=='5.70.0'||manifest.subclasses!==401||manifest.paraprismaticTempestSubclasses!==18||manifest.paraprismaticTempestSubclassFeatures!==95||manifest.paraprismaticTempestSubclassReferences!==4||manifest.paraprismaticTempestSubclassTables!==8||manifest.registeredSources!==20)fail('manifest.json não está sincronizado com 5.70.0.'); else ok('Manifest 5.70.0 sincronizado');
 const index=read('index.html'); if(!index.includes('data/paraprismatic-tempest-subclasses.js'))fail('index.html não carrega o novo módulo de subclasses.'); else ok('Módulo carregado no index');
 const admin=read('api/_lib/admin/config.mjs'); if(!admin.includes("'data/paraprismatic-tempest-subclasses.js'"))fail('Admin não possui allowlist para o módulo de subclasses.'); else ok('Grimório Admin allowlist atualizada');
 finish();

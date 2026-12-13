@@ -1,0 +1,35 @@
+{
+  "name": "sankei-blood-moon",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run tests/game.test.ts tests/awakening.test.ts",
+    "test:e2e": "playwright test tests/browser.spec.ts",
+    "offline": "npm run build && node tools/offline.mjs",
+    "stress": "node tools/stress.mjs",
+    "balance": "tsx tests/balance.ts",
+    "atlas": "node tools/atlas.mjs",
+    "compare": "tsx tests/compare.ts",
+    "awakening": "node tools/awakening.mjs"
+  },
+  "dependencies": {
+    "@fontsource/alegreya-sans": "5.2.5",
+    "@fontsource/cinzel": "5.2.5",
+    "@fontsource/spectral": "5.2.5",
+    "lucide": "0.468.0",
+    "phaser": "3.90.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "prettier": "3.7.4",
+    "sharp": "0.34.5",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.1",
+    "vitest": "4.0.18"
+  }
+}

@@ -1,0 +1,150 @@
+import { achievements } from "../data/meta";
+export const zero = (n: number): number[] => Array(n).fill(0);
+import { roster } from "../entities/character";
+import { tiers, recordKey } from "../data/difficulty";
+export const entry = () => ({
+  time: 0,
+  level: 0,
+  kills: 0,
+  damage: 0,
+  runs: 0,
+  wins: 0,
+  losses: 0,
+  score: 0,
+  first: 0,
+});
+export const fresh = () => ({
+  version: 3,
+  unlocked: zero(roster.length),
+  difficulty: 1,
+  records: {} as Record<string, ReturnType<typeof entry>>,
+  legacy: entry(),
+  foxFound: zero(6),
+  foxDamage: zero(7),
+  foxEvos: zero(6),
+  jade: 0,
+  bless: zero(8),
+  awards: zero(achievements.length),
+  seen: zero(11),
+  kills: zero(11),
+  found: zero(14),
+  evos: zero(6),
+  damage: zero(6),
+  runs: 0,
+  wins: 0,
+  seconds: 0,
+  record: 0,
+  level: 0,
+  best: 0,
+  elites: 0,
+  forms: 0,
+  options: {
+    master: 70,
+    music: 50,
+    sound: 70,
+    quality: 2,
+    density: 70,
+    shake: true,
+    numbers: true,
+    flash: true,
+    intensity: 75,
+    opacity: 85,
+    fps: false,
+  },
+});
+export type Save = ReturnType<typeof fresh>;
+export const key = "sankei-blood-moon";
+export function parse(raw: string): Save {
+  const src = JSON.parse(raw),
+    target = fresh();
+  if (
+    ![1, 2, 3].includes(src?.version) ||
+    !Number.isFinite(src.jade ?? src.coins)
+  )
+    throw Error("Arquivo de progresso inválido");
+  if (src.version === 1) src.jade ??= src.coins;
+  function safe(v: unknown, cap = 1e10) {
+    if (typeof v !== "number" || !Number.isFinite(v) || v < 0 || v > cap)
+      throw Error("Dados fora dos limites");
+    return Math.floor(v);
+  }
+  for (const k of Object.keys(target) as (keyof Save)[]) {
+    if (k === "version" || src[k] === undefined) continue;
+    if (k === "difficulty") {
+      target.difficulty = safe(src[k], tiers.length - 1);
+      continue;
+    }
+    if (k === "records" || k === "legacy") {
+      for (const key of k === "records"
+        ? roster.flatMap((c) => tiers.map((t) => recordKey(c.id, t.id)))
+        : ["legacy"]) {
+        const row = k === "legacy" ? src.legacy : src.records[key];
+        if (!row) continue;
+        const r = entry();
+        for (const field of Object.keys(r) as (keyof typeof r)[])
+          r[field] = safe(row[field] ?? 0, Number.MAX_SAFE_INTEGER);
+        if (k === "legacy") target.legacy = r;
+        else target.records[key] = r;
+      }
+      continue;
+    }
+    const t = target[k];
+    if (Array.isArray(t)) {
+      if (!Array.isArray(src[k])) throw Error("Lista inválida");
+      t.forEach(
+        (_, i) =>
+          (t[i] = safe(
+            src[k][i] ?? 0,
+            k === "unlocked"
+              ? 1
+              : k === "bless"
+                ? 5
+                : k.endsWith("Found") || k === "found"
+                  ? 8
+                  : Number.MAX_SAFE_INTEGER,
+          )),
+      );
+    } else if (typeof t === "number")
+      Object.assign(target, { [k]: safe(src[k]) });
+    else
+      for (const name of Object.keys(t) as (keyof Save["options"])[]) {
+        const v = src.options[name];
+        if (typeof t[name] === typeof v)
+          Object.assign(t, {
+            [name]:
+              typeof v === "boolean"
+                ? v
+                : safe(v, name === "quality" ? 3 : 100),
+          });
+      }
+  }
+  if (src.version < 3)
+    Object.assign(target.legacy, {
+      time: target.record,
+      level: target.level,
+      kills: target.best,
+      runs: target.runs,
+      wins: target.wins,
+      losses: Math.max(0, target.runs - target.wins),
+    });
+  return target;
+}
+export function read() {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw) return parse(raw);
+  } catch {
+    try {
+      localStorage.setItem(key + ".backup", localStorage.getItem(key) || "");
+    } catch {}
+  }
+  return fresh();
+}
+export function write(data: Save) {
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+    return true;
+  } catch {
+    return false;
+  }
+}

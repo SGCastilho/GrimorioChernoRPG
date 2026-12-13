@@ -1,7 +1,7 @@
 {
   "version": "5.70.0",
   "classes": 28,
-  "subclasses": 400,
+  "subclasses": 401,
   "classNames": [
     "Alma Favorecida",
     "Alquimista",
@@ -147,7 +147,7 @@
     }
   ],
   "subclassCounts": {
-    "Bárbaro": 18,
+    "Bárbaro": 19,
     "Bardo": 20,
     "Bruxo": 23,
     "Clérigo": 32,
@@ -668,7 +668,7 @@
   "sourceRegistry": true,
   "sourceRegistryFile": "data/sources.js",
   "registryEngineFile": "js/registry.js",
-  "registeredSources": 19,
+  "registeredSources": 20,
   "registeredSpellCatalogs": 11,
   "validationScript": "tools/validate-project.js",
   "bladeBoneBenefitSpellDescriptions": 108,
@@ -852,10 +852,10 @@
       "classBundlesReady": 27,
       "classesNativeReady": 22,
       "classesNativeReview": 5,
-      "subclassesTotal": 400,
-      "subclassBundlesReady": 400,
+      "subclassesTotal": 401,
+      "subclassBundlesReady": 401,
       "classFeatures": 440,
-      "subclassFeatures": 2150,
+      "subclassFeatures": 2155,
       "classTables": 33,
       "subclassTables": 146,
       "progressionEvents": 611,
@@ -867,7 +867,7 @@
       "classesImporterReady": 26,
       "classesSpecialRuntimeMapped": 5,
       "packageSchema": "grimorio-foundry-class-package@1",
-      "catalogPackageBundles": 407,
+      "catalogPackageBundles": 428,
       "classPackageExportEnabled": true
     },
     "importerVersion": "0.9.3",

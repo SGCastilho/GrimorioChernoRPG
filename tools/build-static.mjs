@@ -2,6 +2,7 @@ import { copyFile, lstat, mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isPublicFile, publicDirectories, publicRootFiles } from './public-files.mjs';
+import { buildSankei } from './build-sankei.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = path.join(root, 'dist-site');
@@ -14,6 +15,8 @@ async function* files(dir, relative = '') {
     else if (item.isFile()) yield name;
   }
 }
+
+await buildSankei({ ifMissing: true });
 
 const allowed = new Set(publicRootFiles);
 for (const dir of publicDirectories) {

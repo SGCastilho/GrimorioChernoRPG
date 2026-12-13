@@ -37,6 +37,7 @@ function load(file) {
   'data/homebrew-sage.js',
   'data/xanathar-subclasses.js',
   'data/tasha-subclasses.js',
+  'data/bigby-subclasses.js',
   'data/scag-subclasses.js',
   'data/homebrew-paladin-bahamut.js',
   'data/homebrew-spellblade-class.js','data/cultivator-class.js','data/homebrew-street-fighter.js','data/homebrew-alchemist-fma.js',
@@ -54,9 +55,9 @@ const errors = [];
 
 const EXPECTED = {
   classes: 27,
-  subclasses: 400,
+  subclasses: 401,
   classFeatures: 440,
-  subclassFeatures: 2150,
+  subclassFeatures: 2155,
   classTables: 33,
   subclassTables: 146,
   nativeReviewIds: new Set(['dragoneer', 'frame-pilot', 'bender-ryoko', 'tamer-ryoko', 'blood-minister-somnus']),
@@ -103,6 +104,11 @@ const nativeReview = report.classes.analyses.filter(item => item.nativeMapping?.
 assert(nativeReview.length === EXPECTED.nativeReviewIds.size, `Esperadas ${EXPECTED.nativeReviewIds.size} classes em revisão nativa; obtidas ${nativeReview.length}.`);
 for (const item of nativeReview) assert(EXPECTED.nativeReviewIds.has(item.bundle.identity.grimorioId), `Revisão nativa inesperada: ${item.bundle.identity.grimorioId}.`);
 for (const id of EXPECTED.nativeReviewIds) assert(nativeReview.some(item => item.bundle.identity.grimorioId === id), `Revisão nativa esperada ausente: ${id}.`);
+
+const giant = subclasses.find(item => item.id === 'bigby-caminho-do-gigante');
+assert(giant?.classId === 'barbarian' && giant?.name === 'Caminho do Gigante', 'Caminho do Gigante: vínculo de Bárbaro ou nome inválido.');
+assert(JSON.stringify(giant?.features?.map(item => item.level)) === '[3,3,6,10,14]', 'Caminho do Gigante: progressão inválida.');
+assert(giant?.source?.title === 'Bigby Presents: Glory of the Giants', 'Caminho do Gigante: fonte inválida.');
 
 const subclassIds = new Set();
 let paraprismaticReferenceBundles = 0;

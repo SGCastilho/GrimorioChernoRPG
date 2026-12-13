@@ -3,6 +3,7 @@
 // Fonte única para os atalhos e ícones de navegação do compêndio e da Wiki.
 (function defineStaticNavigation(global){
   const icon = {
+    game:'<svg class="nav-sigil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 7h10a4 4 0 0 1 4 3l1 5a3 3 0 0 1-5 3l-3-3h-4l-3 3a3 3 0 0 1-5-3l1-5a4 4 0 0 1 4-3Z"/><path d="M6 12h6m-3-3v6m7-3h.01m3 2h.01"/></svg>',
     wiki:'<svg class="nav-sigil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 6c-2-2-6-2-9-1v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1Zm0 0v14"/></svg>',
     classes:'<svg class="nav-sigil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 12 12 3l9 9-9 9-9-9Zm5 0h8m-4-4v8"/></svg>',
     admin:'<svg class="nav-sigil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>',
@@ -18,6 +19,7 @@
   global.GRIMORIO_STATIC_NAV=Object.freeze([
     {view:'home',label:'Painel',icon:icon.home,activeViews:['home']},
     {href:'/wiki',label:'Wiki',icon:icon.wiki},
+    {href:'/games/sankei/index.html',label:'Jogar Sankei',icon:icon.game},
     {view:'ability-planner',label:'Planejador de Atributos',icon:icon.ability,activeViews:['ability-planner']},
     {view:'races',label:'Raças e Subraças',icon:icon.races,activeViews:['races','race']},
     {view:'backgrounds',label:'Antecedentes',icon:icon.backgrounds,activeViews:['backgrounds','background']},

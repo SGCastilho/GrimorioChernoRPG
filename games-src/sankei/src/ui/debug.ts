@@ -1,0 +1,216 @@
+import { enemies } from "../data/enemies";
+import { tiers } from "../data/difficulty";
+import { affixes } from "../combat/affix";
+import { Run } from "../core/run";
+import { Field } from "../scenes/field";
+import { btn } from "./art";
+export function dev(
+  g: Run,
+  field: Field,
+  setSpeed: (s: number) => void,
+  change: (k: string, v: number) => void,
+) {
+  const { skills, recipes } = g.hero;
+  const aside = document.querySelector("aside")!;
+  const list = (arr: string[]) =>
+    arr.map((n, i) => '<option value="' + i + '">' + n + "</option>").join("");
+  aside.innerHTML = `<b>Laboratório • F2</b><br><select id="mob">${list(enemies.map((e) => e[0]))}</select><select id="skill">${list(skills.slice(0, 14))}</select><br><input type="number" value="300" min="0" max="1400"><select id="speed">${[1, 2, 5, 10, 30].map((n) => "<option>" + n + "</option>")}</select> × <br>${["+50 XP", "Nível", "Habilidade", "+100 Jade", "Imortal", "Invocar", "Elite", "Tempo (s)", "Evoluir", "Yokai", "Colisões", "Baú", "Galeria", "Derrota", "500", "1000", "Máximo", "Evoluir todas", "Desbloquear", "Bloquear", "Revelação", "Trocar heroína", "Trocar dificuldade", "Afixo", "Corrupção", "Dano ×2", "Kyūbi", "Caudas"].map((x, i) => btn("dev" + i, x)).join("")} <select id="rankDev">${list(tiers.map((t) => t.name))}</select><select id="affix">${list(affixes.map((a) => a[0]))}</select><div id="gallery"></div>`;
+  aside.querySelector<HTMLSelectElement>("#rankDev")!.value = String(g.tier.id);
+  aside
+    .querySelector("#speed")!
+    .addEventListener("change", (e) =>
+      setSpeed(Number((e.target as HTMLSelectElement).value)),
+    );
+  aside.onclick = (e) => {
+    const k = (e.target as HTMLElement).closest("button")?.dataset.act;
+    if (!k) return;
+    const v = Number(k.slice(3)),
+      i = Number(aside.querySelector<HTMLSelectElement>("#skill")!.value),
+      m = Number(aside.querySelector<HTMLSelectElement>("#mob")!.value);
+    switch (v) {
+      case 0:
+        g.xp.add(50);
+        break;
+      case 1:
+        g.xp.add(g.xp.next - g.xp.current);
+        break;
+      case 2:
+        if (g.l[i] < (i < 6 ? 8 : 5)) g.grantId(g.hero.ids[i]);
+        break;
+      case 3:
+        g.jade += 100;
+        break;
+      case 4:
+        g.god = !g.god;
+        break;
+      case 5:
+      case 6:
+        g.director.spawn(g, m, v === 6, 0, 225);
+        break;
+      case 7:
+        g.time = Math.min(
+          1400,
+          Math.max(0, Number(aside.querySelector("input")!.value)),
+        );
+        g.director.boss = [300, 600, 1200].filter((t) => t < g.time).length;
+        g.director.event = g.time + 60;
+        g.director.elite = Math.max(240, g.time + 30);
+        break;
+      case 8:
+        if (i < 6) {
+          g.l[i] = 8;
+          if (!g.l[recipes[i]] && g.l.slice(6).filter(Boolean).length >= 6) {
+            const j = g.l.findIndex(
+              (l, k) => k >= 6 && l && !recipes.includes(k),
+            );
+            if (j >= 0) g.l[j] = 0;
+          }
+          g.l[recipes[i]] = Math.max(1, g.l[recipes[i]]);
+          g.refresh();
+          g.chest();
+        }
+        break;
+      case 9:
+        g.res = 100;
+        g.transform();
+        break;
+      case 10:
+        field.hitboxes = !field.hitboxes;
+        break;
+      case 11:
+        g.chest();
+        break;
+      case 12: {
+        const el = aside.querySelector("#gallery")!;
+        el.innerHTML = el.innerHTML
+          ? ""
+          : [
+              "awakening/idle",
+              "awakening/walk",
+              "awakening/attack",
+              "awakening/casting",
+              "awakening/hurt",
+              "awakening/fall",
+              "awakening/rise",
+              "awakening/spirit",
+              "characters/miko",
+              "characters/miko-yokai",
+              "characters/cast-yokai",
+              "characters/manifest",
+              "characters/directions",
+              "characters/cast",
+              "enemies/a",
+              "enemies/b",
+              "bosses/boss",
+              "icons/i",
+              "vfx/f",
+              "portraits/hinako",
+              "portraits/masked",
+              "portraits/face",
+              "portraits/maskface",
+              "environments/p",
+              "environments/land",
+              "environments/garden",
+            ]
+              .map(
+                (x) =>
+                  `<p>${x}</p><img width="300" src="assets/${x}.${/land|garden/.test(x) ? "webp" : "png"}">`,
+              )
+              .join("");
+        if (el.innerHTML) {
+          const samples = [
+            "Repouso",
+            "Corrida",
+            "Conjuração",
+            "Dano",
+            "Derrota",
+            "Costas",
+            "Frente",
+            "Frente yokai",
+            "Perfil",
+            "Yokai",
+          ]
+            .map((title, j) => {
+              const [file, row] = [
+                ["miko", 0],
+                ["miko", 2],
+                ["cast", 0],
+                ["cast", 2],
+                ["cast", 3],
+                ["directions", 0],
+                ["directions", 1],
+                ["directions", 2],
+                ["directions", 3],
+                ["miko-yokai", 0],
+              ][j];
+              return `<figure><div style="background-image:url(assets/characters/${file}.png);background-position-y:-${Number(row) * 124}px"></div>${title}</figure>`;
+            })
+            .join("");
+          el.insertAdjacentHTML("afterbegin", samples);
+        }
+        break;
+      }
+      case 13:
+        g.god = false;
+        g.inv = 0;
+        g.hurt(10000);
+        break;
+      case 16:
+        g.l.fill(8, 0, 6);
+        g.refresh();
+        break;
+      case 17:
+        g.l.fill(8, 0, 6);
+        g.evolved.fill(true);
+        for (let i = 6; i < 14; i++) g.l[i] = +recipes.includes(i);
+        g.refresh();
+        break;
+      case 18:
+      case 19:
+      case 20:
+        change(["unlock", "lock", "preview"][v - 18], 1);
+        break;
+      case 21:
+        change("hero", +!g.fox);
+        break;
+      case 22:
+        change(
+          "tier",
+          +aside.querySelector<HTMLSelectElement>("#rankDev")!.value,
+        );
+        break;
+      case 23:
+        g.director.spawn(
+          g,
+          m % 8,
+          true,
+          0,
+          235,
+          +aside.querySelector<HTMLSelectElement>("#affix")!.value,
+        );
+        break;
+      case 24:
+        if (g.tier.id === 4) {
+          g.time = (g.corruption % 4) * 300 + 0.1;
+          g.director.boss = Math.min(2, Math.floor(g.time / 300));
+        } else change("tier", 4);
+        break;
+      case 25:
+        g.s.damage *= 2;
+        break;
+      case 26:
+      case 27:
+        if (g.fox) {
+          g.form = 0;
+          g.awakening = 0;
+          g.res = 100;
+          g.transform();
+          if (v === 27) g.awakening = 0.01;
+        } else change("hero", 1);
+        break;
+      default:
+        for (let n = 0; n < (v === 14 ? 500 : 1000); n++)
+          g.director.spawn(g, n % 8, false, n * 2.4, 150 + Math.random() * 360);
+    }
+  };
+}

@@ -1,0 +1,490 @@
+import "@fontsource/cinzel/latin-600.css";
+import "@fontsource/cinzel/latin-700.css";
+import "@fontsource/spectral/latin-500.css";
+import "@fontsource/alegreya-sans/latin-500.css";
+import "./ui/style.css";
+import "./ui/hud.css";
+import "./ui/awakening.css";
+import { roster } from "./entities/character";
+import { tiers } from "./data/difficulty";
+import { reveal, known } from "./systems/progress";
+import {
+  difficulty,
+  secret,
+  ritual,
+  records,
+  sigil,
+  innate,
+} from "./ui/awakening";
+import { markup } from "./core/assets";
+import { startEngine } from "./core/config";
+import { Run } from "./core/run";
+import { Field } from "./scenes/field";
+import { fresh, parse, read, write } from "./storage/save";
+import { buy, refund, settle } from "./systems/progress";
+import { Music } from "./audio/music";
+import { evo, skills } from "./data/skills";
+import { btn, logo, menu, petals, round, pic, jade } from "./ui/art";
+import { init, updateHUD } from "./ui/hud";
+import {
+  attributes,
+  build,
+  cards,
+  hero,
+  log,
+  map,
+  options,
+  panel,
+  result,
+} from "./ui/templates";
+const main = document.querySelector("main")!,
+  aside = document.querySelector("aside")!,
+  out = document.querySelector("output")!;
+const field = new Field(),
+  save = read(),
+  music = new Music(save.options),
+  dev = import.meta.env.DEV && location.search.includes("laboratorio=1");
+let fighter = 0,
+  locked = 1,
+  rank = save.difficulty,
+  ritualTimer = 0,
+  previous = "awards";
+let page = "home",
+  g: Run | undefined,
+  selected = 0,
+  mult = 1,
+  pending = "",
+  raw = "",
+  timer = 0,
+  elapsed = 0,
+  ending = 0,
+  ax = 0,
+  ay = 0;
+const keys = new Set<string>();
+function toast(msg: string) {
+  out.textContent = msg;
+  clearTimeout(timer);
+  timer = window.setTimeout(() => (out.textContent = ""), 3000);
+}
+function persist() {
+  music.opt = field.opt = save.options;
+  if (!dev && !write(save))
+    toast("Armazenamento indisponível. Exporte o progresso.");
+}
+function show(p: string) {
+  if (p === "records") previous = page;
+  clearTimeout(ritualTimer);
+  page = p;
+  main.className = p;
+  let html = "";
+  if (g && p === "end") aside.hidden = true;
+  if (p === "home") {
+    g = field.g = undefined;
+    document.body.classList.remove("playing");
+    music.track = 0;
+    aside.innerHTML = "";
+    aside.hidden = true;
+    html = `${petals(Math.floor(save.options.density * 0.42))}<div class="tools">${round("mute", music.muted ? "VolumeX" : "Volume2", "Alternar áudio")}${round("full", document.fullscreenElement ? "Minimize" : "Maximize", "Tela cheia")}</div>
+ <div class="title">${logo}<nav>${menu.map(([a, t, n], i) => btn(a, t, n, i === selected ? "active" : "")).join("")}</nav></div>
+ <footer><span>v0.2.0</span><span><kbd>↑</kbd><kbd>↓</kbd> Navegar &nbsp;&nbsp; <kbd>Enter</kbd> Selecionar</span></footer>`;
+  } else if (p === "hero") html = hero(save, fighter);
+  else if (p === "records") html = records(save);
+  else if (p === "secret") html = secret(locked);
+  else if (p === "ritual") {
+    html = ritual(save, locked);
+    music.play("unlock");
+    ritualTimer = window.setTimeout(() => show("hero"), 4700);
+  } else if (p === "difficulty" || p === "details")
+    html = difficulty(save, fighter, rank, p === "details");
+  else if (p === "map") html = map(save);
+  else if (p === "settings") html = options(save);
+  else if (p === "pause")
+    html = panel(
+      "Jornada pausada",
+      `<div class="center"><small>${g!.hero.name} · ${g!.tier.name}</small></div><div class="stack">` +
+        [
+          ["play", "Continuar", "Play"],
+          ["stats", "Ver atributos", "Star"],
+          ["skills", "Ver habilidades", "BookOpen"],
+          ["settings", "Configurações", "Settings"],
+          ["restart", "Reiniciar partida", "RotateCcw"],
+          ["leave", "Retornar ao menu", "House"],
+        ]
+          .map(([a, t, n]) => btn(a, t, n))
+          .join("") +
+        "</div>",
+      "narrow",
+    );
+  else if (p === "confirm")
+    html = panel(
+      "Confirmar",
+      `<div class="center"><p>${pending === "reset" ? "Apagar todo o progresso salvo?" : pending === "import" ? "Substituir o progresso atual pelo arquivo?" : pending === "refund" ? "Devolver todas as bênçãos e recuperar o jade?" : "Encerrar a jornada e contabilizar as recompensas?"} </p>${btn("yes", "Confirmar", "Check", "primary")} ${btn("back", "Cancelar")}</div>`,
+      "narrow",
+    );
+  else if (p === "stats")
+    html = panel(
+      "Atributos",
+      attributes(g!.s) +
+        (g!.fox
+          ? `<p>Velocidade dos projéteis · 115% &nbsp; Sorte · +10% &nbsp; Spirit Conduit · +${Math.round(g!.s.conduit * 100)}%</p>` +
+            innate()
+          : "") +
+        build(g!),
+    );
+  else if (p === "skills") html = panel("Habilidades", build(g!, true));
+  else if (p === "level") html = cards(g!);
+  else if (p === "chest") {
+    const i = g!.reward,
+      ev = g!.evolved[i];
+    html = `<div class="veil"><div class="center treasure"><small>Baú do santuário</small><h2>${ev ? "Evolução espiritual" : "Dádiva espiritual"}</h2>${ev && g!.fox ? sigil(i + 6) : '<img class="ico" src="./assets/icons/i-14.png">'}<h3>${ev ? g!.hero.evo[i] : g!.hero.skills[i]}</h3>${jade(g!.bonus)}<br>${btn("take", "Receber", "Sparkles", "primary")}</div></div>`;
+  } else if (p === "end") html = result(g!);
+  else if (p !== "play") html = log(p, save);
+  main.innerHTML = markup(html);
+  if (p === "secret") main.querySelector<HTMLInputElement>("#code")?.focus();
+  if (p === "settings") {
+    main
+      .querySelector("input[type=file]")!
+      .addEventListener("change", async (e) => {
+        const f = (e.target as HTMLInputElement).files?.[0];
+        if (!f) return;
+        try {
+          raw = await f.text();
+          parse(raw);
+          ask("import");
+        } catch {
+          toast("Arquivo inválido. Progresso preservado.");
+        }
+      });
+  }
+}
+function ask(a: string) {
+  pending = a;
+  show("confirm");
+}
+function end() {
+  if (!g) return;
+  settle(save, g);
+  if (!g.debug) persist();
+}
+async function start() {
+  if (!field.ready) {
+    toast("Carregando o santuário…");
+    await new Promise<void>((resolve) => {
+      const id = setInterval(() => {
+        if (field.ready) {
+          clearInterval(id);
+          resolve();
+        }
+      }, 60);
+    });
+    if (page !== "difficulty" && page !== "end" && page !== "confirm") return;
+  }
+  out.textContent = "";
+  mult = 1;
+  ending = elapsed = ax = ay = 0;
+  keys.clear();
+  if (!known(save, fighter)) return show("hero");
+  save.difficulty = rank;
+  persist();
+  g = field.g = new Run(save.bless.slice(), dev, roster[fighter], tiers[rank]);
+  g.emit = music.play;
+  field.opt = save.options;
+  field.last = "0,0";
+  init(g);
+  document.body.classList.add("playing");
+  show("play");
+  updateHUD(g, 0);
+  if (dev) {
+    const current = g;
+    Object.assign(window, { run: g, field });
+    const { dev: setup } = await import("./ui/debug");
+    if (g !== current) return;
+    setup(
+      g,
+      field,
+      (s) => (mult = s),
+      (command, value) => {
+        if (command === "tier") rank = value;
+        else if (command === "hero") {
+          fighter = value;
+          save.unlocked[value] = 1;
+        } else {
+          save.unlocked[1] = +(command !== "lock");
+          fighter = save.unlocked[1];
+          g = field.g = undefined;
+          aside.hidden = true;
+          document.body.classList.remove("playing");
+          show(command === "preview" ? "ritual" : "hero");
+          return;
+        }
+        void start();
+      },
+    );
+    aside.hidden = false;
+  }
+}
+function back() {
+  if (page === "confirm")
+    show(
+      pending === "refund"
+        ? "shrine"
+        : ["reset", "import"].includes(pending)
+          ? "settings"
+          : "pause",
+    );
+  else if (page === "level" || page === "chest") return;
+  else if (page === "play") show("pause");
+  else if (page === "pause") show("play");
+  else if (page === "difficulty") show("map");
+  else if (page === "details") show("difficulty");
+  else if (page === "records") show(previous);
+  else if (["secret", "ritual"].includes(page)) show("hero");
+  else if (page === "map") show("hero");
+  else if (g && page !== "end") show("pause");
+  else show("home");
+}
+function act(a: string) {
+  if (page === "play" && g?.state !== "play") return;
+  music.start();
+  music.play("ok");
+  if (a === "mute") {
+    music.muted = !music.muted;
+    show("home");
+  } else if (a === "full") {
+    if (!document.fullscreenEnabled)
+      return toast("Tela cheia indisponível neste navegador.");
+    (document.fullscreenElement
+      ? document.exitFullscreen()
+      : document.documentElement.requestFullscreen()
+    ).catch(() => toast("Tela cheia indisponível neste navegador."));
+  } else if (a === "back") back();
+  else if (page === "hero" && a.startsWith("fighter")) {
+    const index = Number(a.slice(7));
+    if (!known(save, index)) {
+      locked = index;
+      show("secret");
+    } else {
+      fighter = index;
+      show("hero");
+    }
+  } else if (a === "reveal" && page === "secret") {
+    const input = main.querySelector<HTMLInputElement>("#code")!;
+    if (!reveal(save, locked, input.value)) {
+      main.querySelector("#silence")!.textContent =
+        "Os espíritos permanecem em silêncio.";
+      input.select();
+      return;
+    }
+    fighter = locked;
+    persist();
+    show("ritual");
+  } else if (a === "skip" && page === "ritual") show("hero");
+  else if (page === "difficulty" && a.startsWith("tier")) {
+    rank = +a.slice(4);
+    save.difficulty = rank;
+    persist();
+    music.play("tier" + rank);
+    const scroll = main.querySelector(".scroll")!.scrollTop;
+    show("difficulty");
+    main.querySelector(".scroll")!.scrollTop = scroll;
+    main
+      .querySelector<HTMLButtonElement>('[data-act="' + a + '"]')
+      ?.focus({ preventScroll: true });
+  } else if (a === "mask" && page === "hero") {
+    const preview = main.querySelector(".portrait")!;
+    const button = preview.querySelector("button")!;
+    const on = preview.classList.toggle("masked");
+    button.setAttribute("aria-pressed", String(on));
+    button.textContent = on ? "Ver forma normal" : "Ver forma yokai";
+    preview
+      .querySelector(".painting")!
+      .setAttribute(
+        "aria-label",
+        on ? "Hinako com a máscara de kitsune" : "Shimizu Hinako",
+      );
+  } else if (a === "start") void start();
+  else if (a === "form" && page === "play") g?.transform();
+  else if (a.startsWith("pick")) {
+    g!.choose(Number(a.slice(4)));
+    show(g!.state);
+  } else if (a === "take") {
+    g!.next();
+    show(g!.state);
+  } else if (a.startsWith("buy")) {
+    if (buy(save, Number(a.slice(3)))) {
+      persist();
+      show("shrine");
+    } else toast("Jade insuficiente");
+  } else if (["refund", "leave", "restart", "reset"].includes(a)) {
+    if (g && a === "reset")
+      return toast("Encerre a jornada antes de apagar o progresso.");
+    ask(a);
+  } else if (a === "yes") {
+    if (pending === "refund") {
+      refund(save);
+      persist();
+      show("shrine");
+    } else if (["import", "reset"].includes(pending)) {
+      Object.assign(save, pending === "reset" ? fresh() : parse(raw));
+      fighter = 0;
+      rank = save.difficulty;
+      persist();
+      show("settings");
+      toast("Progresso atualizado.");
+    } else {
+      end();
+      if (pending === "restart") void start();
+      else show("home");
+    }
+  } else if (a === "export") {
+    const el = document.createElement("a");
+    el.download = "sankei.json";
+    el.href =
+      "data:application/json;charset=utf-8," +
+      encodeURIComponent(JSON.stringify(save));
+    el.click();
+  } else if (a === "import") {
+    if (g) return toast("Encerre a jornada antes de importar.");
+    main.querySelector<HTMLInputElement>("input[type=file]")!.click();
+  } else show(a);
+}
+function select(i: number) {
+  selected = (i + menu.length) % menu.length;
+  main
+    .querySelectorAll("nav button")
+    .forEach((b, j) => b.classList.toggle("active", j === selected));
+}
+document.addEventListener("pointerdown", () => music.start(), { once: true });
+document.addEventListener("click", (e) => {
+  const b = (e.target as HTMLElement).closest("button");
+  if (b && !aside.contains(b) && b.dataset.act) act(b.dataset.act);
+});
+document.addEventListener("pointerover", (e) => {
+  const b = (e.target as HTMLElement).closest("button");
+  if (b && !b.contains((e as PointerEvent).relatedTarget as Node)) {
+    music.play("tap");
+    if (b.closest("nav")) select([...b.parentNode!.children].indexOf(b));
+  }
+});
+main.oninput = (e) => {
+  const el = e.target as HTMLInputElement,
+    k = el.dataset.k;
+  if (!k) return;
+  Object.assign(save.options, {
+    [k]: el.type === "checkbox" ? el.checked : +el.value,
+  });
+  if (k === "quality") {
+    save.options.density = [14, 38, 70, 100][+el.value];
+    save.options.intensity = [30, 55, 75, 100][+el.value];
+    show("settings");
+  }
+  persist();
+};
+window.addEventListener("keydown", (e) => {
+  if (page === "secret" && (e.key === "Enter" || e.key === "Escape")) {
+    e.preventDefault();
+    if (!e.repeat) act(e.key === "Enter" ? "reveal" : "back");
+    return;
+  }
+  if (page === "ritual" && ["Enter", "Escape", "Space"].includes(e.code)) {
+    e.preventDefault();
+    act("skip");
+    return;
+  }
+  if (
+    e.target instanceof HTMLInputElement ||
+    e.target instanceof HTMLSelectElement
+  )
+    return;
+  if (e.code === "Tab" && g && g.state === "play") {
+    e.preventDefault();
+    if (e.repeat) return;
+    if (page === "stats") show("play");
+    else if (page === "play") show("stats");
+    return;
+  }
+  keys.add(e.code);
+  if (e.repeat) return;
+  music.start();
+  if (page === "play" && g?.state !== "play") return;
+  if (e.code === "Escape") back();
+  else if (e.code === "F2" && dev) aside.hidden = !aside.hidden;
+  else if (page === "home") {
+    if (["ArrowUp", "ArrowDown", "KeyW", "KeyS"].includes(e.code)) {
+      e.preventDefault();
+      select(selected + (["ArrowUp", "KeyW"].includes(e.code) ? -1 : 1));
+      music.play("tap");
+    }
+    if (e.code === "Enter" && !(e.target instanceof HTMLButtonElement))
+      act(menu[selected][0]);
+  } else if (page === "play" && e.code === "Space") {
+    e.preventDefault();
+    g?.transform();
+  } else if (page === "level" && ["1", "2", "3"].includes(e.key))
+    act("pick" + (+e.key - 1));
+  else if (page === "chest" && e.code === "Enter") act("take");
+});
+window.onkeyup = (e) => keys.delete(e.code);
+window.onblur = () => {
+  keys.clear();
+  ax = ay = 0;
+  if (page === "play" && g?.state === "play") show("pause");
+};
+document.onfullscreenchange = () => {
+  if (page === "home") show(page);
+};
+let origin: number[] = [];
+const pad = document.querySelector("#stage") as HTMLElement;
+pad.onpointerdown = (e) => {
+  if (page === "play") {
+    pad.setPointerCapture(e.pointerId);
+    origin = [e.clientX, e.clientY];
+  }
+};
+pad.onpointermove = (e) => {
+  if (origin.length) {
+    ax = e.clientX - origin[0];
+    ay = e.clientY - origin[1];
+  }
+};
+pad.onpointerup = pad.onpointercancel = () => {
+  origin = [];
+  ax = ay = 0;
+};
+const down = (k: string, a: string) =>
+  Number(keys.has("Key" + k) || keys.has("Arrow" + a));
+field.tick = (ms) => {
+  if (!g || page !== "play") return;
+  elapsed += Math.min(100, ms) * mult;
+  const x = ax || ay ? ax : down("D", "Right") - down("A", "Left"),
+    y = ax || ay ? ay : down("S", "Down") - down("W", "Up");
+  while (elapsed >= 1000 / 60 && g.state === "play") {
+    g.step(1 / 60, x, y);
+    elapsed -= 1000 / 60;
+  }
+  music.track =
+    g.state === "win"
+      ? 5
+      : g.state === "loss"
+        ? 6
+        : g.boss
+          ? g.boss.k === 10
+            ? 4
+            : 3
+          : g.time > 420 || g.form > 0 || g.corruption >= 2
+            ? 2
+            : 1;
+  updateHUD(g, save.options.fps || dev ? field.game.loop.actualFps : 0);
+  if (g.state !== "play") {
+    elapsed = 0;
+    if (g.state === "win" || g.state === "loss") {
+      ending += ms;
+      if (ending >= 800) {
+        end();
+        show("end");
+      }
+    } else show(g.state);
+  }
+};
+show("home");
+startEngine(field);

@@ -70,6 +70,20 @@
       about: ['Incorpora as 31 subclasses do Capítulo 1 e as 95 magias do Capítulo 3 do PDF em português fornecido para o projeto.']
     },
     {
+      id: 'bigby-glory-of-the-giants',
+      title: 'Bigby Presents: Glory of the Giants',
+      shortTitle: 'Glory of the Giants',
+      filterLabel: 'Glory of the Giants',
+      homeLabel: 'Glory of the Giants',
+      catalogLabel: 'Glory of the Giants',
+      order: 45,
+      showOnHome: true,
+      showInAbout: true,
+      aliases: ['Bigby Presents - Glory of the Giants'],
+      matchIncludes: ['Glory of the Giants'],
+      about: ['Inclui Caminho do Gigante, subclasse oficial de Bárbaro, traduzida a partir do PDF fornecido. As páginas referem-se ao PDF, não à paginação do livro.']
+    },
+    {
       id: 'tasha',
       title: 'Caldeirão de Tasha para Tudo',
       shortTitle: 'Caldeirão de Tasha',

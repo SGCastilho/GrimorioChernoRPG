@@ -270,3 +270,14 @@ button {
   .paper.with-sheet > :not(.article-sheet) { grid-column:1; }
   .article-sheet { grid-column:2; grid-row:1 / span 4; }
 }
+
+/* Acesso ao jogo independente de Sankei, sem dependência da API da Wiki. */
+.sankei-promo { position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:center; min-height:170px; margin:0 0 1.6rem; border:1px solid #6c4350; border-radius:14px; background:#201827; }
+.sankei-promo-art { position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#201827 6%,#201827ee 38%,#20182766 76%,#20182722),url('/assets/sankei-blood-moon-banner.webp') right 35% center/cover no-repeat; }
+.sankei-promo-copy { padding:clamp(1.25rem,3vw,2rem); max-width:42rem; }
+.sankei-promo-copy h2 { color:#f4e6d6; margin:.35rem 0; font-size:clamp(1.7rem,3vw,2.4rem); }
+.sankei-promo-copy p:not(.kicker) { color:#e0ccd1; }
+.sankei-play { display:inline-flex; gap:.7rem; align-items:center; margin-top:1rem; padding:.65rem 1.15rem; border:1px solid #e1be83; border-radius:7px; background:#d8b579; color:#211623; text-decoration:none; font-weight:700; }
+.sankei-play:hover { background:#f0ce98; color:#211623; }
+.sankei-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media(max-width:560px){.sankei-promo-art{background-image:linear-gradient(90deg,#201827ef,#2018279e),url('/assets/sankei-blood-moon-banner.webp');}.sankei-promo-copy{max-width:100%;}}

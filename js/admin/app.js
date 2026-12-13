@@ -137,7 +137,7 @@ function renderDashboard() {
     const metadata = element('a', 'admin-dashboard-card');
     metadata.href = '/admin/class-metadata';
     metadata.dataset.adminRoute = '';
-    metadata.append(element('span', 'admin-card-kicker', 'Conteúdo'), element('h2', '', 'Metadados'), element('p', '', 'Edite campos permitidos das 28 classes e 400 subclasses sem tocar em IDs, progressões ou features.'));
+    metadata.append(element('span', 'admin-card-kicker', 'Conteúdo'), element('h2', '', 'Metadados'), element('p', '', 'Edite campos permitidos das 28 classes e 401 subclasses sem tocar em IDs, progressões ou features.'));
     const feats = element('a', 'admin-dashboard-card');
     feats.href = '/admin/feats';
     feats.dataset.adminRoute = '';

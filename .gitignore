@@ -9,3 +9,7 @@ npm-debug.log*
 supabase/.temp/
 supabase/.branches/
 supabase/.env*
+
+# Sankei: build gerado localmente e durante o deploy.
+/games/sankei/
+/games-src/sankei/dist/
