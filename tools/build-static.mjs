@@ -16,7 +16,7 @@ async function* files(dir, relative = '') {
   }
 }
 
-await buildSankei({ ifMissing: true });
+await buildSankei();
 
 const allowed = new Set(publicRootFiles);
 for (const dir of publicDirectories) {

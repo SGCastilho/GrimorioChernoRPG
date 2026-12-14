@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import path from 'node:path';
+import { chromium } from 'playwright-core';
+import { createDevServer } from '../../tools/dev-admin-server.mjs';
+
+test('Sankei carrega arte, fontes e cenário na subpasta do jogo', async t => {
+  const app = createDevServer();
+  await new Promise(resolve => app.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => app.close(resolve)));
+  const base = 'http://127.0.0.1:' + app.address().port + '/games/sankei/';
+  const browser = await chromium.launch({ executablePath: process.env.SANKEI_BROWSER_PATH });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1440, height: 810 } });
+  const failures = [];
+  const loaded = new Set();
+  page.on('pageerror', error => failures.push(error.message));
+  page.on('requestfailed', request => failures.push(request.url()));
+  page.on('response', response => {
+    if (!response.ok()) failures.push(response.status() + ' ' + response.url());
+    else loaded.add(response.url());
+  });
+  const click = action => page.locator('[data-act="' + action + '"]').click();
+  async function checkScreen(name) {
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await Promise.all([...document.images].map(image => image.decode()));
+    });
+    assert.deepEqual(failures, []);
+    if (process.env.SANKEI_SCREENSHOTS) {
+      await page.screenshot({ path: path.join(process.env.SANKEI_SCREENSHOTS, name + '.png') });
+    }
+  }
+
+  await page.goto(base + 'index.html');
+  await page.waitForSelector('[data-act="hero"]');
+  await checkScreen('menu');
+  assert.ok(loaded.has(base + 'assets/ui/moon.webp'));
+  assert.ok([...loaded].some(url => url.startsWith(base) && url.endsWith('.woff2')));
+  await click('hero');
+  await checkScreen('selecao');
+  assert.ok(loaded.has(base + 'assets/characters/hinako/artwork/hinako-selection-halfbody.webp'));
+  await click('mask');
+  await checkScreen('yokai');
+  await click('map');
+  await checkScreen('cenario');
+  await click('difficulty');
+  await checkScreen('dificuldade');
+  await click('start');
+  await page.waitForSelector('#avatar');
+  await page.waitForSelector('#stage canvas');
+  await checkScreen('partida');
+  for (const asset of ['environments/land.webp', 'characters/miko.png', 'shared/icons/jade-icon.png']) {
+    assert.ok(loaded.has(base + 'assets/' + asset), asset);
+  }
+});

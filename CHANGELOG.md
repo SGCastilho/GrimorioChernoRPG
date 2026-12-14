@@ -1,3 +1,8 @@
+## Sankei · Blood Moon — correção das imagens
+
+- Corrige o carregamento do fundo, das fontes, dos retratos e dos ícones na subpasta do jogo. O build estático recompila o Sankei a cada execução.
+- Adiciona um teste de navegador que verifica o carregamento da arte do menu até o início de uma partida.
+
 ## Compêndio 5.70.0 — conteúdo adicional (branch Wiki 6.2.0 experimental)
 
 - Integra **Caminho do Gigante** (Path of the Giant), subclasse oficial de Bárbaro de Bigby Presents: Glory of the Giants, com cinco características traduzidas a partir do PDF fornecido.

@@ -24,9 +24,8 @@ async function verify(dir, relative='') {
     else if(!entry.isFile()||!isPublicFile('games/sankei/'+name)) throw Error('Arquivo não autorizado no build do jogo: '+name);
   }
 }
-export async function buildSankei({ifMissing=false}={}) {
+export async function buildSankei() {
   for(const p of [path.join(root,'games'),output,path.join(root,'dist-site'),path.join(root,'dist-site','games'),siteOutput]) await safeDirectory(p);
-  if(ifMissing && (await exists(path.join(output,'index.html')))?.isFile()) { await verify(output); return; }
   await safeDirectory(source);
   npm(['ci','--include=dev','--no-audit','--no-fund']);
   npm(['run','build']);
