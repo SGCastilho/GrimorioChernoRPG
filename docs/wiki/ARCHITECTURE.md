@@ -41,6 +41,8 @@ Erros controlados seguem `{"ok":false,"error":{"code":"WIKI_UNAVAILABLE","messag
 
 O link da Wiki para `/games/sankei/index.html` abre um jogo estático independente. Cada execução de `npm run build:static` recompila o Sankei com as imagens de `games-src/sankei/public/assets/` antes de montar `dist-site`. Consulte o [guia do Sankei](../../LEIA-ME-SANKEI.md) para atualizar e testar a arte.
 
+Desde o Sankei 0.3.0, a entrada do jogo compila `games-src/sankei/src/main.ts`. A galeria e as matrizes de arte ficam no projeto local. O save permanece no navegador, independente das APIs e dos dados da Wiki.
+
 No Preview da Etapa B, as funções seguem em api/ e os arquivos estáticos vêm de dist-site, montado por `npm run build:static`. A lista de arquivos públicos é compartilhada com o servidor local. As Functions administrativas continuam incluindo o manifesto e os dados para leitura no servidor. O diagnóstico de banco e os testes de aceite estão descritos no [registro de homologação](HOMOLOGATION-6.0.0.md).
 
 Uma mutação futura deve validar sessão, origem e CSRF antes de acessar o repositório, limitar o corpo com readJson do Admin, validar campos por operação e conferir permissão sobre o mundo. Mudanças correlacionadas exigem transação e verificação de concorrência. Um novo acesso ao banco exige migration de privilégios e teste negativo. Não ofereça uma API genérica que aceite tabela, coluna, filtro SQL ou caminho do cliente.

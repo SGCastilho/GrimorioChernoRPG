@@ -16,8 +16,12 @@ import { Skills } from "../combat/skills";
 import { ai, Hazard } from "../combat/ai";
 import { Effects } from "../effects/events";
 type Drop = Point & { kind: number; value: number; speed: number };
+import { Arcana, rareChance } from "../combat/arcana";
 export class Run {
-  state: "play" | "level" | "chest" | "win" | "loss" = "play";
+  arc?: Arcana;
+  potions = 0;
+  hurtPose = 0;
+  state: "play" | "assimilate" | "level" | "chest" | "win" | "loss" = "play";
   x = 0;
   y = 0;
   w = 1280;
@@ -69,6 +73,7 @@ export class Run {
   }
   refresh() {
     this.s = stats(this.b, this.l, this.form > 0, this.hero);
+    this.arc?.adjust(this);
   }
   seen = zero(11);
   killed = zero(11);
@@ -99,11 +104,15 @@ export class Run {
     public readonly hero = hinako,
     public readonly tier = tiers[1],
   ) {
+    if (hero.id === "vaelan") this.arc = new Arcana();
     this.l[0] = 0;
     this.l[hero.initial] = 1;
     this.s = stats(b, this.l, false, hero);
     this.director.elite = Math.round(240 / Math.sqrt(tier.elite));
     this.hp = this.s.max;
+  }
+  get finished() {
+    return this.state === "win" || this.state === "loss";
   }
   get boss() {
     return this.mobs.find((e) => e.boss && e.hp > 0);
@@ -134,6 +143,8 @@ export class Run {
   }
   hurt(dmg: number) {
     if (this.god || this.inv > 0 || this.hp <= 0) return;
+    dmg *= 1 - (this.arc?.domain?.resist ?? 0);
+    this.hurtPose = 0.24;
     const before = this.hp;
     this.hp = Math.max(
       0,
@@ -170,7 +181,7 @@ export class Run {
       "" + n,
     );
     this.fx.add(e, "spark", crit ? 44 : 28, 0.22);
-    if (!this.fox && (k === 2 || k === 4)) {
+    if (!this.fox && !this.arc && (k === 2 || k === 4)) {
       this.push(e, k === 2 ? 31 : 25);
       if (k === 4) {
         e.slow = (e.boss ? 0.5 : 1.45) * this.s.duration;
@@ -184,18 +195,21 @@ export class Run {
     }
     deathAffix(this, e);
     e.dead = 0.32;
+    this.arc?.drop(this, e);
+    if (e.elite && Math.random() < rareChance(this)) this.drop(e, 8);
     this.kills++;
     this.killed[e.k]++;
     if (this.form <= 0 && !this.awakening)
       this.res = Math.min(
         100,
         this.res +
-          (e.boss
-            ? 50
-            : e.elite
-              ? 14
-              : Math.max(0.14, 1.1 - this.time / 390) /
-                Math.max(1, this.tier.spawn)),
+          (this.arc?.charge ?? 1) *
+            (e.boss
+              ? 50
+              : e.elite
+                ? 14
+                : Math.max(0.14, 1.1 - this.time / 390) /
+                  Math.max(1, this.tier.spawn)),
       );
     this.fx.add(e, "dust", e.size, 0.44, 0x96e6ff);
     this.emit(e.boss ? "boom" : "kill");
@@ -248,21 +262,23 @@ export class Run {
         return;
       }
     }
-    if (kind > 1 && this.drops.length > 590) return;
+    if (kind > 1 && kind < 7 && this.drops.length > 590) return;
     this.drops.push({ kind, value, speed: 0, x: p.x, y: p.y });
   }
   collect(dt: number) {
-    for (let i = this.drops.length - 1; i >= 0; i--) {
+    for (let i = this.drops.length - 1; i >= 0 && this.state === "play"; i--) {
       const d = this.drops[i],
         r = Math.sqrt(dist(d, this));
       if (
         !d.speed &&
         r >
-          (d.kind === 0
-            ? this.s.reach + (this.xp.level === 1 ? 290 : 0)
-            : d.kind === 1
-              ? 140
-              : 58) &&
+          (d.kind === 7
+            ? Infinity
+            : d.kind === 0
+              ? this.s.reach + (this.xp.level === 1 ? 290 : 0)
+              : d.kind === 1
+                ? 140
+                : 58) &&
         !(this.magnet > 0 && !d.kind)
       )
         continue;
@@ -275,6 +291,19 @@ export class Run {
       this.drops.splice(i, 1);
       this.emit("xp");
       switch (d.kind) {
+        case 7:
+          this.arc?.absorb(this, d.value);
+          break;
+        case 8:
+          this.potions++;
+          this.hp = Math.min(this.s.max, this.hp + this.s.max * 0.5);
+          this.snare = 0;
+          this.inv = Math.max(this.inv, 2);
+          this.emit("potion");
+          this.notice(
+            "+50% de Vida · Vaelan prefere não explicar a origem dessa magia.",
+          );
+          break;
         case 0:
           this.xp.add(d.value * this.s.xp);
           break;
@@ -317,7 +346,7 @@ export class Run {
     if (i === 14) this.hp = Math.min(this.s.max, this.hp + 35);
     if (i === 15) this.jade += 15;
     if (i === 16 && this.form <= 0 && !this.awakening)
-      this.res = Math.min(100, this.res + 40);
+      this.res = Math.min(100, this.res + 40 * (this.arc?.charge ?? 1));
     this.refresh();
     return true;
   }
@@ -328,7 +357,7 @@ export class Run {
     if (i >= 0) {
       this.evolved[i] = true;
       this.reward = i;
-      this.emit("evo");
+      this.emit(this.arc ? "vEvo" : "evo");
     } else {
       this.reward = choices(this.l, Math.random, this.hero)[0];
       this.grant(this.reward);
@@ -338,6 +367,11 @@ export class Run {
     this.fx.add(this, "seal", 180, 0.7);
   }
   next() {
+    if (this.finished) return;
+    if (this.arc?.ready) {
+      this.arc.offer(this);
+      return;
+    }
     if (this.xp.queue) {
       this.state = "level";
       this.picks = choices(this.l, Math.random, this.hero);
@@ -360,6 +394,10 @@ export class Run {
       return;
     this.forms++;
     this.res = 0;
+    if (this.arc) {
+      this.arc.activate(this);
+      return;
+    }
     if (this.fox) {
       this.awakening = 0.55;
       this.inv = 0.75;
@@ -384,6 +422,7 @@ export class Run {
     this.time += dt;
     this.ttl -= dt;
     this.inv -= dt;
+    this.hurtPose -= dt;
     this.cast -= dt;
     this.snare -= dt;
     this.impact -= dt;
@@ -408,21 +447,26 @@ export class Run {
     ai(this, dt);
     if (this.hp <= 0) {
       this.state = "loss";
+      this.arc?.clear();
       return;
     }
     if (this.awakening > 0 && (this.awakening -= dt) <= 0) {
       this.awakening = 0;
-      this.impact = 0.32;
-      this.grid.visit(this.x, this.y, 318, (e) => {
-        this.hit(e, 250 * this.s.damage, 6);
-        this.push(e, 125);
-      });
-      this.form = this.hero.special.time;
-      this.refresh();
-      this.emit("eruption");
-      this.spirits.mark(this, 6, 318, 0.62, 3);
+      if (this.arc) this.arc.rupture(this);
+      else {
+        this.impact = 0.32;
+        this.grid.visit(this.x, this.y, 318, (e) => {
+          this.hit(e, 250 * this.s.damage, 6);
+          this.push(e, 125);
+        });
+        this.form = this.hero.special.time;
+        this.refresh();
+        this.emit("eruption");
+        this.spirits.mark(this, 6, 318, 0.62, 3);
+      }
     }
-    if (this.fox) this.spirits.step(this, dt);
+    if (this.arc) this.arc.step(this, dt);
+    else if (this.fox) this.spirits.step(this, dt);
     else this.skills.step(this, dt);
     this.shots.update(this, dt);
     for (let i = this.mobs.length - 1; i >= 0; i--) {
@@ -432,8 +476,17 @@ export class Run {
         this.mobs.pop();
       }
     }
-    if (this.state !== "play") return;
+    if (this.state !== "play") {
+      this.arc?.clear();
+      return;
+    }
     this.collect(dt);
-    if (this.xp.queue && this.state === "play") this.next();
+    if (this.finished) {
+      this.arc?.clear();
+      return;
+    }
+    if (this.xp.queue && this.arc) this.refresh();
+    if ((this.xp.queue || this.arc?.ready) && this.state === "play")
+      this.next();
   }
 }

@@ -146,6 +146,7 @@ export function ai(g: Run, dt: number) {
     if (e.boss && g.tier.id >= 3 && k !== 10 && e.hp < e.max * 0.5) e.phase = 2;
     e.freeze -= dt;
     e.slow -= dt;
+    if (e.slow <= 0) e.chill = 0;
     e.next -= dt;
     if (e.freeze > 0) continue;
     if (e.k === 10) {
@@ -178,7 +179,15 @@ export function ai(g: Run, dt: number) {
     } else {
       let v =
         e.speed *
-        (e.slow > 0 ? (e.boss ? 0.82 : e.elite ? 0.66 : 0.48) : 1) *
+        (e.slow > 0
+          ? e.chill
+            ? 1 - e.chill
+            : e.boss
+              ? 0.82
+              : e.elite
+                ? 0.66
+                : 0.48
+          : 1) *
         (1 + 0.12 * (e.phase - 1));
       const weave =
         k === 1

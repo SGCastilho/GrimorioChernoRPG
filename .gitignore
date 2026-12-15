@@ -12,4 +12,6 @@ supabase/.env*
 
 # Sankei: build gerado localmente e durante o deploy.
 /games/sankei/
+/games/sankei.staging/
+/games-src/sankei/test-results/
 /games-src/sankei/dist/

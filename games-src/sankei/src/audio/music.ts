@@ -10,6 +10,19 @@ const scores = [
   [12, 10, 7, 5, 3, 2, 0, -5, 7, 5, 3, 0, 2, 0, -5, 0],
 ];
 const sounds: Record<string, number[]> = {
+  v0: [310, 137],
+  v1: [112, 62],
+  v2: [1450, 1940, 2450],
+  v3: [98, 147, 194],
+  v4: [233, 466, 932],
+  v5: [388, 138],
+  vEvo: [220, 330, 659, 990],
+  essence: [784, 1175],
+  pages: [330, 494, 740],
+  learn: [392, 588, 784, 1176],
+  forbidden: [110, 165, 330, 493, 988],
+  rupture: [65, 130, 392],
+  potion: [554, 831, 1108],
   o0: [990, 659],
   o1: [370, 554],
   o2: [196, 784, 1175],
@@ -115,7 +128,23 @@ export class Music {
   play = (id: string) => {
     const now = performance.now();
     if (now - this.last[id] < (id === "xp" ? 75 : 55)) return;
+    if (id.startsWith("v") && now - this.last.arc < 95) return;
+    if (id.startsWith("v")) this.last.arc = now;
     this.last[id] = now;
+    if (/^v[0-5]$/.test(id)) {
+      const i = Number(id[1]);
+      this.wind(
+        [0.19, 0.4, 0.55, 0.8, 0.24, 0.37][i],
+        [5100, 440, 7900, 260, 2150, 3500][i],
+        0.35,
+      );
+      if (i === 0 || i === 1) this.wind(0.07, 3400, 0.3, 0.09);
+    }
+    if (["pages", "learn", "forbidden", "vEvo"].includes(id)) {
+      this.wind(0.23, 6100, 0.22);
+      this.wind(0.2, 5200, 0.18, 0.12);
+    }
+    if (id === "rupture") this.wind(1.05, 650, 0.62);
     if (/^o[0-5]$/.test(id)) {
       const i = Number(id[1]);
       this.wind(

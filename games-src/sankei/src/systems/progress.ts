@@ -43,14 +43,24 @@ export function settle(s: Save, g: Run) {
     s.seen[i] ||= x;
     s.kills[i] += g.killed[i];
   });
+  const sage = g.arc;
+  if (sage) {
+    s.resonance += sage.resonant;
+    s.echoes += sage.echoes;
+    s.echoDamage += sage.extraDamage;
+    sage.stacks.forEach((n: number, i: number) => (s.knowledge[i] += n));
+  }
+  s.potions += g.potions;
   g.l.forEach((l, i) => {
-    const dest = g.fox && i < 6 ? s.foxFound : s.found;
+    const dest =
+      i >= 6 ? s.found : sage ? s.sageFound : g.fox ? s.foxFound : s.found;
     dest[i] = Math.max(dest[i], l);
   });
   g.damage.forEach((d, i) => {
-    if (!g.fox && i >= 6) return;
-    (g.fox ? s.foxDamage : s.damage)[i] += d;
-    if (i < 6) (g.fox ? s.foxEvos : s.evos)[i] += +g.evolved[i];
+    if (!g.fox && !sage && i >= 6) return;
+    (sage ? s.sageDamage : g.fox ? s.foxDamage : s.damage)[i] += d;
+    if (i < 6)
+      (sage ? s.sageEvos : g.fox ? s.foxEvos : s.evos)[i] += +g.evolved[i];
   });
   const kills = s.kills.reduce((a, b) => a + b, 0);
   const tests = [
@@ -62,7 +72,7 @@ export function settle(s: Save, g: Run) {
     g.xp.level >= 10,
     g.xp.level >= 30,
     g.evolved.some(Boolean),
-    !g.fox && g.forms,
+    !g.fox && !sage && g.forms,
     g.killed[8],
     g.killed[9],
     win,
@@ -77,6 +87,14 @@ export function settle(s: Save, g: Run) {
     win && g.tier.id === 3,
     win && g.tier.id === 4,
     win && g.fox && g.tier.id === 4,
+    sage && (win || g.state === "loss"),
+    sage?.count,
+    sage?.count === 5,
+    s.resonance >= 100,
+    sage && g.forms,
+    sage && g.evolved.every(Boolean),
+    win && sage && g.tier.id === 4,
+    g.potions,
   ];
   tests.forEach((x, i) => {
     if (x && !s.awards[i]) {

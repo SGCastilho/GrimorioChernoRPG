@@ -5,6 +5,33 @@ export function wearingMask(form: number) {
   return form > 0 && form <= hinako.special.time - (3 * maskDuration) / 8;
 }
 export function heroPose(g: Run, deathMs = 0) {
+  if (g.arc) {
+    const pose = (name: string, frame: number, flip = g.left) => ({
+      key: "sage-" + name,
+      frame,
+      flip,
+      alpha: 1,
+    });
+    if (deathMs > 0)
+      return pose("death", Math.min(7, Math.floor(deathMs / 94)));
+    if (g.awakening > 0)
+      return pose(
+        "ultimate",
+        Math.min(7, Math.floor(((0.6 - g.awakening) * 8) / 0.6)),
+      );
+    if (g.hurtPose > 0)
+      return pose("hurt", Math.floor((0.24 - g.hurtPose) / 0.06));
+    if (g.cast > 0)
+      return pose(
+        g.casting ? "casting" : "attack",
+        Math.min(7, Math.floor((0.4 - g.cast) * 20)),
+        g.castLeft,
+      );
+    return pose(
+      g.moving ? "walk" : "idle",
+      Math.floor(g.time * (g.moving ? 10 : 6)) % 8,
+    );
+  }
   if (g.fox) {
     const pose = (key: string, frame: number, flip = g.left, alpha = 1) => ({
       key,
@@ -18,10 +45,10 @@ export function heroPose(g: Run, deathMs = 0) {
         "rise",
         Math.min(7, Math.floor(((0.55 - g.awakening) * 8) / 0.55)),
       );
-    if (g.inv > 0.48)
+    if (g.hurtPose > 0)
       return pose(
         "hurt",
-        Math.min(3, Math.floor((0.72 - g.inv) / 0.06)),
+        Math.min(3, Math.floor((0.24 - g.hurtPose) / 0.06)),
         g.left,
         0.8,
       );
@@ -39,7 +66,7 @@ export function heroPose(g: Run, deathMs = 0) {
   const elapsed = hinako.special.time - g.form;
   const masked = g.form > 0,
     suffix = masked ? "Y" : "";
-  const hurt = g.inv > 0.48 && elapsed > maskDuration;
+  const hurt = g.hurtPose > 0 && elapsed > maskDuration;
   if (deathMs > 0)
     return {
       key: "cast" + suffix,
@@ -57,7 +84,7 @@ export function heroPose(g: Run, deathMs = 0) {
   if (hurt)
     return {
       key: "cast" + suffix,
-      frame: 8 + Math.min(3, Math.floor((0.72 - g.inv) / 0.06)),
+      frame: 8 + Math.min(3, Math.floor((0.24 - g.hurtPose) / 0.06)),
       flip: g.left,
       alpha: 0.85,
     };

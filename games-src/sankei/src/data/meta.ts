@@ -19,6 +19,7 @@ export const benefits = [
   "−3% de recarga",
 ];
 export const cost = (level: number) => 30 + level * 25;
+import {prize} from "./vaelan";
 export const achievements = [
   "Primeira jornada",
   "100 almas purificadas",
@@ -43,4 +44,5 @@ export const achievements = [
   "Sobrevivente do Pesadelo",
   "Sob a Lua de Sangue",
   "Raposa Carmesim",
+...prize,
 ];

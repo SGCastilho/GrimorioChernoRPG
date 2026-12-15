@@ -1,3 +1,10 @@
+## Sankei · Blood Moon 0.3.0 — The Forbidden Script
+
+- Acrescenta Vaelan, seis magias e suas evoluções, três talentos, terrenos, Assimilação Arcana e Caligromancia Proibida. Inclui retratos, animações, ícones, efeitos e sons próprios.
+- Adiciona uma poção rara universal e oito conquistas. O save local 4 importa as versões 1 a 3.
+- O jogo volta a compilar a partir de módulos editáveis e preserva o visual da edição anterior. O build tolera bloqueios transitórios de renomeação no Windows.
+- Inclui galeria de desenvolvimento, testes de combate, simulações e verificação de importação e exportação no Chrome. Consulte o [guia](games-src/sankei/README.md).
+
 ## Sankei · Blood Moon — correção das imagens
 
 - Corrige o carregamento do fundo, das fontes, dos retratos e dos ícones na subpasta do jogo. O build estático recompila o Sankei a cada execução.

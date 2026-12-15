@@ -1,19 +1,20 @@
 {
   "name": "sankei-blood-moon",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run tests/game.test.ts tests/awakening.test.ts",
-    "test:e2e": "playwright test tests/browser.spec.ts",
+    "test": "vitest run tests/game.test.ts tests/awakening.test.ts tests/forbidden.test.js",
+    "test:e2e": "node --import tsx tests/browser.mjs",
     "offline": "npm run build && node tools/offline.mjs",
-    "stress": "node tools/stress.mjs",
-    "balance": "tsx tests/balance.ts",
+    "stress": "npm run test:e2e",
+    "balance": "node --import tsx tests/balance.mjs",
+    "art:vaelan": "node --import tsx tools/vaelan-art.mjs",
     "atlas": "node tools/atlas.mjs",
-    "compare": "tsx tests/compare.ts",
+    "compare": "node --import tsx tests/journeys.mjs",
     "awakening": "node tools/awakening.mjs"
   },
   "dependencies": {

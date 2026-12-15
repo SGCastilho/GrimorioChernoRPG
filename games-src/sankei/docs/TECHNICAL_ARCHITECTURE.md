@@ -1,0 +1,27 @@
+# Arquitetura do Sankei 0.3.0
+
+## Fonte executável
+
+O HTML usa `src/main.ts`, `style.css` e `src/ui/script.css`. O arquivo histórico `game.js` contém uma cópia compilada anterior. A integração com Vite voltou a usar os módulos editáveis para que alterações em combate e renderização cheguem ao jogo. A seleção e o HUD da edição artística foram incorporados em `ui/collection.js` e `ui/live.js`. O jogo combina esses módulos JavaScript com as classes TypeScript e a cena Phaser existentes. O build usa base relativa. As matrizes de arte, a galeria e o painel de laboratório ficam fora da distribuição.
+
+## Como acrescentar um personagem
+
+1. Cadastre o personagem no fim de `entities/character.ts`. Preserve os índices usados por saves, as seis posições de ataque e as passivas compartilhadas. Defina a habilidade inicial, a lista de habilidades, as receitas, a descrição por nível, os talentos e a Ultimate. A presença de `secret` controla a disponibilidade.
+2. Registre o perfil em `ui/collection.js`, o retrato, as animações, os ícones, o carregamento na cena e as variações de estado. Use a [galeria](ART_DIRECTION.md) para conferir escala e transparência.
+3. Mantenha estado temporário em `Run`. Vaelan cria um `Arcana` por jornada. Seus ataques usam a grade espacial e o cálculo de dano já existente. O índice 6 em `damage` contabiliza a Ultimate. `data/vaelan.js` associa o elemento ao índice da origem. Cada inimigo registra seu último elemento e prazos de vulnerabilidade, Frio, imunidade e selamento.
+4. Use `Run.next` para arbitrar decisões. O estado de jogo pausa o relógio ao abrir um painel. A coleta para imediatamente ao abrir um baú. Vitória e derrota têm precedência sobre solicitações pendentes. A escolha de conhecimento confere estado, marco e índice antes de modificar atributos.
+5. Se houver novos dados permanentes, atualize `storage/save.ts` e `systems/progress.ts` e teste importação, exportação, registro e perda da partida. Apure conquistas no encerramento. Nunca altere os índices de conquistas já concedidas.
+
+## Terrenos e conjurações
+
+`combat/terrain.js` aceita dono, tipo, posição, raio, duração, intervalo, limite e um perfil de efeito. A posição permanece fixa sem `anchor`. Uma referência a uma entidade faz a região segui-la. `renew` atualiza uma região do mesmo dono e tipo sem antecipar o próximo pulso. Nos grupos limitados, a região mais antiga sai primeiro. `onEnter` e `onExit` são eventos de criação e remoção da região. A presença de entidades no interior é avaliada por pulso. `buffsAt` consulta o bônus de uma posição.
+
+O consumidor fornece a função de pulso. `Arcana.pulse` consulta a grade apenas no intervalo devido. Há limites de 1 domínio, 4 selos, 3 tempestades, 30 rastros, 48 projéteis, 48 impactos pendentes e 90 marcas visuais. Selos e rastros sobrepostos respeitam intervalos por alvo. `Arcana.clear` descarta efeitos ao encerrar a partida. O relógio da partida controla as durações sem agendar temporizadores por inimigo.
+
+`Arcana.cast` faz um único sorteio para a magia primária. A fila executa efeitos já classificados como normais ou adicionais. Um ataque adicional usa metade do dano e conserva sua origem nas estatísticas. O pulso extra de lava dispensa a criação de um domínio. `effects/arcana.js` cuida da apresentação com texturas reutilizadas, recorte da área visível e limites de partículas. `audio/music.ts` sintetiza os sons no Web Audio.
+
+## Persistência e diagnóstico
+
+A chave `sankei-blood-moon` pertence à origem. O leitor valida versões de 1 a 4, completa vetores antigos e mantém os recordes por personagem, cenário e dificuldade. Em falha de leitura local, tenta guardar o conteúdo em `.backup`. Importação exige validação e confirmação. O esquema 4 acrescenta descobertas, evoluções, dano, conhecimentos históricos, ressonâncias, repetições e poções. Não há retomada de uma partida em andamento. Um novo `Run` inicia sem essências ou conhecimentos.
+
+O laboratório só é habilitado no Vite de desenvolvimento com `?laboratorio=1`. F2 mostra atributos de diagnóstico, FPS, dano por segundo e contagem de entidades, além de ações para testar poderes, portadores, conhecimentos, colisões, controles, terrenos, Ultimate e poção. `settle` ignora partidas de laboratório e aplica cada resultado legítimo uma única vez.

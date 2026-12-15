@@ -7,7 +7,16 @@ import Phaser from "phaser";
 import type { Run } from "../core/run";
 import { Prop, scenery, zone, zoneNames } from "../data/world";
 import type { Save } from "../storage/save";
+import { paintArcana, preloadArcana } from "../effects/arcana";
 const sheets: Record<string, [string, number]> = {
+  ...Object.fromEntries(
+    ["idle", "walk", "attack", "casting", "hurt", "death", "ultimate"].map(
+      (key) => [
+        "sage-" + key,
+        ["characters/vaelan/sprites/" + key, 128] as [string, number],
+      ],
+    ),
+  ),
   idle: ["awakening/idle", 128],
   walk: ["awakening/walk", 128],
   attack: ["awakening/attack", 128],
@@ -45,6 +54,7 @@ export class Field extends Phaser.Scene {
   terrain = new Map<string, Prop[]>();
   last = "0,0";
   preload() {
+    preloadArcana(this);
     this.load.image("mandala", asset("./assets/awakening/seals-5.png"));
     this.load.image("eclipse", asset("./assets/awakening/seals-4.png"));
     for (const [name, [path, size]] of Object.entries(sheets))
@@ -228,6 +238,20 @@ export class Field extends Phaser.Scene {
       if (!visible(d.x, d.y, 40)) continue;
       const type = d.kind,
         y = d.y + Math.sin(t * 3 + d.x) * 2;
+      if (type === 7 || type === 8) {
+        this.img(
+          type === 7 ? "v-corrompido" : "v-pocao",
+          0,
+          d.x,
+          y,
+          type === 7 ? 35 : 55,
+          1100,
+        );
+        if (type === 7)
+          this.img("v-celestial", 0, d.x, y, 16, 1101, 1, 0xffffff, t);
+        else this.img("halo", 0, d.x, y, 77, 1099, 0.72, 0xb044ff);
+        continue;
+      }
       if (type) this.img("halo", 0, d.x, y, 62, 1300, 0.52, 0xffcb49);
       this.img(
         type === 1 || type === 4 ? "icon" : "fx",
@@ -245,7 +269,8 @@ export class Field extends Phaser.Scene {
       );
     }
     this.magic.clear();
-    if (g.fox) paint(this, g);
+    if (g.arc) paintArcana(this, g, visible);
+    else if (g.fox) paint(this, g);
     if (g.corruption) {
       const level = g.corruption,
         x = g.x + g.w * 0.37,
@@ -306,6 +331,8 @@ export class Field extends Phaser.Scene {
             h.y + Math.sin(a * 1.047) * h.r,
           );
     }
+    const crowded = !!g.arc && g.mobs.length > 170;
+    let statusBudget = 12 + opt.quality * 12;
     for (const e of g.mobs) {
       const { x, y, size: s, k } = e;
       if (!visible(x, y, s)) continue;
@@ -345,7 +372,10 @@ export class Field extends Phaser.Scene {
         );
       if (
         opt.quality > 0 &&
-        (g.mobs.length < 280 || e.boss || e.elite || Math.abs(dy) < 150)
+        (g.mobs.length < 280 ||
+          e.boss ||
+          e.elite ||
+          (!crowded && Math.abs(dy) < 150))
       )
         this.img(
           "halo",
@@ -377,7 +407,11 @@ export class Field extends Phaser.Scene {
         0,
         x > g.x,
       );
-      if (e.flash > 0 && opt.flash) {
+      if (
+        e.flash > 0 &&
+        opt.flash &&
+        (!crowded || e.boss || e.elite || e.id % 13 === 0)
+      ) {
         v.setTintFill(0xffe7ee);
         if (this.game.renderer.type === Phaser.CANVAS) v.setAlpha(0.6);
       }
@@ -400,9 +434,42 @@ export class Field extends Phaser.Scene {
         else if (e.action === "slam") L.strokeCircle(x, y, e.boss ? 155 : 85);
         else L.strokeCircle(x, y, e.r + 10 + e.delay * 25);
       }
+      if (
+        g.arc &&
+        e.hp > 0 &&
+        (!crowded ||
+          e.boss ||
+          e.elite ||
+          this.hitboxes ||
+          (statusBudget > 0 && e.id % 9 === 0))
+      ) {
+        if (e.sealed > t || e.resonance > t || e.freeze > 0) statusBudget--;
+        if (e.resonance > t)
+          this.img("v-celestial", 0, x, y - s * 0.62, 23, 1750, 0.94);
+        if (e.sealed > t) this.img("v-seal", 0, x, y + 10, 29, -1010, 0.72);
+        if (e.freeze > 0 && e.coldUntil > t)
+          this.img(
+            "v-glacial",
+            0,
+            x,
+            y,
+            crowded ? 24 : 46,
+            1150,
+            0.54 * opacity,
+          );
+        if (this.hitboxes && e.elementUntil > t)
+          L.lineStyle(
+            2,
+            e.lastElement === "Fogo"
+              ? 0xff7348
+              : e.lastElement === "Terra"
+                ? 0xb69860
+                : 0x76cfff,
+          ).strokeCircle(x, y, e.r + 5);
+      }
       if (this.hitboxes) L.lineStyle(1, 0x00ff77).strokeCircle(x, y, e.r);
     }
-    if (!g.fox && g.form > 0)
+    if (!g.fox && !g.arc && g.form > 0)
       this.img("fx", 0, g.x, g.y + 15, 145, 19, 0.6, 0xff285b, -t);
     this.img("halo", 0, g.x, g.y + 23, 71, -1000, 0.94, 0x040419, 0, false, 26);
     this.img(
@@ -415,7 +482,7 @@ export class Field extends Phaser.Scene {
       0.45,
       g.form > 0 ? 0xff0022 : 0xffd49c,
     );
-    if (!g.fox && g.form > 0)
+    if (!g.fox && !g.arc && g.form > 0)
       this.img("fx", 1, g.x, g.y, 140, 21, 0.86, 0xffffff, t * 1.4);
     if (g.state === "loss") this.death += ms;
     else this.death = 0;
@@ -424,15 +491,15 @@ export class Field extends Phaser.Scene {
       pose.key,
       pose.frame,
       g.x,
-      g.y - 11,
-      84,
+      g.y - (g.arc ? 22 : 11),
+      g.arc ? 108 : 84,
       25,
       pose.alpha,
       0xffffff,
       0,
       pose.flip,
     );
-    if (!g.fox && g.cast > 0.2 && g.moving && pose.key !== "manifest")
+    if (!g.fox && !g.arc && g.cast > 0.2 && g.moving && pose.key !== "manifest")
       this.img(
         "fx",
         2,
@@ -538,7 +605,9 @@ export class Field extends Phaser.Scene {
       }
     }
     let sparks = 0;
-    const budget = Math.round(((18 + opt.quality * 14) * opt.density) / 70);
+    const budget = crowded
+      ? 14
+      : Math.round(((18 + opt.quality * 14) * opt.density) / 70);
     for (const e of g.fx.list) {
       if ((e.kind === "spark" || e.kind === "dust") && ++sparks > budget)
         continue;
@@ -547,7 +616,8 @@ export class Field extends Phaser.Scene {
         r = e.r;
       if (!visible(e.x, e.y, r)) continue;
       if (e.kind === "number") {
-        if (!opt.numbers || this.label >= 7 + opt.quality * 6) continue;
+        if (!opt.numbers || this.label >= (crowded ? 7 : 7 + opt.quality * 6))
+          continue;
         const text = (this.labels[this.label++] ??= this.add
           .text(0, 0, "", {
             font: "bold 18px Georgia",

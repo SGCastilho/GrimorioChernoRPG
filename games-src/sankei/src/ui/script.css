@@ -1,0 +1,178 @@
+.selection .bio:has(.innate) {
+  font-size: 0.94em;
+}
+.selection .bio:has(.innate) .power {
+  padding-block: 0.32em;
+}
+.glyph {
+  width: 3em;
+  height: 3em;
+  object-fit: contain;
+  flex: none;
+}
+#learning {
+  position: absolute;
+  right: 2.4vw;
+  bottom: calc(4vh + 4.2em);
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.16em 0.65em;
+  background: linear-gradient(90deg, transparent, #120e1bdd);
+  border-right: 2px solid var(--gold);
+  font-size: 0.95em;
+}
+#learning .glyph {
+  width: 2.4em;
+  height: 2.4em;
+}
+#learning .bar {
+  width: 10em;
+  height: 0.38em;
+  margin-top: 0.15em;
+}
+#study-progress {
+  background: linear-gradient(90deg, #9e611e, #ffe495);
+  height: 100%;
+}
+#learning small {
+  font: 600 0.8em Cinzel;
+  color: #ffe6a6;
+  white-space: nowrap;
+}
+.sage-summary {
+  grid-column: 1/-1;
+  border-top: 1px solid var(--line);
+  margin-top: 1em;
+  padding: 1em 0;
+}
+.manuscript {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse, #381e23e8, #090713fa);
+  overflow: auto;
+}
+.manuscript article {
+  text-align: center;
+  font-size: clamp(13px, min(2.35vh, 1.3vw), 32px);
+  max-width: 95vw;
+}
+.manuscript h2 {
+  font: 700 2.15em Cinzel;
+  margin: 0.18em 0;
+  color: #ffedbe;
+  letter-spacing: 0.045em;
+}
+.manuscript article > p {
+  margin: 0 0 1.4em;
+  font: italic 1.08em Spectral;
+  color: #e9d7c7;
+}
+.manuscript article > .glyph {
+  width: 5.8em;
+  height: 5.8em;
+  display: block;
+  margin: auto;
+  filter: drop-shadow(0 0 1em #e8aa55aa);
+  animation: open-book 0.52s ease-out;
+}
+.folios {
+  display: flex;
+  justify-content: center;
+  gap: 1.05em;
+}
+.folios button {
+  position: relative;
+  width: min(17em, 29vw);
+  padding: 1.35em 0.9em 1.1em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.54em;
+  border: 5px solid #20151c;
+  outline: 1px solid #c99a53;
+  outline-offset: -9px;
+  box-shadow:
+    0 1em 2em #04020aa3,
+    inset 0 0 2em #63250d69;
+  background:
+    repeating-linear-gradient(95deg, #9a541008 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse, #fff3cd, #e2bd86);
+  color: #281423;
+  border-radius: 3px;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+.folios button:hover,
+.folios button:focus-visible {
+  transform: translateY(-0.55em);
+  box-shadow:
+    0 0 1.5em #f4b05291,
+    inset 0 0 2em #63250d69;
+  outline: 2px solid #905624;
+}
+.folios button:before {
+  content: "";
+  position: absolute;
+  inset: 8% 10% 49%;
+  background: url(/assets/characters/vaelan/effects/command.webp) center/contain
+    no-repeat;
+  opacity: 0.12;
+  pointer-events: none;
+}
+.folios .glyph {
+  width: 7em;
+  height: 7em;
+  filter: drop-shadow(0 0.22em 0.25em #633c2b55);
+}
+.folios b {
+  font: 700 1.03em Cinzel;
+}
+.folios strong {
+  color: #902a27;
+}
+.folios span {
+  font: 500 0.94em Spectral;
+  max-width: 16em;
+  flex: 1;
+}
+.folios small,
+.folios em {
+  color: #724311;
+  font-size: 0.86em;
+}
+.folios kbd {
+  background: #281723;
+  border: 1px solid #78482f;
+  color: #ffeaba;
+}
+@keyframes open-book {
+  from {
+    transform: scale(0.5) rotateY(75deg);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .manuscript article > .glyph {
+    animation: none;
+  }
+}
+@media (max-width: 700px) {
+  .folios {
+    flex-direction: column;
+  }
+  .folios button {
+    width: 85vw;
+  }
+  .manuscript article {
+    padding: 2em 0;
+  }
+  #learning {
+    bottom: calc(11vh + 4.5em);
+  }
+}
+aside {
+  overflow: auto;
+  max-height: 85vh;
+}

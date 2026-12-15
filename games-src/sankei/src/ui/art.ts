@@ -94,8 +94,9 @@ export const clock = (t: number) =>
   [Math.floor(t / 60), Math.floor(t % 60)]
     .map((v) => String(v).padStart(2, "0"))
     .join(":");
-export const pic = (i: number) =>
-  `<img class="ico" src="./assets/icons/i-${i === 16 ? 1 : i === 14 ? 10 : i}.png" alt="">`;
+import { badge } from "./collection";
+import { hinako } from "../entities/character";
+export const pic = (i: number) => badge(hinako, i);
 export const btn = (a: string, t: string, n = "", cl = "") =>
   `<button class="${cl}" data-act="${a}">${n ? icon(n) : ""}${t}</button>`;
 export const jade = (v: number) =>

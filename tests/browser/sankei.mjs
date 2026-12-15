@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
@@ -52,5 +53,36 @@ test('Sankei carrega arte, fontes e cenário na subpasta do jogo', async t => {
   await checkScreen('partida');
   for (const asset of ['environments/land.webp', 'characters/miko.png', 'shared/icons/jade-icon.png']) {
     assert.ok(loaded.has(base + 'assets/' + asset), asset);
+  }
+
+  await page.goto(base + 'index.html?laboratorio=1');
+  await click('settings');
+  const legacy = { version: 3, jade: 73, unlocked: [0, 1], options: { music: 32 } };
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'anterior.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(legacy))
+  });
+  await click('yes');
+  const download = page.waitForEvent('download');
+  await click('export');
+  const migrated = JSON.parse(await readFile(await (await download).path(), 'utf8'));
+  assert.equal(migrated.version, 4);
+  assert.equal(migrated.jade, legacy.jade);
+  assert.equal(migrated.options.music, legacy.options.music);
+  assert.equal(migrated.unlocked[1], 1);
+  assert.deepEqual(migrated.knowledge, [0, 0, 0, 0, 0, 0]);
+  await click('back');
+  await click('hero');
+  await click('fighter2');
+  await checkScreen('vaelan-producao');
+  await click('map');
+  await click('difficulty');
+  await click('start');
+  await page.waitForSelector('#avatar[alt="Vaelan"]');
+  await page.waitForSelector('#stage canvas');
+  await checkScreen('partida-vaelan');
+  assert.equal(await page.evaluate(() => typeof window.run), 'undefined');
+  for (const asset of ['artwork/vaelan-selection-halfbody.webp', 'portraits/vaelan-portrait.webp',
+    'sprites/idle.png', 'icons/vaelan-lanca-icon.png']) {
+    assert.ok(loaded.has(base + 'assets/characters/vaelan/' + asset), asset);
   }
 });

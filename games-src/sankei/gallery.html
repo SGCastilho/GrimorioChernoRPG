@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" /><title>Sankei · Galeria de arte</title>
+  <style>
+    @import "@fontsource/cinzel/latin-700.css";
+    body {
+      padding: 2.4vw;
+      margin: 0;
+      background: #110d17;
+      color: #fbe0b5;
+      font: 16px system-ui;
+    }
+    h1,
+    h2,
+    figcaption {
+      font:
+        700 2em Cinzel,
+        Georgia;
+      letter-spacing: 0.06em;
+    }
+    h1 {
+      margin: 0;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    button,
+    select {
+      background: #231924;
+      border: 1px solid #c19859;
+      color: #fff0ca;
+      padding: 9px;
+      margin: 5px;
+    }
+    #cast {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.6vw;
+      margin-top: 1.4em;
+    }
+    figure {
+      margin: 0;
+      text-align: center;
+    }
+    figure > img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: contain;
+      border: 1px solid #b38849;
+    }
+    figcaption {
+      font-size: 1.32em;
+      margin: 0.6em;
+    }
+    .asset {
+      background: radial-gradient(#512734, #150d1a);
+    }
+    body.light .asset {
+      background: #f3e8cd;
+    }
+    body.grid .asset {
+      background: repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0/22px 22px;
+    }
+    #icons img {
+      width: var(--size, 64px);
+    }
+    #poses canvas {
+      image-rendering: pixelated;
+      width: 140px;
+    }
+    #effects img {
+      width: 15%;
+      vertical-align: middle;
+    }
+    #portraits img {
+      width: 150px;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+  </style>
+  <header>
+    <h1>Sankei · The Forbidden Script</h1>
+    <div>
+      <button data-bg="">Escuro</button><button data-bg="light">Claro</button
+      ><button data-bg="grid">Quadriculado</button
+      ><select aria-label="Tamanho dos ícones">
+        <option>64</option>
+        <option>24</option>
+        <option>32</option>
+        <option>48</option>
+        <option>128</option>
+      </select>
+    </div>
+  </header>
+  <div id="cast"></div>
+  <h2>Retratos</h2>
+  <div class="row" id="portraits"></div>
+  <h2>Vaelan · Animações</h2>
+  <div class="row" id="poses"></div>
+  <h2>Magias, evoluções e conhecimentos</h2>
+  <div id="icons" class="row"></div>
+  <h2>Terrenos e efeitos</h2>
+  <div id="effects"></div>
+  <script type="module">
+    import { ids, evoIds, lore } from "./src/data/vaelan.js";
+    const dir = "./assets/characters/";
+    function add(id, html) {
+      document.getElementById(id).insertAdjacentHTML("beforeend", html);
+    }
+    for (const id of ["hinako", "okami", "vaelan"]) {
+      add(
+        "cast",
+        `<figure><img class="asset" src="${dir + id}/artwork/${id}-selection-halfbody.webp"><figcaption>${id}</figcaption></figure>`,
+      );
+      add(
+        "portraits",
+        `<img class="asset" src="${dir + id}/portraits/${id}-portrait.webp">`,
+      );
+    }
+    for (const n of [
+      ...ids,
+      ...evoIds,
+      "acumulado",
+      "ressonancia",
+      "vinculo",
+      "proibida",
+      ...lore.map((k) => k[0]),
+      "pocao",
+      "conquista",
+    ])
+      add(
+        "icons",
+        `<img title="${n}" class="asset" src="${dir}vaelan/icons/vaelan-${n}-icon.png">`,
+      );
+    for (const n of [
+      "lava",
+      "caldera",
+      "seal",
+      "frost",
+      "pillar",
+      "stroke",
+      "lance",
+      "cone",
+      "command",
+    ])
+      add(
+        "effects",
+        `<img class="asset" src="${dir}vaelan/effects/${n}.webp">`,
+      );
+    for (const n of [
+      "idle",
+      "walk",
+      "attack",
+      "casting",
+      "hurt",
+      "death",
+      "ultimate",
+    ]) {
+      const image = new Image();
+      image.src = dir + "vaelan/sprites/" + n + ".png";
+      const c = document.createElement("canvas");
+      c.width = c.height = 128;
+      c.className = "asset";
+      c.title = n;
+      document.getElementById("poses").append(c);
+      const ctx = c.getContext("2d");
+      let j = 0;
+      image.onload = () =>
+        setInterval(() => {
+          ctx.clearRect(0, 0, 128, 128);
+          ctx.drawImage(
+            image,
+            (j % 4) * 128,
+            Math.floor(j / 4) * 128,
+            128,
+            128,
+            0,
+            0,
+            128,
+            128,
+          );
+          j = (j + 1) % (image.height / 32);
+        }, 125);
+    }
+    document.querySelector("select").onchange = (e) =>
+      document.body.style.setProperty("--size", e.target.value + "px");
+    for (const b of document.querySelectorAll("button"))
+      b.onclick = () => (document.body.className = b.dataset.bg);
+  </script>
+</html>

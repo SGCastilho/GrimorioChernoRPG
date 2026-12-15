@@ -2,6 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { cp, lstat, mkdir, readdir, rm, rename } from 'node:fs/promises';
 import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { isPublicFile } from './public-files.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -40,7 +41,17 @@ export async function buildSankei() {
   await cp(dist,staged,{recursive:true,errorOnExist:true,force:false});
   // Somente diretórios gerados do jogo. O restante do site e os dados ficam intactos.
   await rm(output,{recursive:true,force:true});
-  await rename(staged,output);
+  // No Windows, arquivos recém-copiados podem ficar em uso por alguns instantes.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await rename(staged, output);
+      break;
+    } catch (error) {
+      if (process.platform !== 'win32' || !['EPERM', 'EBUSY', 'EACCES'].includes(error.code)
+        || attempt >= 6 || await exists(output)) throw error;
+      await delay(100 * 2 ** attempt);
+    }
+  }
   await rm(siteOutput,{recursive:true,force:true});
   console.log('Sankei disponível em /games/sankei/index.html');
 }

@@ -1,3 +1,5 @@
+import { lore, potion } from "../data/vaelan";
+import { chill } from "../combat/arcana";
 import { enemies } from "../data/enemies";
 import { tiers } from "../data/difficulty";
 import { affixes } from "../combat/affix";
@@ -14,7 +16,7 @@ export function dev(
   const aside = document.querySelector("aside")!;
   const list = (arr: string[]) =>
     arr.map((n, i) => '<option value="' + i + '">' + n + "</option>").join("");
-  aside.innerHTML = `<b>Laboratório • F2</b><br><select id="mob">${list(enemies.map((e) => e[0]))}</select><select id="skill">${list(skills.slice(0, 14))}</select><br><input type="number" value="300" min="0" max="1400"><select id="speed">${[1, 2, 5, 10, 30].map((n) => "<option>" + n + "</option>")}</select> × <br>${["+50 XP", "Nível", "Habilidade", "+100 Jade", "Imortal", "Invocar", "Elite", "Tempo (s)", "Evoluir", "Yokai", "Colisões", "Baú", "Galeria", "Derrota", "500", "1000", "Máximo", "Evoluir todas", "Desbloquear", "Bloquear", "Revelação", "Trocar heroína", "Trocar dificuldade", "Afixo", "Corrupção", "Dano ×2", "Kyūbi", "Caudas"].map((x, i) => btn("dev" + i, x)).join("")} <select id="rankDev">${list(tiers.map((t) => t.name))}</select><select id="affix">${list(affixes.map((a) => a[0]))}</select><div id="gallery"></div>`;
+  aside.innerHTML = `<b>Laboratório • F2</b><br><select id="mob">${list(enemies.map((e) => e[0]))}</select><select id="skill">${list(skills.slice(0, 14))}</select><br><input type="number" value="300" min="0" max="1400"><select id="speed">${[1, 2, 5, 10, 30].map((n) => "<option>" + n + "</option>")}</select> × <br>${["+50 XP", "Nível", "Habilidade", "+100 Jade", "Imortal", "Invocar", "Elite", "Tempo (s)", "Evoluir", "Ultimate", "Colisões", "Baú", "Galeria", "Derrota", "500", "1000", "Máximo", "Evoluir todas", "Desbloquear", "Bloquear", "Revelação", "Trocar personagem", "Trocar dificuldade", "Afixo", "Corrupção", "Dano ×2", "Kyūbi", "Caudas", "Vaelan", potion, ...(g.arc ? ["+3 essências", "Assimilar", "Aprender", "Cinco escolhas", "Repetições", "Terrenos", "Congelar", "Ressonância", "Conjurar"] : [])].map((x, i) => btn("dev" + i, x)).join("")} <select id="rankDev">${list(tiers.map((t) => t.name))}</select><select id="affix">${list(affixes.map((a) => a[0]))}</select>${g.arc ? `<select id="lore">${list(lore.map((l) => l[1]))}</select>` : ""}<div id="gallery"></div>`;
   aside.querySelector<HTMLSelectElement>("#rankDev")!.value = String(g.tier.id);
   aside
     .querySelector("#speed")!
@@ -27,6 +29,45 @@ export function dev(
     const v = Number(k.slice(3)),
       i = Number(aside.querySelector<HTMLSelectElement>("#skill")!.value),
       m = Number(aside.querySelector<HTMLSelectElement>("#mob")!.value);
+    const a = g.arc;
+    if (v === 28) return change("hero", 2);
+    if (g.state !== "play") return;
+    if (v === 29) return g.drop({ x: g.x + 104, y: g.y }, 8);
+    if (a && v >= 30) {
+      const choice = Number(
+        aside.querySelector<HTMLSelectElement>("#lore")!.value,
+      );
+      if (v === 30) a.absorb(g, 3);
+      if (v === 31 && a.count < 5) a.absorb(g, Math.max(0, a.next - a.essence));
+      if (v === 32 || v === 33) {
+        const end = Math.min(5, v === 33 ? 5 : a.count + 1);
+        while (a.count < end) {
+          a.essence = a.next;
+          a.stacks[choice]++;
+          a.count++;
+        }
+        g.refresh();
+      }
+      if (v === 34) a.forceEcho = !a.forceEcho;
+      if (v === 35)
+        for (const k of [3, 4]) {
+          g.l[k] ||= 1;
+          a.cast(g, k, g.nearest(g));
+        }
+      if (v === 36 || v === 37)
+        for (const e of g.mobs) {
+          if (v === 36) chill(e, g.time, 6, 0.5, 3);
+          else {
+            a.damage(g, e, 0, 1);
+            a.damage(g, e, 1, 1);
+          }
+        }
+      if (v === 38 && i < 6) {
+        g.l[i] ||= 1;
+        a.cast(g, i, g.nearest(g));
+      }
+      return;
+    }
     switch (v) {
       case 0:
         g.xp.add(50);

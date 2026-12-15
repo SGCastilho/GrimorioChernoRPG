@@ -14,7 +14,15 @@ export const entry = () => ({
   first: 0,
 });
 export const fresh = () => ({
-  version: 3,
+  version: 4,
+  sageFound: zero(6),
+  sageDamage: zero(7),
+  sageEvos: zero(6),
+  knowledge: zero(6),
+  resonance: 0,
+  potions: 0,
+  echoes: 0,
+  echoDamage: 0,
   unlocked: zero(roster.length),
   difficulty: 1,
   records: {} as Record<string, ReturnType<typeof entry>>,
@@ -58,7 +66,7 @@ export function parse(raw: string): Save {
   const src = JSON.parse(raw),
     target = fresh();
   if (
-    ![1, 2, 3].includes(src?.version) ||
+    ![1, 2, 3, 4].includes(src?.version) ||
     !Number.isFinite(src.jade ?? src.coins)
   )
     throw Error("Arquivo de progresso inválido");

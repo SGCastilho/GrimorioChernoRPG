@@ -81,18 +81,46 @@ export const okami: Character = {
     award: 14,
   },
 };
-export const roster = [hinako, okami];
+import * as v from "../data/vaelan";
+export const vaelan: Character = {
+  id: "vaelan",
+  name: "Vaelan",
+  title: "O Sábio de Yuno",
+  hp: 120,
+  speed: 155,
+  initial: 0,
+  ids: [...v.ids, ...shared],
+  skills: v.names,
+  evo: v.evolutions,
+  effects: v.effects,
+  recipes: [6, 8, 9, 10, 7, 13],
+  describe: v.describe,
+  talents: v.talents,
+  secret: null,
+  special: {
+    name: "Caligromancia Proibida",
+    time: 15,
+    damage: 1.3,
+    speed: 1,
+    area: 1.35,
+    cd: 0.8,
+  },
+};
+export const roster = [hinako, okami, vaelan];
 export function stats(b: number[], l: number[], form: boolean, c = hinako) {
   const s = form ? c.special : { damage: 1, speed: 1, area: 1, cd: 1 };
-  const fox = c.id === okami.id,
+  const sage = c.id === "vaelan",
+    fox = c.id === okami.id,
     conduit = fox ? 0.03 * l.slice(0, 6).filter(Boolean).length : 0;
   return {
     max: c.hp + b[0] * 8,
-    damage: (1 + b[1] * 0.05 + l[6] * 0.12) * s.damage,
-    armor: b[2] + 2 * l[10],
+    damage: sage
+      ? 1.15 + (form ? 0.3 : 0) + b[1] * 0.05 + l[6] * 0.12
+      : (1 + b[1] * 0.05 + l[6] * 0.12) * s.damage,
+    armor: (sage ? 2 : 0) + b[2] + 2 * l[10],
     speed:
       c.speed * (1 + 0.04 * b[3] + 0.08 * l[11]) * s.speed * (fox ? 1.1 : 1),
-    xp: 1 + 0.05 * b[4] + 0.14 * l[12],
+    xp: (sage ? 1.1 : 1) + 0.05 * b[4] + 0.14 * l[12],
     crit: 0.05 + 0.02 * b[5] + 0.05 * l[13],
     reach: 105 + 12 * b[6],
     cd: Math.max(
@@ -100,8 +128,10 @@ export function stats(b: number[], l: number[], form: boolean, c = hinako) {
       ((1 - 0.03 * b[7] - 0.06 * l[7] - (fox ? 0.1 : 0)) * s.cd) /
         (1 + conduit),
     ),
-    area: (1 + 0.1 * l[8]) * s.area * (fox ? 1.1 : 1),
-    duration: 1 + 0.15 * l[9],
+    area: sage
+      ? 1.2 + (form ? 0.35 : 0) + 0.1 * l[8]
+      : (1 + 0.1 * l[8]) * s.area * (fox ? 1.1 : 1),
+    duration: (sage ? 1.15 : 1) + 0.15 * l[9],
     regen: Math.min(1, l[10] * 0.2),
     luck: fox ? 0.1 : 0,
     projectile: fox ? 1.15 : 1,

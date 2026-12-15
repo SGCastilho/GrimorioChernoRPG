@@ -1,21 +1,9 @@
-import "@fontsource/cinzel/latin-600.css";
-import "@fontsource/cinzel/latin-700.css";
-import "@fontsource/spectral/latin-500.css";
-import "@fontsource/alegreya-sans/latin-500.css";
-import "./ui/style.css";
-import "./ui/hud.css";
-import "./ui/awakening.css";
+import { badge, innate, identity } from "./ui/collection";
+import { assimilation } from "./ui/inscriptions";
 import { roster } from "./entities/character";
 import { tiers } from "./data/difficulty";
 import { reveal, known } from "./systems/progress";
-import {
-  difficulty,
-  secret,
-  ritual,
-  records,
-  sigil,
-  innate,
-} from "./ui/awakening";
+import { difficulty, secret, ritual, records } from "./ui/awakening";
 import { markup } from "./core/assets";
 import { startEngine } from "./core/config";
 import { Run } from "./core/run";
@@ -23,8 +11,7 @@ import { Field } from "./scenes/field";
 import { fresh, parse, read, write } from "./storage/save";
 import { buy, refund, settle } from "./systems/progress";
 import { Music } from "./audio/music";
-import { evo, skills } from "./data/skills";
-import { btn, logo, menu, petals, round, pic, jade } from "./ui/art";
+import { btn, logo, menu, petals, round, jade } from "./ui/art";
 import { init, updateHUD } from "./ui/hud";
 import {
   attributes,
@@ -86,7 +73,7 @@ function show(p: string) {
     aside.hidden = true;
     html = `${petals(Math.floor(save.options.density * 0.42))}<div class="tools">${round("mute", music.muted ? "VolumeX" : "Volume2", "Alternar áudio")}${round("full", document.fullscreenElement ? "Minimize" : "Maximize", "Tela cheia")}</div>
  <div class="title">${logo}<nav>${menu.map(([a, t, n], i) => btn(a, t, n, i === selected ? "active" : "")).join("")}</nav></div>
- <footer><span>v0.2.0</span><span><kbd>↑</kbd><kbd>↓</kbd> Navegar &nbsp;&nbsp; <kbd>Enter</kbd> Selecionar</span></footer>`;
+ <footer><span>v0.3.0</span><span><kbd>↑</kbd><kbd>↓</kbd> Navegar &nbsp;&nbsp; <kbd>Enter</kbd> Selecionar</span></footer>`;
   } else if (p === "hero") html = hero(save, fighter);
   else if (p === "records") html = records(save);
   else if (p === "secret") html = secret(locked);
@@ -96,7 +83,7 @@ function show(p: string) {
     ritualTimer = window.setTimeout(() => show("hero"), 4700);
   } else if (p === "difficulty" || p === "details")
     html = difficulty(save, fighter, rank, p === "details");
-  else if (p === "map") html = map(save);
+  else if (p === "map") html = map(save, fighter);
   else if (p === "settings") html = options(save);
   else if (p === "pause")
     html = panel(
@@ -124,22 +111,31 @@ function show(p: string) {
   else if (p === "stats")
     html = panel(
       "Atributos",
-      attributes(g!.s) +
+      identity(g!.hero) +
+        attributes(g!.s) +
         (g!.fox
           ? `<p>Velocidade dos projéteis · 115% &nbsp; Sorte · +10% &nbsp; Spirit Conduit · +${Math.round(g!.s.conduit * 100)}%</p>` +
-            innate()
-          : "") +
+            innate(g!.hero)
+          : innate(g!.hero)) +
         build(g!),
     );
   else if (p === "skills") html = panel("Habilidades", build(g!, true));
+  else if (p === "assimilate") html = assimilation(g!.arc);
   else if (p === "level") html = cards(g!);
   else if (p === "chest") {
     const i = g!.reward,
       ev = g!.evolved[i];
-    html = `<div class="veil"><div class="center treasure"><small>Baú do santuário</small><h2>${ev ? "Evolução espiritual" : "Dádiva espiritual"}</h2>${ev && g!.fox ? sigil(i + 6) : '<img class="ico" src="./assets/icons/i-14.png">'}<h3>${ev ? g!.hero.evo[i] : g!.hero.skills[i]}</h3>${jade(g!.bonus)}<br>${btn("take", "Receber", "Sparkles", "primary")}</div></div>`;
+    html = `<div class="veil"><div class="center treasure"><small>Baú do santuário</small><h2>${ev ? "Evolução espiritual" : "Dádiva espiritual"}</h2>${badge(g!.hero, i, { evolved: ev })}<h3>${ev ? g!.hero.evo[i] : g!.hero.skills[i]}</h3>${jade(g!.bonus)}<br>${btn("take", "Receber", "Sparkles", "primary")}</div></div>`;
   } else if (p === "end") html = result(g!);
   else if (p !== "play") html = log(p, save);
   main.innerHTML = markup(html);
+  if (p === "hero") {
+    const chosen = main.querySelector<HTMLElement>(
+      ".lineup [aria-pressed=true]",
+    );
+    chosen?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    chosen?.focus({ preventScroll: true });
+  }
   if (p === "secret") main.querySelector<HTMLInputElement>("#code")?.focus();
   if (p === "settings") {
     main
@@ -163,6 +159,7 @@ function ask(a: string) {
 }
 function end() {
   if (!g) return;
+  g.arc?.clear();
   settle(save, g);
   if (!g.debug) persist();
 }
@@ -186,6 +183,7 @@ async function start() {
   if (!known(save, fighter)) return show("hero");
   save.difficulty = rank;
   persist();
+  g?.arc?.clear();
   g = field.g = new Run(save.bless.slice(), dev, roster[fighter], tiers[rank]);
   g.emit = music.play;
   field.opt = save.options;
@@ -232,7 +230,8 @@ function back() {
           ? "settings"
           : "pause",
     );
-  else if (page === "level" || page === "chest") return;
+  else if (page === "assimilate" || page === "level" || page === "chest")
+    return;
   else if (page === "play") show("pause");
   else if (page === "pause") show("play");
   else if (page === "difficulty") show("map");
@@ -290,6 +289,13 @@ function act(a: string) {
     main
       .querySelector<HTMLButtonElement>('[data-act="' + a + '"]')
       ?.focus({ preventScroll: true });
+  } else if (a === "compare" && page === "hero") {
+    const bio = main.querySelector(".bio")!,
+      b = main.querySelector("[data-act=compare]")!,
+      on = bio.classList.toggle("expanded");
+    b.textContent = on ? "Habilidades" : "Atributos";
+    b.setAttribute("aria-pressed", String(on));
+    bio.scrollTop = 0;
   } else if (a === "mask" && page === "hero") {
     const preview = main.querySelector(".portrait")!;
     const button = preview.querySelector("button")!;
@@ -304,10 +310,13 @@ function act(a: string) {
       );
   } else if (a === "start") void start();
   else if (a === "form" && page === "play") g?.transform();
-  else if (a.startsWith("pick")) {
+  else if (page === "assimilate" && a.startsWith("learn")) {
+    g!.arc!.learn(g!, Number(a.slice(5)));
+    show(g!.state);
+  } else if (page === "level" && a.startsWith("pick")) {
     g!.choose(Number(a.slice(4)));
     show(g!.state);
-  } else if (a === "take") {
+  } else if (a === "take" && page === "chest") {
     g!.next();
     show(g!.state);
   } else if (a.startsWith("buy")) {
@@ -409,6 +418,30 @@ window.addEventListener("keydown", (e) => {
   if (page === "play" && g?.state !== "play") return;
   if (e.code === "Escape") back();
   else if (e.code === "F2" && dev) aside.hidden = !aside.hidden;
+  else if (
+    page === "hero" &&
+    (e.target as Element)?.closest?.(".lineup") &&
+    ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Home", "End"].includes(
+      e.key,
+    )
+  ) {
+    e.preventDefault();
+    const list = [
+        ...main.querySelectorAll<HTMLButtonElement>(".lineup button"),
+      ],
+      i = list.indexOf(e.target as HTMLButtonElement);
+    list[
+      e.key === "Home"
+        ? 0
+        : e.key === "End"
+          ? list.length - 1
+          : (i +
+              list.length +
+              (["ArrowLeft", "ArrowUp"].includes(e.key) ? -1 : 1)) %
+            list.length
+    ].focus();
+  } else if (page === "assimilate" && ["1", "2", "3"].includes(e.key))
+    act("learn" + (+e.key - 1));
   else if (page === "home") {
     if (["ArrowUp", "ArrowDown", "KeyW", "KeyS"].includes(e.code)) {
       e.preventDefault();
