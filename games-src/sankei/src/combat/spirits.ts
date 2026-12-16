@@ -1,3 +1,4 @@
+import { spiritProfile as profile } from "../systems/ascension";
 import { bonus } from "../data/meta";
 import type { Run } from "../core/run";
 import { Point, dist } from "../entities/enemy";
@@ -58,7 +59,7 @@ export class Spirits {
     const level = g.l[i],
       ev = g.evolved[i],
       tone = stage(level, ev),
-      p = spell(i, level, ev);
+      p = profile(g,i);
     const target = g.nearest(g);
     if (!level || !target) return false;
     p.radius *= g.s.area;
@@ -104,7 +105,7 @@ export class Spirits {
           (i === 1
             ? 0.11
             : i === 4
-              ? 0.32 / (1 + bonus(g.b, "projectile") / 100)
+              ? 0.32 / ((1 + bonus(g.b, "projectile") / 100)*p.velocity)
               : 0);
       let x = t.x,
         y = t.y;
@@ -218,7 +219,7 @@ export class Spirits {
       this.aura -= dt;
       if ((this.tick -= dt) <= 0) {
         const ev = g.evolved[3],
-          p = spell(3, g.l[3], ev),
+          p = profile(g,3),
           tone = stage(g.l[3], ev);
         this.tick += p.tick;
         this.pulse++;

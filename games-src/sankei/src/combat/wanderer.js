@@ -1,4 +1,4 @@
-import { technique } from "../data/wanderer";
+import { profile } from "../systems/ascension";
 import { dist } from "../entities/enemy";
 const direction = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
 function steer(a, b, max) {
@@ -87,7 +87,7 @@ export class Wanderer {
   cast(g, i, t) {
     if (!g.l[i] || i > 3 || !t || t.hp <= 0) return false;
     const ev = g.evolved[i],
-      p = technique(i, g.l[i], ev, g.s.mult),
+      p = profile(g,i),
       a = direction(g, t);
     if (!i && dist(g, t) > (p.range * g.s.area + t.r) ** 2) return false;
     const boosted = i > 0 && this.ready;

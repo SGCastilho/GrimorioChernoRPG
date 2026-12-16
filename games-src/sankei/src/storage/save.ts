@@ -11,10 +11,10 @@ export const entry = () => ({
   wins: 0,
   losses: 0,
   score: 0,
-  first: 0,
+  first: 0, ascendedRuns:0, bestAscensions:0, scoreWithAscension:0,
 });
 export const fresh = () => ({
-  version: 6,
+  version: 7, totalAscensions:0,bestAscensions:0,highestItem:0,
   moFound: zero(21),
   moDamage: zero(7),
   moEvos: zero(4),
@@ -62,7 +62,7 @@ export const fresh = () => ({
     intensity: 75,
     opacity: 85,
     fps: false,
-    hudMode: 0,
+    hudMode: 0, ascNotices:true,
     hudScale: 100,
     hudOpacity: 65,
     hudStats: true,
@@ -77,7 +77,7 @@ export function parse(raw: string): Save {
   const src = JSON.parse(raw),
     target = fresh();
   if (
-    ![1, 2, 3, 4, 5, 6].includes(src?.version) ||
+    ![1, 2, 3, 4, 5, 6,7].includes(src?.version) ||
     !Number.isFinite(src.jade ?? src.coins)
   )
     throw Error("Arquivo de progresso inválido");
@@ -131,7 +131,7 @@ export function parse(raw: string): Save {
               : t.length
           : src.version === 5 && k === "awards"
             ? 37
-            : t.length;
+            : src.version===6 && k==="awards"?43:t.length;
       t.forEach(
         (_, i) =>
           (t[i] = safe(

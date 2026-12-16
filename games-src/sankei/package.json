@@ -1,7 +1,7 @@
 {
   "name": "sankei-blood-moon",
   "private": true,
-  "version": "0.5.0",
+  "version": "0.6.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -17,6 +17,7 @@
     "atlas": "node tools/atlas.mjs",
     "balance:matrix": "node --import tsx tests/balance.mjs --matrix",
     "compare:mo": "node --import tsx tests/journeys.mjs --survival --focus 1",
+    "compare:ascension":"node --import tsx tests/journeys.mjs --survival --ascend 1",
     "test:mo": "node --import tsx tests/wanderer-browser.mjs",
     "compare:survival": "node --import tsx tests/journeys.mjs --survival 1",
     "compare": "node --import tsx tests/journeys.mjs",

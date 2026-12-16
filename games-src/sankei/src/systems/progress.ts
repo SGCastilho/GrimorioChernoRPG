@@ -88,7 +88,8 @@ export function settle(
       (sage ? s.sageEvos : g.fox ? s.foxEvos : s.evos)[i] += +g.evolved[i];
   });
   const kills = s.kills.reduce((a, b) => a + b, 0);
-  const tests = [
+  const peak=g.asc.peak(g)
+ const tests = [
     completed,
     kills >= 100,
     kills >= 1000,
@@ -142,6 +143,7 @@ export function settle(
     g.mo && g.forms,
     g.mo && g.evolved.every(Boolean),
     g.mo && win && g.tier.id === 4,
+    g.asc.unlocked,peak>=10,peak>=12,peak>=15,g.asc.auto>=10,g.asc.total>=20,
   ];
   tests.forEach((x, i) => {
     if (x && !s.awards[i]) {
@@ -159,6 +161,14 @@ export function settle(
   const damage = g.damage.reduce((a, b) => a + b, 0);
   if (Math.floor(g.time) > r.time) g.records.push("Tempo da categoria");
   if (g.kills > r.kills) g.records.push("Abates da categoria");
+s.totalAscensions+=g.asc.total
+ s.highestItem=Math.max(s.highestItem,peak,g.asc.peak(g,true))
+ s.bestAscensions=Math.max(s.bestAscensions,g.asc.total)
+ if(g.asc.total){
+ r.ascendedRuns++
+ r.bestAscensions=Math.max(r.bestAscensions,g.asc.total)
+ }
+ const previousScore=r.score
   r.runs++;
   r.wins += +win;
   r.losses += +!win;
@@ -178,6 +188,7 @@ export function settle(
         50000 * +win,
     ),
   );
+  if(r.score>previousScore)r.scoreWithAscension=Number(g.asc.total>0)
   if (!g.turbo) {
     if (g.xp.level > s.level) g.records.push("Nível");
     if (g.time > s.record) g.records.push("Tempo");

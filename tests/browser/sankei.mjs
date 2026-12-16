@@ -65,9 +65,9 @@ test('Sankei carrega arte, fontes e cenário na subpasta do jogo', async t => {
   const download = page.waitForEvent('download');
   await click('export');
   const migrated = JSON.parse(await readFile(await (await download).path(), 'utf8'));
-  assert.equal(migrated.version, 6);
+  assert.equal(migrated.version, 7);
   assert.equal(migrated.bless.length, 22);
-  assert.equal(migrated.awards.length, 43);
+  assert.equal(migrated.awards.length, 49);
   assert.deepEqual(migrated.pendingAwards, []);
   assert.equal(migrated.jade, legacy.jade);
   assert.equal(migrated.options.music, legacy.options.music);

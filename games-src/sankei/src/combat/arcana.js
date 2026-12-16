@@ -1,5 +1,6 @@
+import {profile} from "../systems/ascension"
+import {milestones,elements} from "../data/vaelan";
 import { Terrain } from "./terrain";
-import { spell, milestones, elements } from "../data/vaelan";
 
 const zeros = () => Array(6).fill(0);
 const dir = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
@@ -223,7 +224,7 @@ export class Arcana {
   cast(g, i, target) {
     if (!g.l[i]) return;
     const ev = g.evolved[i],
-      p = spell(i, g.l[i], ev),
+      p = profile(g,i),
       a = target ? dir(g, target) : g.left ? Math.PI : 0;
     const r = p.radius * g.s.area * (i === 1 ? 1 + 0.05 * this.stacks[2] : 1);
     this.cd[i] = p.cd * g.s.cd;
@@ -243,7 +244,7 @@ export class Arcana {
       const angle =
         a +
         (i === 0
-          ? [0, 0.115, -0.115, 0.06, -0.06, 0.175][j]
+          ? ([0, 0.115, -0.115, 0.06, -0.06, 0.175][j]??(j%2?1:-1)*(.175+.04*Math.floor((j-5)/2)))
           : (j - (count - 1) / 2) * [0, 0.6, 0, 0, 1.7, 0.45][i]);
       const center = i === 1 ? (target ?? point(g, a, 100)) : g;
       const spot = point(
@@ -315,7 +316,7 @@ export class Arcana {
         this.mark("pillar", spot, r, 0.62, angle, r, extra);
         g.grid.visit(spot.x, spot.y, r, (e) => {
           hit(e);
-          g.push(e, g.l[1] >= 4 ? 74 : 42);
+          g.push(e, (g.l[1] >= 4 ? 74 : 42)*p.force);
         });
         break;
       case 2:
@@ -427,7 +428,7 @@ export class Arcana {
   missiles(g, dt) {
     for (let j = this.bolts.length - 1; j >= 0; j--) {
       const b = this.bolts[j],
-        speed = 540 * g.s.projectile;
+        speed = 540 * g.s.projectile*b.p.velocity;
       b.x += Math.cos(b.angle) * speed * dt;
       b.y += Math.sin(b.angle) * speed * dt;
       if (b.ev && !b.extra && (b.trail -= dt) <= 0) {
@@ -438,7 +439,7 @@ export class Arcana {
           x: b.x,
           y: b.y,
           r: 44 * g.s.area,
-          duration: 1.4 * g.s.duration,
+          duration: 1.4 * g.s.duration*b.p.persistence,
           limit: 30,
           interval: 0.5,
           i: 0,

@@ -1,8 +1,7 @@
 import { stats } from "../entities/character";
-import { spell } from "../data/spirits";
-import { spell as arc } from "../data/vaelan";
-import { power, max } from "../data/skills";
-import { technique, lore } from "../data/wanderer";
+import {profile,categories,rules} from "../systems/ascension"
+import {max} from "../data/skills"
+import {lore} from "../data/wanderer"
 const fmt = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 const num = (n) => fmt.format(n),
   pct = (v) => num(100 * v) + "%";
@@ -120,7 +119,9 @@ export function composition(g, label) {
         : ["armor", "speed"].includes(prop)
           ? num(v)
           : pct(v);
-  const steps = [
+  const base=stats(g.b,g.l,g.form>0,g.hero)
+ g.arc?.adjust({s:base,xp:g.xp})
+ const steps = [
     [
       "Base e talentos",
       stats(
@@ -133,7 +134,7 @@ export function composition(g, label) {
     ["Bênçãos", stats(g.b, empty, false, g.hero)[prop]],
     ["Build", stats(g.b, g.l, false, g.hero)[prop]],
     ["Ultimate", stats(g.b, g.l, g.form > 0, g.hero)[prop]],
-    ["Talentos e domínio", g.s[prop]],
+    ["Talentos e domínio", base[prop]],["Ascensão",g.s[prop]],
   ];
   if (prop === "speed") steps.push(["Teia", g.movement]);
   return steps
@@ -141,31 +142,21 @@ export function composition(g, label) {
     .map(([k, v]) => k + " · " + show(v))
     .join("\n");
 }
-export function detail(g, i, l = g.l[i]) {
+export function detail(g, i, l = g.l[i],extra="") {
   const ev = !!g.evolved[i],
     m = g.s.mult;
-  const p = g.mo
-    ? technique(i, l, ev, m)
-    : g.arc
-      ? arc(i, l, ev)
-      : g.fox
-        ? spell(i, l, ev)
-        : power(i, l);
+  const p=profile(g,i,l,extra);
   const cd =
     g.mo && i === 2
       ? Math.max(p.cd * g.s.cd, p.duration * g.s.duration + 0.34)
-      : p.cd * g.s.cd;
+      : Math.max(!g.arc&&!g.mo&&!g.fox&&i===1?.15:0,p.cd * g.s.cd);
   const count = g.mo
     ? p.count
     : g.arc
       ? p.count + (i === 0 ? m : 0)
       : g.fox
         ? p.n + ([0, 4].includes(i) ? m : 0)
-        : ev && i === 1
-          ? 9 + m
-          : ev && i === 3
-            ? 24 + m
-            : p.n + ([0, 1, 3].includes(i) ? m : 0);
+        : p.n + ([0, 1, 3].includes(i) ? m : 0);
   const remaining = g.mo
     ? g.mo.cd[i]
     : g.fox
@@ -205,10 +196,15 @@ export function tooltip(g, i) {
     ev ? h.evo[i] : h.skills[i],
     (i < 6 ? "Ofensiva" : "Equipamento") + " · Nv. " + l + "/" + max(i),
   ];
+const ranks=g.asc.ranks(i)
+ if(ranks){
+ lines[1]=(i<6?"Ofensiva":"Equipamento")+" · Nv. "+g.asc.level(g,i)
+ lines.push("Convencional "+l+" · "+ranks+" ascensões",g.asc.summary(i))
+ }
   if (i < 6) {
     const { cd, count, damage, p } = detail(g, i);
     lines.push(
-      ev ? h.effects[i] : h.describe(i, l),
+      ev ? h.effects[i] : ranks?"":h.describe(i, l),
       "Dano nominal " +
         num(damage) +
         " · " +
@@ -225,6 +221,10 @@ export function tooltip(g, i) {
           " s · pulsos de 0,15 s",
       );
     if (g.mo && i === 3) lines.push(p.bounces + " ricochetes");
+    if(ranks){
+      const values=measurements(g,i)
+      for(const key of categories(g,i))if(!["power","rate","multi","bounce"].includes(key)&&!(key==="duration"&&g.mo))lines.push(values[key])
+    }
   } else {
     lines.push(h.describe(i, l));
     if (i >= 17) lines.push(lore[i - 17]);
@@ -241,7 +241,7 @@ export function preview(g, i) {
   const levels = g.l.slice();
   levels[i]++;
   const after = stats(g.b, levels, g.form > 0, g.hero);
-  g.arc?.adjust({ s: after, xp: g.xp });
+  g.arc?.adjust({ s: after, xp: g.xp });g.asc.adjust(after);
   const captions = {
     damage: "Dano",
     cd: "Recarga",
@@ -266,4 +266,27 @@ export function preview(g, i) {
       return name + " " + print(g.s[k]) + " → " + print(after[k]);
     })
     .join(" · ");
+}
+export function measurements(g,i,extra=""){
+ const s=g.s,l=g.l[i]
+ if(i>=6){
+ const v=stats(g.b,g.l,g.form>0,g.hero)
+ g.arc?.adjust({s:v,xp:g.xp})
+ g.asc.adjust(v,{i,key:extra})
+ return {damage:pct(v.damage),scale:pct(v.damage),haste:num(1/v.cd)+"×",tempo:num(1/v.cd)+"×",spread:pct(v.area),lasting:pct(v.duration),defense:num(v.armor),walk:num(v.speed*(g.snare>0?.6:1)),xp:pct(v.xp),memory:pct(v.xp),critical:pct(v.crit),flight:pct(v.projectile),magnet:num(v.reach),charge:pct((g.arc?.charge??1)*v.charge)}
+ }
+ const {p,damage,cd,count}=detail(g,i,l,extra)
+ const speed=g.mo||g.fox?p.speed:g.arc?540*p.velocity:[485,2.2+l*.26,0,330][i]*p.velocity
+ const radius=p.radius*s.area*(g.arc&&i===1?1+.05*g.arc.stacks[2]:1)
+ const duration=g.hero.id==="hinako"?(i===2?1.65:1.4)*p.persistence:p.duration*(g.arc&&i===4?1+.05*g.arc.stacks[3]:1)
+ return {power:num(damage)+" dano",rate:num(cd)+" s",multi:num(count)+" unidades",
+ area:g.mo?"Arco "+num(p.angle*180/Math.PI)+"°":"Raio "+num(radius),
+ range:"Alcance "+num(p.range*(g.mo?s.area:1)),duration:num(duration*s.duration)+" s",
+ speed:g.fox&&i===4?"Queda "+num(.32/((s.projectile-.15)*p.velocity))+" s":"Velocidade "+num(speed*s.projectile),
+ pierce:"Alvos "+num(g.arc?p.pierce:g.fox?p.pierce+1:(i===0?Math.floor(l/3):20)+1+p.extraPierce),
+ control:"Repulsão "+num(g.arc?(l>=4?74:42)*p.force:p.push),bounce:num(p.bounces)+" ricochetes"}
+}
+export function projection(g,c){
+ const {i,key}=c
+ return measurements(g,i)[key]+" → "+measurements(g,i,key)[key]
 }

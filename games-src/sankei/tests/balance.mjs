@@ -58,6 +58,7 @@ function simulate(
     if (g.state === "chest") g.next();
     if (g.state === "assimilate") g.arc.learn(g, 0);
     if (g.state === "level") {
+      if(g.asc.pending){g.choose(0);continue}
       first ??= Math.round(g.time);
       const picks = g.picks;
       const best = picks.reduce((x, y) => (priority(x) > priority(y) ? x : y));

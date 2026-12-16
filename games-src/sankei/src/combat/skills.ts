@@ -1,7 +1,7 @@
 import type { Run } from "../core/run";
 import { zero } from "../storage/save";
 import { Point, dist, tau } from "../entities/enemy";
-import { power } from "../data/skills";
+import { priestessProfile as profile } from "../systems/ascension";
 type Field = Point & {
   r: number;
   time: number;
@@ -32,17 +32,17 @@ export class Skills {
       if (!l) continue;
       this.cd[i] -= dt;
       if (i !== 1 && this.cd[i] > 0) continue;
-      const { damage, cd, n: base, radius } = power(i, l),
+      const { damage, cd, n: base, radius, velocity, persistence, extraPierce } = profile(g,i),
         n = base + ([0, 1, 3].includes(i) ? s.mult : 0),
         r = radius * s.area,
         dmg = damage * s.damage * (ev ? (i === 3 ? 1.2 : 1.45) : 1);
       if (i === 1) {
-        this.orbs.length = ev ? 9 + s.mult : n;
+        this.orbs.length = n;
         for (let j = 0; j < this.orbs.length; j++) {
           const outer = ev && j >= 4,
             angle =
-              g.time * (2.2 + l * 0.26) * s.projectile * (outer ? -1 : 1) +
-              (tau * (outer ? j - 4 : j)) / (ev ? (outer ? 5 + s.mult : 4) : n);
+              g.time * (2.2 + l * 0.26) * s.projectile * velocity * (outer ? -1 : 1) +
+              (tau * (outer ? j - 4 : j)) / (ev ? (outer ? n-4 : 4) : n);
           const p = (this.orbs[j] ??= { x: 0, y: 0 });
           p.x = g.x + Math.cos(angle) * r * (outer ? 1.4 : 1);
           p.y = g.y + Math.sin(angle) * r * (outer ? 1.4 : 1);
@@ -80,11 +80,11 @@ export class Skills {
           g.shots.fire(
             g,
             a,
-            485 * s.projectile,
+            485 * s.projectile * velocity,
             i,
             dmg,
             10 * s.area,
-            Math.floor(l / 3),
+            Math.floor(l / 3)+extraPierce,
             1.6 * s.duration,
             t,
           );
@@ -97,22 +97,22 @@ export class Skills {
             x: g.x,
             y: g.y,
             r,
-            time: 1.65 * s.duration,
+            time: 1.65 * s.duration*persistence,
             next: 0.45,
             dmg: dmg * 0.35,
             k: i,
           });
       } else if (i === 3) {
-        const count = ev ? 24 + s.mult : n;
+        const count = n;
         for (let j = 0; j < count; j++)
           g.shots.fire(
             g,
             a + (ev ? (j * tau) / count : (j - Math.floor(n / 2)) * 0.33),
-            (330 + (j % 3) * 40) * s.projectile,
+            (330 + (j % 3) * 40) * s.projectile * velocity,
             i,
             dmg,
             19 * s.area,
-            20,
+            20+extraPierce,
             1.8 * s.duration,
           );
       } else if (i === 4) {
@@ -143,7 +143,7 @@ export class Skills {
               x: t.x,
               y: t.y,
               r,
-              time: 1.4 * s.duration,
+              time: 1.4 * s.duration*persistence,
               next: 0.35,
               dmg: dmg * 0.4,
               k: i,

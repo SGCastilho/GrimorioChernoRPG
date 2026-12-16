@@ -17,7 +17,7 @@ it.each([1, 2, 3, 4, 5])("migra perfil %i", (version) => {
   s.awards[14] = 1;
   s.options.master = 21;
   const result = copy({ ...s, version });
-  expect(result.version).toBe(6);
+  expect(result.version).toBe(7);
   expect(result.bless).toEqual([...s.bless, ...Array(14).fill(0)]);
   expect(result.pendingAwards).toEqual([]);
   expect(result.jade).toBe(s.jade);
@@ -36,7 +36,7 @@ it("limita campos novos ao esquema 5", () => {
 it("valida o catálogo, limite de compras e reembolso integral", () => {
   const s = fresh();
   expect(catalog).toHaveLength(22);
-  expect(achievements).toHaveLength(43);
+  expect(achievements).toHaveLength(49);
   expect(buy(s, 0)).toBe(false);
   s.jade = 8025;
   expect(buy(s, -1)).toBe(false);
@@ -99,6 +99,8 @@ it("não prende a jornada quando só existem oferendas", () => {
   const g = level();
   g.l = g.l.map((_, i) => max(i));
   g.next();
+  expect(g.asc.pending).toBe(true);
+  g.choose(0);
   expect(g.picks).toEqual([14, 15, 16]);
   expect(g.ban(0)).toBe(false);
   expect(g.uses.ban).toBe(1);
@@ -271,7 +273,7 @@ it("preserva prêmios sem creditar abandono, reinício ou laboratório", () => {
   }
   expect(s.runs).toBe(0);
   expect(() => copy({ ...s, pendingAwards: [1, 1] })).toThrow();
-  expect(() => copy({ ...s, pendingAwards: [43] })).toThrow();
+  expect(() => copy({ ...s, pendingAwards: [49] })).toThrow();
   expect(() => copy({ ...fresh(), pendingAwards: [1] })).toThrow();
   const restored = copy(s);
   const lab = new Run(undefined, true);
