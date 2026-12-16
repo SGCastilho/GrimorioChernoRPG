@@ -1,0 +1,356 @@
+/* A moldura adapta-se à altura disponível. A opacidade afeta somente as superfícies. */
+#hud {
+  --ink: rgb(15 11 24 / var(--glass));
+  --edge: 1px solid #ddba795c;
+  --rail: 16.9em;
+  --inset: 1.4vw;
+  font:
+    500 calc(clamp(13px, 1.86vh, 22px) * var(--scale)) "Alegreya Sans",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+#hud > .xp {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0.64em;
+  padding: 1px;
+  transform: none;
+  border: 0;
+  border-bottom: 1px solid #ceae73;
+  background: #130d23;
+}
+#hud #xp {
+  background: linear-gradient(180deg, #86ffed, #1696b6);
+}
+#hud .vitals,
+#hud #gear,
+#hud #sheet,
+#hud .tally,
+#hud #spirit,
+#hud #learning,
+#hud #focusMeter:not(:empty) {
+  background: linear-gradient(105deg, #57334720, transparent), var(--ink);
+  border: var(--edge);
+  border-left: 2px solid #dbad66;
+  border-radius: 3px;
+  padding: 0.54em 0.72em;
+}
+#hud .vitals,
+#hud #gear,
+#hud #sheet {
+  left: var(--inset);
+  width: var(--rail);
+  box-sizing: border-box;
+}
+#hud .vitals {
+  top: 1.56em;
+  height: 4.9em;
+}
+#hud .face {
+  width: 3.7em;
+  height: 3.7em;
+  object-fit: cover;
+}
+#hud .vitals > div {
+  flex: 1;
+  min-width: 0;
+}
+#hud .vitals small {
+  display: flex;
+  gap: 0.4em;
+  align-items: center;
+  letter-spacing: 0;
+  font-size: 0.91em;
+  font-family: "Alegreya Sans";
+  white-space: nowrap;
+  justify-content: space-between;
+}
+#hud .vitals .hp {
+  height: 1.15em;
+  margin: 0.48em 0 0;
+}
+#hud #gear {
+  top: 6.8em;
+  bottom: auto;
+  display: grid;
+  gap: 0.44em;
+  padding-block: 0.43em 0.6em;
+}
+#hud #gear small {
+  display: block;
+  font: 600 0.72em Cinzel;
+  color: #f0cf94;
+  text-align: left;
+  margin: 0 0 0.26em;
+  letter-spacing: 0.13em;
+}
+#hud #gear .sockets {
+  display: flex;
+  justify-content: flex-start;
+  gap: 0.35em;
+}
+#hud #gear .socket,
+#hud #gear .ico {
+  display: inline-flex;
+  width: 2.24em;
+  height: 2.24em;
+  margin: 0;
+  align-items: center;
+  justify-content: center;
+}
+#hud .mastered .ico {
+  box-shadow: 0 0 0.38em #dba33880;
+  border-color: #ffdc95;
+}
+#hud #gear .vacant {
+  color: #f9d49566;
+  background: #15131e66;
+  border: 1px solid #efca8c45;
+  border-radius: 0.24em;
+}
+#hud #gear .ico b {
+  font: 700 0.81em "Alegreya Sans";
+  background: #0e0a19e6;
+  right: -0.1em;
+  bottom: -0.15em;
+  padding: 0 0.23em;
+}
+#hud #sheet {
+  display: none;
+  top: 16.2em;
+  bottom: auto;
+  max-height: calc(100% - 17.3em);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#hud[data-expanded="true"] #sheet {
+  display: block;
+}
+#hud #sheet header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-transform: uppercase;
+  font: 600 0.84em Cinzel;
+  letter-spacing: 0.16em;
+  color: #efc685;
+  border-bottom: 1px solid #e3b87c50;
+  padding: 0.16em 0 0.45em;
+  margin-bottom: 0.33em;
+}
+#hud #sheet header kbd {
+  letter-spacing: 0;
+  padding: 0 0.3em;
+}
+#hud #sheet > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.3em;
+  line-height: 1.18;
+  font-size: min(0.99em, calc((100vh - 21em) / 31));
+  color: #f8efde;
+}
+#hud #sheet strong {
+  color: #ffe0a3;
+  font-weight: 700;
+}
+#hud #sheet > div:nth-of-type(5n + 1) {
+  color: #aef6fb;
+}
+#hud #timer {
+  top: 0.6em;
+  font: 700 1.93em Cinzel;
+}
+#hud #rank {
+  top: 3.8em;
+  font: 600 1em "Alegreya Sans";
+  letter-spacing: 0.06em;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #14101cd9 22% 78%,
+    transparent
+  );
+}
+#hud #notice {
+  top: 13vh;
+}
+#hud .tally {
+  top: 1.56em;
+  right: var(--inset);
+  gap: 0.67em;
+  font-size: 1em;
+}
+#hud .tally button {
+  width: 2.25em;
+  height: 2.25em;
+}
+#hud #fps {
+  top: 6.3em;
+  right: var(--inset);
+  left: auto;
+  font-size: 0.86em;
+}
+#hud #spirit {
+  right: var(--inset);
+  bottom: 2.5vh;
+  min-width: 21em;
+  font-size: 1em;
+}
+#hud #spirit.charged {
+  box-shadow: 0 0 1em #ef93386b;
+  background: linear-gradient(90deg, #772136, #281021);
+  border-color: #f7c378;
+}
+#hud #spirit > div {
+  flex: 1;
+}
+#hud #spirit small {
+  font: 0.87em "Alegreya Sans";
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+#hud #learning,
+#hud #focusMeter {
+  bottom: calc(2.5vh + 5em);
+  right: var(--inset);
+  font-size: 1em;
+  color: #a6efff;
+}
+#hud #hoverInfo {
+  position: fixed;
+  white-space: pre-line;
+  background: #130d1bf5;
+  color: #f6e9d4;
+  border: 1px solid #c09361;
+  line-height: 1.34;
+  padding: 1em;
+  width: 19em;
+  max-width: 39vw;
+  z-index: 5;
+}
+#hud #hoverInfo:first-line {
+  color: #ffce7d;
+  font-weight: bold;
+}
+#hud[data-tips="true"] :is([data-slot], [data-stat]) {
+  pointer-events: auto;
+  cursor: help;
+}
+#hud:not([data-page="play"]) {
+  pointer-events: none;
+}
+#hud:not([data-page="play"]) button {
+  pointer-events: none;
+}
+#hud:is(
+  [data-page="book"],
+  [data-page="level"],
+  [data-page="stats"],
+  [data-page="skills"],
+  [data-page="chest"],
+  [data-page="assimilate"]
+) {
+  z-index: 2;
+}
+#hud:not([data-page="play"]) > :not(.vitals, #gear, #sheet, #hoverInfo) {
+  display: none;
+}
+#hud:not([data-page="play"]) :is(.vitals, #gear, #sheet) {
+  visibility: hidden;
+}
+#hud:is(
+    [data-page="book"],
+    [data-page="level"],
+    [data-page="stats"],
+    [data-page="skills"],
+    [data-page="chest"],
+    [data-page="assimilate"]
+  )
+  :is(.vitals, #gear, #sheet) {
+  visibility: visible;
+}
+body.playing
+  main:is(.book, .level, .stats, .skills, .chest, .assimilate)
+  .veil {
+  grid-template-columns: minmax(0, 1fr);
+  padding-inline: calc(
+      clamp(13px, 1.86vh, 22px) * var(--hud-scale) * 17 + 2.5vw
+    )
+    2vw;
+}
+body.playing main:is(.book, .stats, .skills, .assimilate) .veil > *,
+main.level .choices {
+  min-width: 0;
+  max-width: 100%;
+}
+main.level .cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+main.level .card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+body.playing output {
+  bottom: 13vh;
+  pointer-events: none;
+}
+main.level .choices {
+  max-width: 98%;
+  padding: 0.85em;
+}
+.level .estimate {
+  font: 600 0.9em "Alegreya Sans";
+  color: #91e5e3;
+}
+@media (max-height: 800px) {
+  .level .card {
+    gap: 0.38em;
+    padding-inline: 0.7em;
+  }
+  .level .card p {
+    font-size: 0.95em;
+  }
+}
+@media (max-width: 1000px) {
+  #hud {
+    font-size: calc(11px * var(--scale));
+  }
+  #hud #sheet > div {
+    font-size: 11px;
+  }
+  #hud .tally {
+    top: 1.5em;
+  }
+  #hud #timer {
+    top: 0.7em;
+  }
+}
+@media (max-width: 760px) {
+  #hud {
+    --rail: 14.2em;
+  }
+  #hud #gear .socket,
+  #hud #gear .ico {
+    width: 1.8em;
+    height: 1.8em;
+  }
+  #hud #sheet {
+    top: 15em;
+  }
+  #hud:not([data-page="play"]) {
+    display: none;
+  }
+  body.playing
+    main:is(.book, .level, .stats, .skills, .chest, .assimilate)
+    .veil {
+    padding-left: 0;
+  }
+  #hud #rank {
+    top: 5em;
+  }
+  #hud .tally {
+    gap: 0.28em;
+  }
+}

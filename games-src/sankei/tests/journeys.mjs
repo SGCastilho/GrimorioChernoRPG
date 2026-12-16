@@ -6,9 +6,10 @@ import { catalog } from "../src/data/meta.ts";
 import { roster, vaelan } from "../src/entities/character.ts";
 import assert from "node:assert/strict";
 // O argumento --survival habilita dano real e o catálogo completo.
+const focus = process.argv.includes("--focus");
 const survival = process.argv.includes("--survival");
 const rank = process.argv.slice(2).find((x) => /^\d+$/.test(x));
-for (const hero of survival ? roster : [vaelan])
+for (const hero of focus ? roster.slice(3) : survival ? roster : [vaelan])
   for (const turbo of [false, true])
     for (const tier of tiers.filter(
       (t) => rank === undefined || t.id === Number(rank),
@@ -33,7 +34,19 @@ for (const hero of survival ? roster : [vaelan])
         } else if (g.state === "chest") g.next();
         else if (g.state === "level") {
           const score = (i) =>
-            i < 6 ? 20 - g.l[i] : g.hero.recipes.includes(i) ? 10 : 0;
+            focus && g.hero.recipes.includes(i) && !g.l[i]
+              ? 100
+              : i < 6
+                ? 20 - g.l[i]
+                : g.hero.recipes.includes(i)
+                  ? 10
+                  : 0;
+          if (
+            focus &&
+            g.l.slice(6).filter(Boolean).length < 4 &&
+            !g.picks.some((i) => score(i) > 0)
+          )
+            g.reroll();
           const best = g.picks.reduce((x, y) => (score(x) > score(y) ? x : y));
           g.choose(g.picks.indexOf(best));
         } else {

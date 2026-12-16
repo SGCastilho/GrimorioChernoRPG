@@ -1,4 +1,14 @@
-# Arquitetura do Sankei 0.4.0
+# Arquitetura do Sankei 0.5.0
+
+- O elenco mantém índices 0–2 e acrescenta `mo_feng` no 3. Em seu vetor, 0–3 são artes, 4–5 ficam vazios, 6–13 são passivas gerais, 14–16 são oferendas e 17–20 são itens exclusivos. A elegibilidade vem de `ids` e `recipes`. Não compacte os índices em saves.
+- `src/data/wanderer.ts` define progressão. `src/combat/wanderer.js` mantém fila, controle do canal, reorientação, alvos atingidos por dardo, 192 projéteis e 90 efeitos no máximo. Duração de voo limitada a 5 s e descarte por distância. O canal usa instantes acumulados em segundos. `Run` conserva a simulação em passos fixos, a grade e o cálculo de dano.
+- `heroPose` seleciona a pose. `src/effects/wanderer.js` orienta sprites e rastros. O campo reutiliza objetos Phaser. Em hordas de Mo Feng e Vaelan acima de 170 inimigos, reduz sombras, centelhas e números. O limite de partículas não muda as colisões. Os sons passam pelo mixer existente.
+- `src/ui/telemetry.js` consulta o combate e compara níveis em cópias. `live.js` força a atualização na troca de tela ou modo e limita as demais a intervalos de 75 ms. O inventário é reconstruído quando mudam níveis, evolução ou configuração da recarga.
+- Perfil local 6, leitura de 1 a 6, 43 conquistas e vetores moFound, moDamage e moEvos independentes. A migração mantém pendências válidas do perfil 5. O modo entra na chave de recorde. Nenhum serviço remoto participa do jogo.
+
+---
+
+## Histórico · Arquitetura do Sankei 0.4.0
 
 `Run.time` avança com o passo fixo de combate. `Run.progress` fornece o tempo equivalente para o diretor de ondas, o crescimento, os portadores de essência e a recompensa. A interface interrompe o passo durante decisões ou pausa. O modo faz parte da jornada e independe da ferramenta de velocidade do laboratório.
 

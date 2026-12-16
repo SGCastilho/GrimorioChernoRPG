@@ -1,0 +1,7 @@
+# Padrão para novos personagens
+
+1. Fixe o identificador e a fonte visual. Registre limites de cânone, disponibilidade e recorte de história. Preserve índices e segredos da coleção.
+2. Use Hinako para acabamento, Okami e Vaelan para consistência. Produza uma composição original em meio corpo, 3:4, com transparência, da cabeça à cintura. Confira rosto, arma, mãos, anatomia e silhueta frente à referência.
+3. Siga o [kit](CHARACTER_ASSET_KIT.md), o [guia de ícones](ICON_STYLE_GUIDE.md) e o [padrão audiovisual](COMBAT_ANIMATION_STANDARD.md). Indique reaproveitamentos e pendências artísticas.
+4. Cadastre o personagem no elenco e nas interfaces comuns. Dimensione o arsenal pelas receitas. Exercite níveis, esgotamento, baús, banimentos, multiplicidade, talentos, recursos e desempenho.
+5. Verifique coleção lado a lado, seleção, Grimório, HUD, partida e resultados. Teste perfis novos e antigos, recordes por modo e conquistas fora do laboratório. Anexe capturas antes de solicitar aprovação artística.

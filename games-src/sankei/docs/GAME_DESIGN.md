@@ -1,4 +1,14 @@
-# Sankei 0.4.0 · Escolhas e progressão
+# Sankei 0.5.0 · The Blind Wanderer
+
+Mo Feng é o quarto integrante do elenco e está disponível desde o primeiro acesso. Veja [personagens e receitas](CHARACTERS.md). O jogador combina quatro artes de oito níveis, quatro itens exclusivos de cinco níveis e oito passivas comuns. Há seis espaços de passivas ao todo. É possível ocupar todos sem reunir as quatro receitas. O nível 8, um nível do equipamento correspondente e um baú habilitam a evolução. Quando o repertório se esgota, permanecem as oferendas habituais.
+
+O Despertar Espiritual pausa a partida, mantém o inventário visível e antecipa valores antes de confirmar. A [HUD](HUD_STYLE_GUIDE.md) expande automaticamente durante a consulta de build. Preservam-se a loja com 22 bênçãos, os usos das ações de destino, as cinco dificuldades e as regras de jade dos dois modos.
+
+As seis conquistas adicionais reconhecem conclusão, quatro equipamentos, primeira Lâmina Sem Horizonte, Ultimate, quatro evoluções e vitória na Lua de Sangue. As conquistas anteriores que especificam seis artes ou o trio original mantêm seus requisitos. O laboratório não distribui prêmios.
+
+---
+
+## Histórico · Sankei 0.4.0 · Escolhas e progressão
 
 Cada subida de nível oferece três cartas. Escolha por clique ou pelas teclas 1, 2 e 3. Baús e Assimilação usam telas próprias. As decisões pendentes permanecem na fila e suspendem os dois relógios.
 

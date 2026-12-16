@@ -1,0 +1,163 @@
+{
+  "idle": {
+    "file": "sprites/idle.png",
+    "size": 128,
+    "frames": 4,
+    "anchorY": 121,
+    "loop": true
+  },
+  "walk": {
+    "file": "sprites/walk.png",
+    "size": 128,
+    "frames": 4,
+    "anchorY": 121,
+    "loop": true
+  },
+  "attack": {
+    "file": "sprites/attack.png",
+    "size": 128,
+    "frames": 4,
+    "anchorY": 121,
+    "loop": false
+  },
+  "casting": {
+    "file": "sprites/casting.png",
+    "size": 128,
+    "frames": 4,
+    "anchorY": 121,
+    "loop": false
+  },
+  "channel": {
+    "file": "sprites/channel.png",
+    "size": 128,
+    "frames": 4,
+    "anchorY": 121,
+    "loop": false
+  },
+  "hurt": {
+    "file": "sprites/hurt.png",
+    "size": 128,
+    "frames": 4,
+    "anchorY": 121,
+    "loop": false
+  },
+  "death": {
+    "file": "sprites/death.png",
+    "size": 128,
+    "frames": 4,
+    "anchorY": 121,
+    "loop": false
+  },
+  "ultimate": {
+    "file": "sprites/ultimate.png",
+    "size": 128,
+    "frames": 4,
+    "anchorY": 121,
+    "loop": false
+  },
+  "slash": {
+    "file": "effects/slash.png",
+    "size": 128,
+    "frames": 4,
+    "anchorY": 64,
+    "loop": false
+  },
+  "hit0": {
+    "file": "effects/hit0.png",
+    "size": 128,
+    "frames": 4,
+    "anchorY": 64,
+    "loop": false
+  },
+  "missile": {
+    "file": "effects/missile.png",
+    "size": 128,
+    "frames": 4,
+    "anchorY": 64,
+    "loop": true
+  },
+  "hit1": {
+    "file": "effects/hit1.png",
+    "size": 128,
+    "frames": 4,
+    "anchorY": 64,
+    "loop": false
+  },
+  "flow": {
+    "file": "effects/flow.png",
+    "size": 128,
+    "frames": 4,
+    "anchorY": 64,
+    "loop": true
+  },
+  "hit2": {
+    "file": "effects/hit2.png",
+    "size": 128,
+    "frames": 4,
+    "anchorY": 64,
+    "loop": false
+  },
+  "dart": {
+    "file": "effects/dart.png",
+    "size": 128,
+    "frames": 4,
+    "anchorY": 64,
+    "loop": true
+  },
+  "hit3": {
+    "file": "effects/hit3.png",
+    "size": 128,
+    "frames": 4,
+    "anchorY": 64,
+    "loop": false
+  },
+  "dragon": {
+    "file": "effects/dragon.png",
+    "size": 256,
+    "frames": 2,
+    "anchorY": 128,
+    "loop": false
+  },
+  "head": {
+    "file": "effects/head.png",
+    "size": 256,
+    "frames": 2,
+    "anchorY": 128,
+    "loop": false
+  },
+  "breath-start": {
+    "file": "effects/breath-start.png",
+    "size": 128,
+    "frames": 2,
+    "anchorY": 64,
+    "loop": false
+  },
+  "extension": {
+    "file": "effects/extension.png",
+    "size": 128,
+    "frames": 2,
+    "anchorY": 64,
+    "loop": false
+  },
+  "breath-end": {
+    "file": "effects/breath-end.png",
+    "size": 128,
+    "frames": 4,
+    "anchorY": 64,
+    "loop": false
+  },
+  "gather": {
+    "file": "effects/gather.png",
+    "size": 128,
+    "frames": 4,
+    "anchorY": 64,
+    "loop": false
+  },
+  "focus": {
+    "file": "effects/focus.png",
+    "size": 128,
+    "frames": 4,
+    "anchorY": 64,
+    "loop": false
+  }
+}

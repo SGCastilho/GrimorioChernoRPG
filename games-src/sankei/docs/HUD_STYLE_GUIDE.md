@@ -1,0 +1,16 @@
+# HUD de combate
+
+O topo reúne XP, tempo, dificuldade, modo, abates e jade. A coluna esquerda contém portrait, nível, vida, proteção e duas fileiras de inventário. Diamante de canto indica evolução, aro iluminado indica máximo e véu indica recarga. Na base ficam o recurso, a Ultimate, o atalho e os indicadores especiais de cada personagem.
+
+Use **H** para alternar Automático, Compacto e Expandido. As alternativas são J, K, U e V. Automático expande em nível, atributos, habilidades, baú, assimilação e Grimório em partida. Esc abre a pausa com acesso ao Grimório. Abaixo de 761 px as escolhas têm prioridade e a coluna é ocultada durante a seleção.
+
+O perfil guarda modo, tecla, escala de 75% a 125%, opacidade de 25% a 100%, painel, dicas e recargas. A transparência alcança o fundo. Teste 1280 × 720, 1366 × 768, 1920 × 1080 e 2560 × 1440, inclusive texto longo e arquivo anterior.
+
+## Leitura
+
+- Vida atual/máxima, regeneração por segundo, armadura, resistência do domínio, escudo e movimento efetivo.
+- Dano global, chance e multiplicador crítico, frequência relativa (inverso do intervalo), redução efetiva do intervalo, Multiplicidade, velocidade de projéteis, área e duração.
+- Magnetismo com alcance inicial ou atração total, sorte, XP, fator de jade da base, carga da Ultimate, retornos e usos das três ações. Percepção e Disciplina para Mo Feng.
+- Corrupção acompanha a dificuldade. Perfuração pertence a ataques específicos. Não existe atributo global de perfuração. O fator de jade exclui prêmios e bônus fixos. O dano nominal antecede crítico, arredondamento, proteções e condições do alvo.
+
+As dicas comparam etapas sucessivas através de `stats`. A última incorpora o estado ativo do combate. Dicas de itens mostram nível, receita e benefício. Prévias usam cópia dos níveis. O relógio da simulação para enquanto as escolhas estão abertas. Mover o mouse sobre o inventário não pausa o jogo.

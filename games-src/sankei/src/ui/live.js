@@ -4,25 +4,114 @@ import { markup, asset } from "../core/assets";
 import { wearingMask } from "../entities/animation";
 import { corruption } from "../data/difficulty";
 import { enemies } from "../data/enemies";
-import { spell } from "../data/spirits";
-import { power } from "../data/skills";
-import { spell as sageSpell } from "../data/vaelan";
+import {
+  composition,
+  effective,
+  expanded,
+  detail,
+  tooltip,
+  keys,
+} from "./telemetry";
+import { max } from "../data/skills";
 import { symbol } from "./inscriptions";
 const node = document.querySelector("#hud"),
   wrap = (id) => document.getElementById(id);
-function init(g) {
+let activeRun,
+  options,
+  last = -1,
+  statsNodes = [],
+  inventory = [],
+  shown = "",
+  page = "",
+  cursor = null;
+function init(g, o) {
+  activeRun = g;
+  options = o;
+  last = -1;
+  inventory = [];
+  shown = "";
+  cursor = null;
   node.innerHTML = markup(
-    `<div id="vignette"></div><div class="vitals">${face(g.hero, true)}<div><small>${g.hero.name.split(" ").at(-1)} <span id="lv"></span> <span id="protection" title="Escudo restante · Ressurreições disponíveis"></span></small><div class="bar hp"><div id="health"></div><span id="hp"></span></div><div class="bar xp"><div id="xp"></div></div></div></div><div id="timer"></div><div id="rank" style="color:${g.tier.color}"></div><div class="tally">${icon("Skull")}<b id="kills"></b>${pic(15)}<b id="coins"></b>${round("pause", "Pause", "Pausar")}</div><div id="boss"></div><div id="notice"></div><div id="gear"></div><button id="spirit" data-act="form">${badge(g.hero, 0, { kind: "ultimate" })}<div><small id="special"></small><div class="bar res"><div id="res"></div></div></div><kbd>Espaço</kbd></button>${g.arc ? `<div id="learning">${symbol("acumulado")}<div><small id="essence"></small><div class="bar"><div id="study-progress"></div></div></div></div>` : ""}<div id="hint"></div><div id="fps"></div><div id="stick"></div>`,
+    `<div id="vignette"></div><div class="vitals">${face(g.hero, true)}<div><small>${g.mo ? "Mo Feng" : g.hero.name.split(" ").at(-1)} <span id="lv"></span> <span id="protection" title="Escudo restante · Ressurreições disponíveis"></span></small><div class="bar hp"><div id="health"></div><span id="hp"></span></div></div></div><div class="bar xp"><div id="xp"></div></div><div id="sheet"></div><div id="hoverInfo" hidden></div><div id="focusMeter"></div><div id="timer"></div><div id="rank" style="color:${g.tier.color}"></div><div class="tally">${icon("Skull")}<b id="kills"></b>${pic(15)}<b id="coins"></b>${round("pause", "Pause", "Pausar")}</div><div id="boss"></div><div id="notice"></div><div id="gear"></div><button id="spirit" data-act="form">${badge(g.hero, 0, { kind: "ultimate" })}<div><small id="special"></small><div class="bar res"><div id="res"></div></div></div><kbd>Espaço</kbd></button>${g.arc ? `<div id="learning">${symbol("acumulado")}<div><small id="essence"></small><div class="bar"><div id="study-progress"></div></div></div></div>` : ""}<div id="hint"></div><div id="fps"></div><div id="stick"></div>`,
   );
+  const sheet = wrap("sheet");
+  sheet.innerHTML =
+    "<header>Atributos <kbd></kbd></header>" +
+    effective(g)
+      .map(
+        ([label, , hint]) =>
+          `<div data-stat="${label}" data-info="${hint || ""}"><span>${label}</span><strong></strong></div>`,
+      )
+      .join("");
+  statsNodes = [...sheet.querySelectorAll("strong")];
 }
-function updateHUD(g, fps) {
+document.addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse") return;
+  const item = e.target.closest?.("[data-slot],[data-info]");
+  cursor = item ? { item, x: e.clientX, y: e.clientY } : null;
+  if (cursor && page !== "play" && activeRun) inspect(activeRun);
+  if (!cursor && wrap("hoverInfo")) wrap("hoverInfo").hidden = true;
+});
+function inspect(g) {
+  const el = wrap("hoverInfo");
+  if (!options.hudTips || !cursor?.item.isConnected) {
+    el.hidden = true;
+    return;
+  }
+  const { item, x, y } = cursor;
+  const tip = item.dataset.stat
+    ? [
+        item.dataset.stat,
+        composition(g, item.dataset.stat),
+        item.dataset.stat === "Movimento" && g.snare > 0
+          ? "Teia ativa · 60% da velocidade"
+          : item.dataset.info,
+      ]
+        .filter(Boolean)
+        .join("\n")
+    : tooltip(g, Number(item.dataset.slot));
+  if (!tip) {
+    el.hidden = true;
+    return;
+  }
+  el.hidden = false;
+  if (tip !== shown) el.textContent = shown = tip;
+  el.style.left = Math.min(x + 16, innerWidth - el.offsetWidth - 10) + "px";
+  el.style.top =
+    Math.max(6, Math.min(y + 12, innerHeight - el.offsetHeight - 10)) + "px";
+}
+function updateHUD(g, fps, force = false) {
+  if (!force && g.time >= last && g.time - last < 0.075) return;
+  last = g.time;
+  if (force || !page) {
+    page = document.querySelector("main").className;
+    node.dataset.page = page;
+    node.dataset.expanded = String(expanded(options, page));
+    node.dataset.tips = String(options.hudTips);
+    node.style.setProperty("--scale", options.hudScale / 100);
+    document.body.style.setProperty(
+      "--hud-scale",
+      String(options.hudScale / 100),
+    );
+    node.style.setProperty("--glass", options.hudOpacity / 100);
+    wrap("sheet").querySelector("kbd").textContent = keys[options.hudKey];
+    wrap("hoverInfo").hidden = true;
+    cursor = null;
+  }
+  if (node.dataset.expanded === "true")
+    effective(g).forEach(([, v], i) => {
+      if (statsNodes[i].textContent !== String(v))
+        statsNodes[i].textContent = v;
+    });
+
   const txt = (idx, i) => {
       const overlay = wrap(idx);
       overlay.textContent !== String(i) && (overlay.textContent = String(i));
     },
     avatar = wrap("avatar"),
     form = wearingMask(g.form) ? "yokai" : "miko";
-  (!g.arc &&
+  (!g.mo &&
+    !g.arc &&
     !g.fox &&
     avatar.dataset.form !== form &&
     ((avatar.dataset.form = form),
@@ -56,19 +145,27 @@ function updateHUD(g, fps) {
     txt("coins", g.jade),
     txt(
       "special",
-      g.arc
-        ? g.form > 0 || g.awakening > 0
-          ? "Caligromancia · " + Math.ceil(g.form || 15) + " s"
+      g.mo
+        ? g.form > 0
+          ? "Silêncio · " + Math.ceil(g.form) + " s"
           : g.res >= 100
-            ? "Fome Arcana · Pronta"
-            : "Fome Arcana · " + Math.floor(g.res) + "%"
-        : g.form > 0
-          ? (g.fox ? "Foxen Spirit · " : "Yokai · ") + Math.ceil(g.form) + " s"
-          : g.res >= 100
-            ? g.fox
-              ? "Foxen Spirit"
-              : "Manifestar yokai"
-            : "Ressonância · " + Math.floor(g.res) + "%",
+            ? "Silêncio do Dragão · Pronto"
+            : "Ressonância Dracônica · " + Math.floor(g.res) + "%"
+        : g.arc
+          ? g.form > 0 || g.awakening > 0
+            ? "Caligromancia · " + Math.ceil(g.form || 15) + " s"
+            : g.res >= 100
+              ? "Fome Arcana · Pronta"
+              : "Fome Arcana · " + Math.floor(g.res) + "%"
+          : g.form > 0
+            ? (g.fox ? "Foxen Spirit · " : "Yokai · ") +
+              Math.ceil(g.form) +
+              " s"
+            : g.res >= 100
+              ? g.fox
+                ? "Foxen Spirit"
+                : "Manifestar yokai"
+              : "Ressonância · " + Math.floor(g.res) + "%",
     ),
     (wrap("res").style.width =
       (g.form > 0 ? (g.form * 100) / g.hero.special.time : g.res) + "%"),
@@ -94,49 +191,53 @@ function updateHUD(g, fps) {
     boss &&
       (bar.lastChild.firstChild.style.width = (boss.hp / boss.max) * 100 + "%"),
     txt("notice", g.ttl > 0 ? g.message : ""));
+  txt(
+    "focusMeter",
+    g.mo && g.mo.ready ? "◆ Disciplina · +15% na próxima magia" : "",
+  );
   const gear = wrap("gear"),
-    hash = g.l.join("") + g.evolved.join("");
+    hash = g.l.join(",") + g.evolved.join("") + options.hudCooldown;
   if (gear.dataset.hash !== hash) {
     gear.dataset.hash = hash;
-    const group = (i, end) =>
-      g.l
-        .slice(i, end)
-        .map((level, j) =>
-          level
-            ? badge(g.hero, j + i, {
-                level,
-                evolved: g.evolved[j + i],
-                cooldown: !i && (g.arc || g.fox || j !== 1) ? 0 : void 0,
-              })
-            : "",
-        )
-        .join("");
+    function group(ids, n, heading) {
+      const slots = ids
+        .filter((i) => g.l[i])
+        .map((i) => {
+          const cooldown =
+            options.hudCooldown && i < 6 && !(g.hero.id === "hinako" && i === 1)
+              ? 0
+              : undefined;
+          return `<span data-slot="${i}" class="socket ${g.l[i] === max(i) ? "mastered" : ""}">${badge(g.hero, i, { evolved: g.evolved[i], level: g.l[i], cooldown }).replace(/ title="[^"]*"/, "")}</span>`;
+        });
+      while (slots.length < n)
+        slots.push('<span class="socket vacant">◇</span>');
+      return `<div><small>${heading}</small><div class="sockets">${slots.join("")}</div></div>`;
+    }
+    const indices = g.l.map((_, i) => i);
     gear.innerHTML = markup(
-      "<div>" + group(0, 6) + "</div><div>" + group(6, 14) + "</div>",
+      group(indices.slice(0, 6), g.hero.recipes.length, "Ofensivas") +
+        group(indices.slice(6), 6, "Equipamentos"),
+    );
+    inventory = [...gear.querySelectorAll(".cooldown")].map((el) => [
+      el,
+      +el.closest("[data-slot]").dataset.slot,
+    ]);
+  }
+  for (const [el, i] of inventory) {
+    const { remaining, cd } = detail(g, i);
+    el.style.setProperty(
+      "--remaining",
+      Math.round(Math.max(0, Math.min(1, remaining / cd)) * 100) + "%",
     );
   }
-  if (Math.floor(g.time * 12) !== Number(gear.dataset.tick)) {
-    gear.dataset.tick = String(Math.floor(g.time * 12));
-    let idx = 0;
-    for (let i = 0; i < 6; i++)
-      if (g.l[i]) {
-        const overlay =
-          gear.firstElementChild.children[idx++].querySelector(".cooldown");
-        if (!overlay) continue;
-        const ratio = g.arc
-          ? g.arc.cd[i] / (sageSpell(i, g.l[i]).cd * g.s.cd)
-          : g.fox
-            ? g.spirits.cd[i] / spell(i, g.l[i], g.evolved[i]).cd
-            : g.skills.cd[i] / (power(i, g.l[i]).cd * g.s.cd);
-        overlay.style.setProperty(
-          "--remaining",
-          Math.round(Math.max(0, Math.min(1, ratio)) * 100) + "%",
-        );
-      }
-  }
+  inspect(g);
   (txt(
     "hint",
-    g.time < 7 ? "WASD  /  Setas   ·   Mover       Tab   ·   Atributos" : "",
+    g.time < 7 && !g.boss
+      ? "WASD  /  Setas   ·   Mover       Tab   ·   Atributos       " +
+          keys[options.hudKey] +
+          "   ·   HUD"
+      : "",
   ),
     txt(
       "fps",
@@ -149,7 +250,7 @@ function updateHUD(g, fps) {
                 " terrenos · " +
                 g.mobs.length +
                 " yōkai · " +
-                g.shots.list.length +
+                (g.shots.list.length + (g.mo?.bolts.length ?? 0)) +
                 " projéteis · " +
                 g.drops.length +
                 " itens · " +

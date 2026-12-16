@@ -1,3 +1,6 @@
+import { preview, recipe, keys, hudModes } from "./telemetry";
+import { goals, lore, items } from "../data/wanderer";
+import { moFeng } from "../entities/character";
 import { grimoire } from "./awakening";
 import {
   badge,
@@ -155,7 +158,7 @@ export function log(page: string, s: Save, group = 0) {
         .join("");
   } else if (page === "awards") {
     title = "Conquistas";
-    content = `<p>${btn("records", "Recordes", "Trophy")} ${s.runs} jornadas &nbsp; ◆ &nbsp; ${s.wins} vitórias &nbsp; ◆ &nbsp; ${s.kills.reduce((a, b) => a + b, 0)} exorcismos</p><div class="grid">${achievements.map((a, i) => ((i === 30 && !s.awards[i]) || (!known(s, 1) && ((i >= 14 && i <= 18) || i === 22)) ? "" : `<div class="row ${s.awards[i] ? "unlocked" : ""}">${i >= 23 && s.awards[i] ? symbol("conquista") : icon(s.awards[i] ? "Trophy" : "Lock")}<div><b>${a}</b>${i >= 14 ? "<p>" + ["Encontre o espírito secreto.", "Termine uma jornada com Okami.", "Ative Foxen Spirit.", "Leve as seis artes de Okami ao nível 8.", "Evolua as seis artes na mesma jornada.", "Vença como Caçador de Yokai.", "Vença no Pesadelo.", "Vença na Lua de Sangue.", "Vença na Lua de Sangue com Okami.", ...conditions, ...turboGoals.map((t) => t[1])][i - 14] + "</p>" : ""}</div>${s.pendingAwards.includes(i) ? "<small>Pendente</small>" : s.awards[i] ? "<small>Pago</small>" : ""}${jade(20)}</div>`)).join("")}</div>`;
+    content = `<p>${btn("records", "Recordes", "Trophy")} ${s.runs} jornadas &nbsp; ◆ &nbsp; ${s.wins} vitórias &nbsp; ◆ &nbsp; ${s.kills.reduce((a, b) => a + b, 0)} exorcismos</p><div class="grid">${achievements.map((a, i) => ((i === 30 && !s.awards[i]) || (!known(s, 1) && ((i >= 14 && i <= 18) || i === 22)) ? "" : `<div class="row ${s.awards[i] ? "unlocked" : ""}">${i >= 23 && s.awards[i] ? symbol("conquista") : icon(s.awards[i] ? "Trophy" : "Lock")}<div><b>${a}</b>${i >= 14 && i <= 16 ? "<p>" + ["Encontre o espírito secreto.", "Termine uma jornada com Okami.", "Ative Foxen Spirit.", "Leve as seis artes de Okami ao nível 8.", "Evolua as seis artes na mesma jornada.", "Vença como Caçador de Yokai.", "Vença no Pesadelo.", "Vença na Lua de Sangue.", "Vença na Lua de Sangue com Okami.", ...conditions, ...turboGoals.map((t) => t[1]), ...goals.map((t) => t[1])][i - 14] + "</p>" : ""}</div>${s.pendingAwards.includes(i) ? "<small>Pendente</small>" : s.awards[i] ? "<small>Pago</small>" : ""}${jade(20)}</div>`)).join("")}</div>`;
   } else if (page === "book") {
     title = "Grimório";
     content =
@@ -168,10 +171,22 @@ export function log(page: string, s: Save, group = 0) {
             `<div class="row">${pic(i)}<div><small>${i < 6 ? "Ofensiva" : "Passiva"} · Melhor nível ${s.found[i]}/${max(i)}</small><br><b>${a}</b><p>${description(i, Math.max(1, s.found[i]))}</p>${i < 6 ? `<p class="gold">${s.evos[i] ? evo[i] + " · " + effects[i] : "Evolução selada"}<br>Nv. 8 + ${skills[recipes[i]]} + baú &nbsp; / &nbsp; Dano total ${s.damage[i]}</p>` : ""}</div>${i < 6 ? badge(hinako, i, { evolved: true, locked: !s.evos[i] }) : ""}</div>`,
         )
         .join("");
-    content += grimoire(s) + codex(s);
+    content +=
+      grimoire(s) +
+      codex(s) +
+      identity(moFeng) +
+      ultimate(moFeng) +
+      innate(moFeng) +
+      moFeng.recipes
+        .map(
+          (p, i) =>
+            `<div class="row">${badge(moFeng, i)}<div><b>${moFeng.skills[i]} · Nv. ${s.moFound[i]}/8</b><p>${moFeng.describe(i, Math.max(1, s.moFound[i]))} · Dano total ${s.moDamage[i]}</p><p class="gold">${moFeng.evo[i]} · Nv. 8 + ${items[i]} + baú · ${s.moEvos[i]} evoluções</p>${moFeng.effects[i]}</div>${badge(moFeng, i, { evolved: true })}</div><div class="row">${badge(moFeng, p)}<div><b>${items[i]} · ${s.moFound[p]}/5</b><p>${lore[i]} ${moFeng.describe(p, 1)}</p></div></div>`,
+        )
+        .join("") +
+      `<p>Silêncio do Dragão · Dano total ${s.moDamage[6]}</p>`;
   } else {
     title = "Créditos";
-    content = `<article class="center">${crest}<h3>Sankei</h3><small>Blood Moon &nbsp; ◆ &nbsp; 0.4.0</small><p>Universo e personagem da campanha de RPG Sankei.</p><p>Desenvolvimento, direção de arte e áudio procedural com Codex.<br>Ilustrações e sprites originais gerados com OpenAI Image Generation.</p><p>Phaser · Vite · Lucide · Cinzel · Spectral · Alegreya Sans</p><p>Hinako foi adaptada da ficha visual fornecida pelo criador de Sankei. Os encontros desta jornada não estabelecem o cânone da campanha.</p></article>`;
+    content = `<article class="center">${crest}<h3>Sankei</h3><small>Blood Moon &nbsp; ◆ &nbsp; 0.5.0</small><p>Universo e personagem da campanha de RPG Sankei.</p><p>Desenvolvimento, direção de arte e áudio procedural com Codex.<br>Ilustrações e sprites originais gerados com OpenAI Image Generation.</p><p>Phaser · Vite · Lucide · Cinzel · Spectral · Alegreya Sans</p><p>Hinako foi adaptada da ficha visual fornecida pelo criador de Sankei. Os encontros desta jornada não estabelecem o cânone da campanha.</p></article>`;
   }
   return panel(title, content);
 }
@@ -191,13 +206,20 @@ export function options(s: Save) {
     intensity: "Intensidade das habilidades",
     opacity: "Opacidade dos efeitos",
     fps: "Exibir FPS",
+    hudMode: "HUD · Exibição",
+    hudScale: "Escala da HUD",
+    hudOpacity: "Opacidade dos painéis",
+    hudStats: "Painel de atributos",
+    hudCooldown: "Recargas nos ícones",
+    hudTips: "Dicas em combate",
+    hudKey: "Alternar HUD",
   };
   return panel(
     "Configurações",
     `<div class="grid options">${Object.entries(s.options)
       .map(
         ([k, v]) =>
-          `<label>${labels[k as keyof typeof labels]}${k === "quality" ? `<select data-k="quality">${["Baixo", "Médio", "Alto", "Ultra"].map((n, i) => `<option value="${i}" ${i === v ? "selected" : ""}>${n}</option>`).join("")}</select>` : `<input data-k="${k}" type="${typeof v === "boolean" ? "checkbox" : "range"}" min="${k === "opacity" ? 20 : 0}" max="100" value="${v}" ${v === true ? "checked" : ""}>`}</label>`,
+          `<label>${labels[k as keyof typeof labels]}${["quality", "hudMode", "hudKey"].includes(k) ? `<select data-k="${k}">${(k === "hudMode" ? hudModes : k === "hudKey" ? keys : ["Baixo", "Médio", "Alto", "Ultra"]).map((n, i) => `<option value="${i}" ${i === v ? "selected" : ""}>${n}</option>`).join("")}</select>` : `<input data-k="${k}" type="${typeof v === "boolean" ? "checkbox" : "range"}" min="${k === "hudOpacity" ? 25 : k === "hudScale" ? 75 : k === "opacity" ? 20 : 0}" max="${k === "hudScale" ? 125 : 100}" value="${v}" ${v === true ? "checked" : ""}>${k === "hudScale" || k === "hudOpacity" ? `<span>${v}%</span>` : ""}`}</label>`,
       )
       .join(
         "",
@@ -237,7 +259,7 @@ export function cards(g: Run, banning = false, target = -1) {
         g.uses.ban,
         g.picks.some((_, j) => g.canBan(j)),
       );
-  return `<div class="veil"><div class="choices"><small>Nível ${g.xp.level - g.xp.queue + 1} &nbsp; ◆ &nbsp; ${banning ? "Selecione uma carta para banir" : "Escolha uma bênção"}</small><h2>${banning ? "Banimento" : "Despertar Espiritual"}</h2><div class="cards">${g.picks.map((i, j) => `<button data-act="pick${j}" class="card" ${banning && !g.canBan(j) ? "disabled" : ""}><small>${i >= 14 ? "Oferenda" : (i < 6 ? "Ofensiva" : "Passiva") + (g.l[i] ? "" : " · Nova")}</small>${badge(g.hero, i)}<b>${g.hero.skills[i]}</b><strong>${i >= 14 ? "Bônus" : "Nv. " + g.l[i] + " → " + (g.l[i] + 1)}</strong><p>${g.hero.describe(i, g.l[i] + 1)}${g.s.mult && (g.arc ? i === 0 : g.fox ? [0, 4].includes(i) : [0, 1, 3].includes(i)) ? `<br><span class="gold">Multiplicidade · +${g.s.mult}</span>` : ""}</p>${i < 6 ? `<em>${g.l[i] === 7 && g.l[g.hero.recipes[i]] ? "Evolução no próximo baú" : "Combina com " + skills[g.hero.recipes[i]]}</em>` : ""}<kbd>${j + 1}</kbd></button>`).join("")}</div><div class="destiny">${controls}</div></div></div>`;
+  return `<div class="veil"><div class="choices"><small>Nível ${g.xp.level - g.xp.queue + 1} &nbsp; ◆ &nbsp; ${banning ? "Selecione uma carta para banir" : "Escolha uma bênção"}</small><h2>${banning ? "Banimento" : "Despertar Espiritual"}</h2><div class="cards">${g.picks.map((i, j) => `<button data-act="pick${j}" class="card" ${banning && !g.canBan(j) ? "disabled" : ""}><small>${i >= 14 && i <= 16 ? "Oferenda" : (i < 6 ? "Ofensiva" : "Passiva") + (g.l[i] ? "" : " · Nova")}</small>${badge(g.hero, i)}<b>${g.hero.skills[i]}</b><strong>${i >= 14 && i <= 16 ? "Bônus" : "Nv. " + g.l[i] + " → " + (g.l[i] + 1)}</strong><p>${g.hero.describe(i, g.l[i] + 1)}${g.s.mult && (g.arc ? i === 0 : g.fox ? [0, 4].includes(i) : [0, 1, 3].includes(i)) ? `<br><span class="gold">Multiplicidade · +${g.s.mult}</span>` : ""}</p>${i < 6 ? `<em>${g.l[i] === 7 && g.l[g.hero.recipes[i]] ? "Evolução no próximo baú" : "Combina com " + g.hero.skills[g.hero.recipes[i]]}</em>` : ""}${i >= 6 && recipe(g, i) ? `<em>${recipe(g, i)}</em>` : ""}<span class="estimate">${preview(g, i)}</span><kbd>${j + 1}</kbd></button>`).join("")}</div><div class="destiny">${controls}</div></div></div>`;
 }
 export function build(g: Run, detail = false) {
   return (
@@ -248,7 +270,7 @@ export function build(g: Run, detail = false) {
           : "",
       )
       .join("") +
-    (g.fox || g.arc
+    (g.mo || g.fox || g.arc
       ? `<div class="row">${badge(g.hero, 0, { kind: "ultimate" })}<b>${g.hero.special.name}</b><strong>${g.damage[6]}</strong></div>`
       : ultimate(g.hero, detail)) +
     (detail ? innate(g.hero) : "") +

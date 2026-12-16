@@ -65,9 +65,9 @@ test('Sankei carrega arte, fontes e cenário na subpasta do jogo', async t => {
   const download = page.waitForEvent('download');
   await click('export');
   const migrated = JSON.parse(await readFile(await (await download).path(), 'utf8'));
-  assert.equal(migrated.version, 5);
+  assert.equal(migrated.version, 6);
   assert.equal(migrated.bless.length, 22);
-  assert.equal(migrated.awards.length, 37);
+  assert.equal(migrated.awards.length, 43);
   assert.deepEqual(migrated.pendingAwards, []);
   assert.equal(migrated.jade, legacy.jade);
   assert.equal(migrated.options.music, legacy.options.music);
@@ -91,4 +91,35 @@ test('Sankei carrega arte, fontes e cenário na subpasta do jogo', async t => {
     'sprites/idle.png', 'icons/vaelan-lanca-icon.png']) {
     assert.ok(loaded.has(base + 'assets/characters/vaelan/' + asset), asset);
   }
+  await page.goto(base + 'index.html');
+  await click('hero');
+  await click('fighter3');
+  await checkScreen('mo-producao');
+  await click('map');
+  await click('difficulty');
+  await click('start');
+  await page.waitForSelector('#avatar[alt="Mo Feng"]');
+  await page.waitForSelector('#stage canvas');
+  await checkScreen('partida-mo');
+  assert.ok(loaded.has(base + 'assets/characters/mo_feng/sprites/attack.png'));
+  await page.keyboard.press('Escape');
+  await click('book');
+  await page.waitForSelector('#sheet');
+  await page.getByText('Mo Feng', { exact: true }).first().scrollIntoViewIfNeeded();
+  await checkScreen('grimorio-mo');
+  await click('back');
+  await click('settings');
+  for (const key of ['hudStats', 'hudCooldown', 'hudTips']) {
+    await page.locator('[data-k="' + key + '"]').uncheck();
+  }
+  await click('back');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('main.play', { state: 'attached' });
+  await page.keyboard.press('h');
+  await page.keyboard.press('h');
+  assert.equal(await page.locator('#hud').getAttribute('data-expanded'), 'false');
+  assert.equal(await page.locator('#hud').getAttribute('data-tips'), 'false');
+  assert.equal(await page.locator('#gear .cooldown').count(), 0);
+  await checkScreen('mo-minimo');
+  assert.equal(await page.evaluate(() => typeof window.run), 'undefined');
 });

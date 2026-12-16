@@ -1,4 +1,21 @@
-# Balanceamento · 0.4.0
+# Balanceamento · 0.5.0
+
+Mo Feng começa com 110 de vida, 105% de dano, velocidade 185, intervalo de 95%, área e duração de 100%, projéteis a 125%, armadura 1, regeneração e sorte zero, XP de 100%. Preservam-se os valores globais de inimigos, os preços, a economia, as repetições de Vaelan e a curva de experiência.
+
+| Arte | Nível 1 | Nível 8 | Evolução sem Multiplicidade |
+| --- | --- | --- | --- |
+| Corte | 28 a cada 0,95 s, 100° | 2 × 74 a cada 0,77 s, 144° | 3 × 94 e lâmina de vento |
+| Mísseis | 3 × 12 a cada 2 s | 6 × 31 a cada 1,55 s | 8 × 38, explosão de 46% |
+| Sopro | 9 a cada 0,15 s por 1,5 s, recarga 6 s | 29 por pulso por 2,25 s, recarga 5 s | 35 por pulso por 3 s, alcance 427 |
+| Dardos | 22 a cada 2,8 s, 3 ricochetes | 2 × 56 a cada 2,15 s, 6 ricochetes | 4 × 70, 9 ricochetes e descarga de 78% |
+
+Valores nominais antes dos modificadores. Cada ponto de Multiplicidade soma um corte, míssil ou dardo de potência integral. O Sopro é um único fluxo, sem pulsos adicionais. O próximo canal respeita a duração mais 0,34 s. Disciplina beneficia a conjuração inteira uma vez. A Bainha e a Ultimate somam frequência antes da divisão do intervalo, limitado a 28% do original.
+
+Com a loja completa, a rota comum obteve três evoluções no Normal e duas no Turbo. Ao priorizar os quatro itens exclusivos, as quatro evoluções já estavam ativas na segunda onda de chefe nos dois modos. Esta amostra indica que reservar espaços para as receitas importa. Acompanhar o desempenho em partidas humanas antes de reajustar os números. Ver [resultados](TEST_REPORT.md).
+
+---
+
+## Histórico · Balanceamento · 0.4.0
 
 Os cinco conjuntos de atributos e os padrões de ataque dos inimigos permanecem iguais. A progressão permanente oferece 104 compras por 8.025 de jade. O reembolso devolve o custo de cada nível.
 

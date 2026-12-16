@@ -18,7 +18,27 @@ import { ai, Hazard } from "../combat/ai";
 import { Effects } from "../effects/events";
 type Drop = Point & { kind: number; value: number; speed: number };
 import { Arcana, rareChance } from "../combat/arcana";
+import { Wanderer } from "../combat/wanderer";
+import { memoryRadius } from "../data/wanderer";
 export class Run {
+  mo?: Wanderer;
+  get jadeFactor() {
+    return (
+      (this.tier.jade * (100 + this.s.prosperity)) / (this.turbo ? 200 : 100)
+    );
+  }
+  get pickupRange() {
+    return this.s.reach + (this.xp.level === 1 ? 290 : 0);
+  }
+  get movement() {
+    return this.s.speed * (this.snare > 0 ? 0.6 : 1);
+  }
+  get resist() {
+    return this.arc?.domain?.resist ?? 0;
+  }
+  get targetRange() {
+    return (this.progress < 55 ? 340 : 540) * (this.mo ? 1.25 : 1);
+  }
   arc?: Arcana;
   potions = 0;
   prizeJade = 0;
@@ -37,6 +57,7 @@ export class Run {
     return (this.arc?.charge ?? 1) * this.s.charge;
   }
 
+  accentAt = 0;
   hurtPose = 0;
   state: "play" | "assimilate" | "level" | "chest" | "win" | "loss" = "play";
   x = 0;
@@ -130,6 +151,11 @@ export class Run {
       reroll: 2 + bonus(b, "reroll"),
       ban: 1 + bonus(b, "ban"),
     };
+    if (hero.id === "mo_feng") {
+      this.mo = new Wanderer();
+      this.l = zero(hero.ids.length);
+      this.evolved = Array(hero.recipes.length).fill(false);
+    }
     if (hero.id === "vaelan") this.arc = new Arcana();
     this.l[0] = 0;
     this.l[hero.initial] = 1;
@@ -148,13 +174,13 @@ export class Run {
     this.ttl = 2.6;
   }
   nearest(p: Point, except?: Enemy, priority = false) {
-    let best = 540 * 540,
+    let best = this.mo ? this.targetRange ** 2 + 1 : 540 * 540,
       t: Enemy | undefined;
     for (const e of this.mobs) {
       if (e === except || e.hp <= 0) continue;
       let d = dist(e, p);
       if (
-        d > (this.progress < 55 ? 340 : 540) ** 2 ||
+        d > this.targetRange ** 2 ||
         Math.abs(e.y - this.y) > this.h * 0.49 ||
         Math.abs(e.x - this.x) > this.w * 0.49
       )
@@ -169,7 +195,7 @@ export class Run {
   }
   hurt(dmg: number) {
     if (this.god || this.inv > 0 || this.hp <= 0) return;
-    dmg *= 1 - (this.arc?.domain?.resist ?? 0);
+    dmg *= 1 - this.resist;
     this.hurtPose = 0.24;
     const before = this.hp;
     const damage = Math.max(
@@ -228,8 +254,23 @@ export class Run {
       crit ? 0xffbc4c : 0xfff7d8,
       "" + n,
     );
+    if (!this.mo && this.time >= this.accentAt) {
+      const accent = this.arc
+        ? [2, 1, 1, 2, 3, 0, 3]
+        : this.fox
+          ? [2, 0, 3, 1, 1, 0, 2]
+          : [0, 2, 1, 0, 3, 0, 0];
+      this.fx.add(
+        e,
+        "accent" + accent[k],
+        this.evolved[k] ? 78 : 49,
+        0.26,
+        this.arc ? 0xffdca2 : this.fox ? 0x80ffec : 0xffa3c2,
+      );
+      this.accentAt = this.time + 0.085;
+    }
     this.fx.add(e, "spark", crit ? 44 : 28, 0.22);
-    if (!this.fox && !this.arc && (k === 2 || k === 4)) {
+    if (!this.mo && !this.fox && !this.arc && (k === 2 || k === 4)) {
       this.push(e, k === 2 ? 31 : 25);
       if (k === 4) {
         e.slow = (e.boss ? 0.5 : 1.45) * this.s.duration;
@@ -252,6 +293,7 @@ export class Run {
         100,
         this.res +
           this.chargeRate *
+            (this.mo && dist(this, e) <= memoryRadius ** 2 ? 1.25 : 1) *
             (e.boss
               ? 50
               : e.elite
@@ -324,7 +366,7 @@ export class Run {
           (d.kind === 7
             ? Infinity
             : d.kind === 0
-              ? this.s.reach + (this.xp.level === 1 ? 290 : 0)
+              ? this.pickupRange
               : d.kind === 1
                 ? 140
                 : 58) &&
@@ -382,8 +424,9 @@ export class Run {
     return this.grant(this.hero.ids.indexOf(id));
   }
   grant(i: number) {
-    if (!Number.isInteger(i) || i < 0 || i > 16) return false;
-    if (i < 14) {
+    if (!Number.isInteger(i) || i < 0 || i > Math.max(16, this.l.length - 1))
+      return false;
+    if (i < 14 || i >= 17) {
       if (
         this.banned.has(i) ||
         !this.hero.ids[i] ||
@@ -522,6 +565,12 @@ export class Run {
       return;
     this.forms++;
     this.res = 0;
+    if (this.mo) {
+      this.awakening = 0.42;
+      this.inv = Math.max(0.75, this.inv);
+      this.emit("moRise");
+      return;
+    }
     if (this.arc) {
       this.arc.activate(this);
       return;
@@ -561,9 +610,7 @@ export class Run {
     }
     if (this.hp > 0)
       this.hp = Math.min(this.s.max, this.hp + dt * this.s.regen);
-    const speed =
-      (this.s.speed * (this.snare > 0 ? 0.6 : 1) * dt) /
-      (Math.hypot(dx, dy) || 1);
+    const speed = (this.movement * dt) / (Math.hypot(dx, dy) || 1);
     this.x += dx * speed;
     this.y += dy * speed;
     this.moving = !!(dx || dy);
@@ -576,11 +623,13 @@ export class Run {
     if (this.hp <= 0) {
       this.state = "loss";
       this.arc?.clear();
+      this.mo?.clear();
       return;
     }
     if (this.awakening > 0 && (this.awakening -= dt) <= 0) {
       this.awakening = 0;
-      if (this.arc) this.arc.rupture(this);
+      if (this.mo) this.mo.rupture(this);
+      else if (this.arc) this.arc.rupture(this);
       else {
         this.impact = 0.32;
         this.grid.visit(this.x, this.y, 318, (e) => {
@@ -593,7 +642,8 @@ export class Run {
         this.spirits.mark(this, 6, 318, 0.62, 3);
       }
     }
-    if (this.arc) this.arc.step(this, dt);
+    if (this.mo) this.mo.step(this, dt);
+    else if (this.arc) this.arc.step(this, dt);
     else if (this.fox) this.spirits.step(this, dt);
     else this.skills.step(this, dt);
     this.shots.update(this, dt);
@@ -606,11 +656,13 @@ export class Run {
     }
     if (this.state !== "play") {
       this.arc?.clear();
+      this.mo?.clear();
       return;
     }
     this.collect(dt);
     if (this.finished) {
       this.arc?.clear();
+      this.mo?.clear();
       return;
     }
     if (this.xp.queue && this.arc) this.refresh();

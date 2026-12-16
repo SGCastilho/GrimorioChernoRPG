@@ -8,7 +8,9 @@ import type { Run } from "../core/run";
 import { Prop, scenery, zone, zoneNames } from "../data/world";
 import type { Save } from "../storage/save";
 import { paintArcana, preloadArcana } from "../effects/arcana";
+import { moSheets, paintWanderer } from "../effects/wanderer";
 const sheets: Record<string, [string, number]> = {
+  ...(moSheets as Record<string, [string, number]>),
   ...Object.fromEntries(
     ["idle", "walk", "attack", "casting", "hurt", "death", "ultimate"].map(
       (key) => [
@@ -269,7 +271,8 @@ export class Field extends Phaser.Scene {
       );
     }
     this.magic.clear();
-    if (g.arc) paintArcana(this, g, visible);
+    if (g.mo) paintWanderer(this, g, visible);
+    else if (g.arc) paintArcana(this, g, visible);
     else if (g.fox) paint(this, g);
     if (g.corruption) {
       const level = g.corruption,
@@ -331,7 +334,7 @@ export class Field extends Phaser.Scene {
             h.y + Math.sin(a * 1.047) * h.r,
           );
     }
-    const crowded = !!g.arc && g.mobs.length > 170;
+    const crowded = !!(g.arc || g.mo) && g.mobs.length > 170;
     let statusBudget = 12 + opt.quality * 12;
     for (const e of g.mobs) {
       const { x, y, size: s, k } = e;
@@ -469,7 +472,7 @@ export class Field extends Phaser.Scene {
       }
       if (this.hitboxes) L.lineStyle(1, 0x00ff77).strokeCircle(x, y, e.r);
     }
-    if (!g.fox && !g.arc && g.form > 0)
+    if (!g.mo && !g.fox && !g.arc && g.form > 0)
       this.img("fx", 0, g.x, g.y + 15, 145, 19, 0.6, 0xff285b, -t);
     this.img("halo", 0, g.x, g.y + 23, 71, -1000, 0.94, 0x040419, 0, false, 26);
     this.img(
@@ -482,7 +485,7 @@ export class Field extends Phaser.Scene {
       0.45,
       g.form > 0 ? 0xff0022 : 0xffd49c,
     );
-    if (!g.fox && !g.arc && g.form > 0)
+    if (!g.mo && !g.fox && !g.arc && g.form > 0)
       this.img("fx", 1, g.x, g.y, 140, 21, 0.86, 0xffffff, t * 1.4);
     if (g.state === "loss") this.death += ms;
     else this.death = 0;
@@ -491,15 +494,22 @@ export class Field extends Phaser.Scene {
       pose.key,
       pose.frame,
       g.x,
-      g.y - (g.arc ? 22 : 11),
-      g.arc ? 108 : 84,
+      g.y - (g.arc ? 22 : g.mo ? 17 : 11),
+      g.arc ? 108 : g.mo ? 98 : 84,
       25,
       pose.alpha,
       0xffffff,
       0,
       pose.flip,
     );
-    if (!g.fox && !g.arc && g.cast > 0.2 && g.moving && pose.key !== "manifest")
+    if (
+      !g.mo &&
+      !g.fox &&
+      !g.arc &&
+      g.cast > 0.2 &&
+      g.moving &&
+      pose.key !== "manifest"
+    )
       this.img(
         "fx",
         2,
@@ -606,7 +616,7 @@ export class Field extends Phaser.Scene {
     }
     let sparks = 0;
     const budget = crowded
-      ? 14
+      ? 10
       : Math.round(((18 + opt.quality * 14) * opt.density) / 70);
     for (const e of g.fx.list) {
       if ((e.kind === "spark" || e.kind === "dust") && ++sparks > budget)
@@ -616,7 +626,7 @@ export class Field extends Phaser.Scene {
         r = e.r;
       if (!visible(e.x, e.y, r)) continue;
       if (e.kind === "number") {
-        if (!opt.numbers || this.label >= (crowded ? 7 : 7 + opt.quality * 6))
+        if (!opt.numbers || this.label >= (crowded ? 5 : 7 + opt.quality * 6))
           continue;
         const text = (this.labels[this.label++] ??= this.add
           .text(0, 0, "", {
@@ -633,6 +643,17 @@ export class Field extends Phaser.Scene {
           .setScale(r / 18)
           .setTint(e.color)
           .setVisible(true);
+      } else if (e.kind.startsWith("accent")) {
+        this.img(
+          "mo-hit" + e.kind.at(-1),
+          Math.min(3, Math.floor(q * 4)),
+          e.x,
+          e.y,
+          r,
+          1120,
+          opacity * a,
+          e.color,
+        );
       } else if (e.kind === "revive") {
         const alpha = Math.min(1, 2 * a) * opacity,
           spread = r * (0.26 + 0.43 * q);
@@ -649,6 +670,18 @@ export class Field extends Phaser.Scene {
             q,
           );
           this.img("v-proibida", 0, e.x, e.y - 64 - 44 * q, 50, 1900, alpha);
+        } else if (g.mo) {
+          this.img(
+            "mo-dragon",
+            q < 0.5 ? 0 : 1,
+            e.x,
+            e.y,
+            180,
+            1700,
+            alpha,
+            0xffffff,
+            q * 3,
+          );
         } else if (g.fox) {
           for (let j = -4; j <= 4; j++) {
             const angle = j * 0.37;

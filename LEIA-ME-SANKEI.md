@@ -1,6 +1,6 @@
-# Sankei · Blood Moon 0.4.0 — integração ao Grimório
+# Sankei · Blood Moon 0.5.0 — integração ao Grimório
 
-A versão 0.4.0 inclui o Turbo, três ações na subida de nível, 22 bênçãos e um [perfil local compatível com versões anteriores](games-src/sankei/README.md). O Sankei mantém ciclo de versão próprio.
+A versão 0.5.0 acrescenta Mo Feng, uma HUD configurável e seis conquistas. Preserva o Turbo, três ações na subida de nível, 22 bênçãos e um [perfil local compatível com versões anteriores](games-src/sankei/README.md). O Sankei mantém ciclo de versão próprio.
 
 1. Na raiz do Grimório, use Node 22.x a partir de 22.12. Execute `npm ci` e `npm run build:static`. Para compilar apenas o jogo, use `node tools/build-sankei.mjs`. A instalação das dependências pode precisar de acesso à rede.
 2. Abra `/games/sankei/index.html` no servidor local. O card **Jogar agora** da Wiki abre o jogo em outra aba. **Jogar Sankei** também aparece no menu compartilhado.
@@ -10,7 +10,7 @@ O comando `npm run build:static` recompila o Sankei antes de montar o site, incl
 
 ## Atualizar a arte
 
-Use `games-src/sankei/public/assets/` para as imagens. O fundo do menu fica em `ui/moon.webp`, as artes e retratos em `characters/hinako/`, `characters/okami/` e `characters/vaelan/`, e os ícones comuns em `shared/icons/`. Preserve os nomes e as maiúsculas e minúsculas dos caminhos. A pasta `assets/` na raiz do Grimório é independente.
+Use `games-src/sankei/public/assets/` para as imagens. O fundo do menu fica em `ui/moon.webp`, as artes e retratos em `characters/hinako/`, `characters/okami/`, `characters/vaelan/` e `characters/mo_feng/`, e os ícones comuns em `shared/icons/`. Preserve os nomes e as maiúsculas e minúsculas dos caminhos. A pasta `assets/` na raiz do Grimório é independente.
 
 O ponto de entrada é `games-src/sankei/index.html`, que carrega `src/main.ts`, `style.css` e o CSS da atualização. O antigo `game.js` está fora do build. No CSS, use `url(/assets/ui/moon.webp)` para o Vite ajustar o endereço a partir do CSS compilado. No JavaScript, os caminhos `./assets/...` são relativos ao documento. As fontes vêm dos pacotes `@fontsource`. Consulte o [inventário de Vaelan](games-src/sankei/docs/ART_DIRECTION.md) para processar os originais.
 

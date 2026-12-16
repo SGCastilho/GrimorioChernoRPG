@@ -1,3 +1,10 @@
+## Sankei · Blood Moon 0.5.0 — The Blind Wanderer
+
+- Mo Feng chega com quatro artes e evoluções, quatro itens, três talentos, Silêncio do Dragão e seis conquistas.
+- A HUD inclui inventário interativo, prévias e atributos dinâmicos, três modos, escala e opacidade configuráveis.
+- O perfil local 6 importa as versões anteriores. Os recordes continuam separados por modo e o Santuário mantém suas 22 bênçãos.
+- A coleção recebe impactos animados e um [padrão permanente de combate](games-src/sankei/docs/COMBAT_ANIMATION_STANDARD.md). Consulte os [ensaios locais](games-src/sankei/docs/TEST_REPORT.md).
+
 ## Sankei · Blood Moon 0.4.0
 
 - Ao subir de nível, o jogador pode atualizar as opções, banir uma carta ou pular a escolha para ganhar experiência e vida.

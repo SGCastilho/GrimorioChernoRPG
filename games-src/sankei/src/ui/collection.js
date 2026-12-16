@@ -71,7 +71,21 @@ const hinakoArt = {
     "fervor",
     "bau",
   ];
+import { arts, ascended, gear } from "../data/wanderer";
 const profiles = {
+  mo_feng: {
+    race: "Drackal · 1,91 m",
+    role: "Espadachim Arcano",
+    bio: "墨风 · Exilado do clã Fengzhao, o errante busca redenção. De olhos fechados, percebe cada presença pelo movimento da energia.",
+    initial: "Corta em arco e repele os inimigos próximos.",
+    ultimate:
+      "Um dragão espectral acompanha o corte circular. Por 12 s, +35% de frequência, +20% de movimento e dano e +1 de Multiplicidade.",
+    alternate: "",
+    skills: arts,
+    evolutions: ascended,
+    talents: ["percepcao", "disciplina", "memoria"],
+    special: "silencio",
+  },
   hinako: hinakoArt,
   okami: okamiArt,
   shared,
@@ -103,7 +117,7 @@ const identity = (hero) =>
 function badge(hero, index, options = {}) {
   const { evolved, locked, level, kind, size, selected, cooldown } = options,
     art = profile(hero),
-    common = !kind && index >= 6,
+    common = !kind && index >= 6 && (index < 17 || hero.id !== "mo_feng"),
     id =
       kind === "talent"
         ? art.talents[index]
@@ -113,7 +127,9 @@ function badge(hero, index, options = {}) {
             ? profiles.shared[index - 6]
             : evolved
               ? art.evolutions[index]
-              : art.skills[index],
+              : index >= 17
+                ? gear[index - 17]
+                : art.skills[index],
     label =
       (locked
         ? "Evolução selada"
@@ -131,7 +147,7 @@ function badge(hero, index, options = {}) {
         : base(hero) + "icons/" + hero.id + "-") +
       id +
       "-icon.png";
-  return `<span role="img" class="ico ${kind || (evolved ? "evolution" : common ? "shared" : "offense")}${selected ? " selected" : ""}${locked ? " sealed" : ""}" aria-label="${label}" title="${label}" ${size ? 'style="width:' + size + "px;height:" + size + 'px"' : ""}>${locked ? icon("Lock") : `<img src="${src}" alt="">`}${cooldown == null ? "" : `<i class="cooldown" style="--remaining:${cooldown}%"></i>`}${locked ? "" : evolved ? '<b aria-label="Evoluída">◆</b>' : level ? `<b>${level}</b>` : ""}</span>`;
+  return `<span role="img" class="ico ${kind || (evolved ? "evolution" : common ? "shared" : "offense")}${selected ? " selected" : ""}${locked ? " sealed" : ""}" aria-label="${label}" title="${kind === "talent" ? hero.talents[index].join(" · ") : label}" ${size ? 'style="width:' + size + "px;height:" + size + 'px"' : ""}>${locked ? icon("Lock") : `<img src="${src}" alt="">`}${cooldown == null ? "" : `<i class="cooldown" style="--remaining:${cooldown}%"></i>`}${locked ? "" : evolved ? '<b aria-label="Evoluída">◆</b>' : level ? `<b>${level}</b>` : ""}</span>`;
 }
 function ultimate(hero, detail = true) {
   return `<div class="power">${badge(hero, 0, { kind: "ultimate" })}<div><small>Ultimate &nbsp; · &nbsp; Espaço</small><b>${hero.special.name}</b>${detail ? `<p>${profile(hero).ultimate}</p>` : ""}</div></div>`;
@@ -159,7 +175,7 @@ function illustration(save, hero) {
 }
 function bio(save, hero, attributes) {
   const details = profile(hero),
-    levels = Array(14).fill(0);
+    levels = Array(hero.ids.length).fill(0);
   levels[hero.initial] = 1;
   const view = stats(save.bless, levels, false, hero);
   return `<article tabindex="0" class="bio" aria-label="Ficha de personagem"><small>${details.race} &nbsp; ◆ &nbsp; ${details.role}</small><h3>${hero.name}</h3><b class="epithet">${hero.title}</b><p>${details.bio}</p>

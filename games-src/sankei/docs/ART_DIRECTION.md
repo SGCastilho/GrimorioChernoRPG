@@ -1,4 +1,12 @@
-# Direção de arte e inventário · Vaelan
+# Direção de arte · The Blind Wanderer
+
+Use a ficha de Mo Feng como referência de aparência e a Hinako para o acabamento em anime 2D. As novas ilustrações preservam traços humanos, olhos fechados, contraste do manto branco com escamas negras e energia azul. O enquadramento de seleção é uma composição original em meio corpo. A percepção sobrenatural não aplica filtro à tela.
+
+Consulte o [padrão de personagem](CHARACTER_CREATION_STANDARD.md), [kit](CHARACTER_ASSET_KIT.md), [manifesto](ASSET_MANIFEST.md), [ícones](ICON_STYLE_GUIDE.md), [direções de geração](ASSET_GENERATION_PROMPTS.md), [auditoria de animação](COMBAT_ANIMATION_STANDARD.md) e [interface](UI_STYLE_GUIDE.md). A revisão artística final permanece pendente, inclusive empunhadura, detalhes de escamas e transições. A ornamentação das Memórias é provisória e não representa um brasão oficial.
+
+---
+
+## Histórico · Direção de arte e inventário · Vaelan
 
 A ficha do jogador em `references/vaelan.png` orienta anatomia, pelagem, capa, broche e grimório. O enquadramento de meio corpo, a luz de contorno e o sombreamento seguem a coleção de Hinako e Okami. Vaelan aparece mais largo e alto. No campo, a escala visual maior preserva a área de colisão do jogador. O Pincel Carbonizado usa um desenho provisório em preto e ouro, pois a ficha recebida não o detalha.
 

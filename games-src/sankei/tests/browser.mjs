@@ -196,7 +196,11 @@ try {
   });
   assert.equal(await run(() => run.revives), 1);
   await shot("retorno");
-  await run(() => run.xp.add(run.xp.next));
+  await run(() => {
+    run.xp.level = 10;
+    run.xp.current = 0;
+    run.xp.add(run.xp.next);
+  });
   await p.waitForSelector(".cards");
   for (const [width, height] of [
     [1280, 720],
@@ -219,9 +223,11 @@ try {
   await click("banConfirm");
   assert.equal(await run(() => run.banned.size), 1);
   await click("passLevel");
+  assert.equal(await run(() => run.uses.skip), 0);
   await run(() => run.xp.add(run.xp.next));
   await p.waitForSelector(".cards");
   await p.keyboard.press("2");
+  assert.equal(await run(() => run.xp.queue), 0);
   await p.waitForSelector("main.play", { state: "attached" });
   await run(() => {
     // O ensaio de efeitos usa uma construção de nível alto para não pausar em novas escolhas.

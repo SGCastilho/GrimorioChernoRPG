@@ -1,5 +1,11 @@
 # Orientações do Grimório Cherno RPG
 
+## Sankei · ciclo independente em games-src/sankei/
+
+Toda nova habilidade deve possuir animação de combate, efeitos visuais próprios, spritesheets ou camadas animadas apropriadas, impacto visual e identidade sonora. Todo novo personagem deve seguir o padrão half-body aprovado e usar ícones ilustrados isolados com transparência. Consulte os padrões de [animação](games-src/sankei/docs/COMBAT_ANIMATION_STANDARD.md), [personagem](games-src/sankei/docs/CHARACTER_CREATION_STANDARD.md) e [HUD](games-src/sankei/docs/HUD_STYLE_GUIDE.md). Preserve os perfis e faça a validação visual das quatro resoluções.
+
+## Grimório e Wiki
+
 A 6.1.0 experimental está autorizada para desenvolvimento local. Leia o [relatório funcional](docs/wiki/IMPLEMENTATION-REPORT-6.1.0.md) e a [homologação da 6.1](docs/wiki/HOMOLOGATION-6.1.0.md). A aplicação da migration incremental, o Preview e a 6.2 exigem autorização específica.
 
 Leia [o plano](docs/wiki/MASTER-PLAN.md), [as decisões](docs/wiki/DECISIONS.md) e [o relatório da fundação](docs/wiki/IMPLEMENTATION-REPORT-6.0.0.md) antes de continuar a Wiki. A [homologação da 6.0](docs/wiki/HOMOLOGATION-6.0.0.md) registra os testes já realizados no projeto Supabase dedicado.

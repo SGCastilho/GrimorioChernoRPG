@@ -12,6 +12,7 @@ import { fresh, parse, read, write } from "./storage/save";
 import { buy, refund, settle } from "./systems/progress";
 import { Music } from "./audio/music";
 import { btn, logo, menu, petals, round, jade } from "./ui/art";
+import { keys as hudKeys, hudModes } from "./ui/telemetry";
 import { init, updateHUD } from "./ui/hud";
 import {
   attributes,
@@ -75,6 +76,8 @@ function show(p: string) {
   clearTimeout(ritualTimer);
   page = p;
   main.className = p;
+  if (p !== "play" && out.textContent?.startsWith("HUD ·"))
+    out.textContent = "";
   let html = "";
   if (g && p === "end") aside.hidden = true;
   if (p === "home") {
@@ -85,7 +88,7 @@ function show(p: string) {
     aside.hidden = true;
     html = `${petals(Math.floor(save.options.density * 0.42))}<div class="tools">${round("mute", music.muted ? "VolumeX" : "Volume2", "Alternar áudio")}${round("full", document.fullscreenElement ? "Minimize" : "Maximize", "Tela cheia")}</div>
  <div class="title">${logo}<nav>${menu.map(([a, t, n], i) => btn(a, t, n, i === selected ? "active" : "")).join("")}</nav></div>
- <footer><span>v0.4.0</span><span><kbd>↑</kbd><kbd>↓</kbd> Navegar &nbsp;&nbsp; <kbd>Enter</kbd> Selecionar</span></footer>`;
+ <footer><span>v0.5.0</span><span><kbd>↑</kbd><kbd>↓</kbd> Navegar &nbsp;&nbsp; <kbd>Enter</kbd> Selecionar</span></footer>`;
   } else if (p === "hero") html = hero(save, fighter);
   else if (p === "records") html = records(save, filter);
   else if (p === "secret") html = secret(locked);
@@ -105,6 +108,7 @@ function show(p: string) {
           ["play", "Continuar", "Play"],
           ["stats", "Ver atributos", "Star"],
           ["skills", "Ver habilidades", "BookOpen"],
+          ["book", "Grimório", "ScrollText"],
           ["settings", "Configurações", "Settings"],
           ["restart", "Reiniciar partida", "RotateCcw"],
           ["leave", "Retornar ao menu", "House"],
@@ -141,6 +145,7 @@ function show(p: string) {
   } else if (p === "end") html = result(g!);
   else if (p !== "play") html = log(p, save, group);
   main.innerHTML = markup(html);
+  if (g && document.getElementById("gear")) updateHUD(g, 0, true);
   if (p === "hero") {
     const chosen = main.querySelector<HTMLElement>(
       ".lineup [aria-pressed=true]",
@@ -172,6 +177,7 @@ function ask(a: string) {
 function end(reason: "end" | "leave" | "restart" = "end") {
   if (!g) return;
   g.arc?.clear();
+  g.mo?.clear();
   settle(save, g, reason);
   if (!g.debug) persist();
 }
@@ -196,6 +202,7 @@ async function start() {
   save.difficulty = rank;
   persist();
   g?.arc?.clear();
+  g?.mo?.clear();
   g = field.g = new Run(
     save.bless.slice(),
     dev,
@@ -206,7 +213,7 @@ async function start() {
   g.emit = music.play;
   field.opt = save.options;
   field.last = "0,0";
-  init(g);
+  init(g, save.options);
   document.body.classList.add("playing");
   show("play");
   updateHUD(g, 0);
@@ -449,6 +456,8 @@ main.oninput = (e) => {
   Object.assign(save.options, {
     [k]: el.type === "checkbox" ? el.checked : +el.value,
   });
+  if (k === "hudScale" || k === "hudOpacity")
+    el.nextElementSibling!.textContent = el.value + "%";
   if (k === "quality") {
     save.options.density = [14, 38, 70, 100][+el.value];
     save.options.intensity = [30, 55, 75, 100][+el.value];
@@ -486,6 +495,22 @@ window.addEventListener("keydown", (e) => {
   }
   if (e.repeat && ["Enter", "Space"].includes(e.code)) {
     e.preventDefault();
+    return;
+  }
+  if (
+    g &&
+    ["play", "stats", "level", "skills"].includes(page) &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.altKey &&
+    e.code === "Key" + hudKeys[save.options.hudKey]
+  ) {
+    if (!e.repeat) {
+      save.options.hudMode = (save.options.hudMode + 1) % 3;
+      persist();
+      updateHUD(g, 0, true);
+      if (page === "play") toast("HUD · " + hudModes[save.options.hudMode]);
+    }
     return;
   }
   keys.add(e.code);

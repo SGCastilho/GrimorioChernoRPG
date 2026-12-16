@@ -34,7 +34,7 @@ function simulate(
     g.director.elite = 935;
     g.god = true;
     g.l.fill(0);
-    for (const i of build) {
+    for (const i of build.filter((i) => i < hero.recipes.length)) {
       g.l[i] = 8;
       g.evolved[i] = true;
       g.l[hero.recipes[i]] = 3;

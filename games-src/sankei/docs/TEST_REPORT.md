@@ -1,4 +1,52 @@
-# Relatório de testes · Sankei 0.4.0
+# Relatório de testes · Sankei 0.5.0
+
+16/12/2026 · Windows, Node 22.24.0, npm 10.9.11, Chrome local sem janela. Referência de código 0.4.0 em `89f374d`. Os ensaios usam perfis temporários e dados simulados.
+
+## Resultado
+
+- `npm test` passou nos 153 testes de cinco arquivos. Entre eles estão 16 testes específicos da atualização. Verificam a fila de cortes, talentos, aquisição, bônus de proximidade, multiplicidade, ricochetes, redirecionamento, descarte, modos, atributos, baús, conquistas, registros, perfis, ícones e dimensões das folhas. O Sopro básico acertou dez pulsos tanto a 30 quanto a 60 e 120 passos por segundo.
+- `npm run art:mo` produziu 23 folhas, 84 posições de quadro e 16 ícones. Houve inspeção visual da coleção, seleção, poses, artes, evoluções, impactos, Ultimate, equipamentos, cartas e dicas. A gravação WebM do canvas mostra as habilidades em laboratório sem áudio ou painel HTML. A aprovação artística segue em aberto.
+- `npm run test:e2e` e `npm run test:mo` passaram. Foram verificadas as resoluções 1280 × 720, 1366 × 768, 1920 × 1080 e 2560 × 1440. A última carta estava cortada em 1280 e passou a caber após limitar a grade pelo espaço restante. Em 720p, com escala de 125% e fundo a 25%, o fim da coluna ficou em y=679 e a borda direita das cartas em x=1232. A escala de 75% também coube. A simulação permaneceu pausada durante a escolha.
+- Na raiz foram executados com sucesso `npm ci`, `npm run validate`, `npm run test:admin`, `npm run validate:admin`, `npm run test:foundry` e `npm run test:wiki`. A atualização automática da contagem de subclasses pelo teste Foundry foi descartada porque estava fora do escopo do jogo.
+- `npm run build:static` reinstalou as dependências do jogo, executou TypeScript e Vite e montou 560 arquivos. `node --test tests/browser/sankei.mjs` passou com a distribuição em `/games/sankei/`. Inclui carregamento de fontes, cenário e arte, importação de perfil 3, exportação de perfil 6, Turbo, Vaelan, seleção e partida de Mo Feng, Grimório na pausa e painel, recargas e dicas desativados. O Node emitiu um aviso de tipo de módulo em `wiki/js/field-formats.js`. Sem publicação ou migração remota.
+
+## Comparação de desempenho
+
+Amostras de 3 s por personagem, em 1366 × 768, com 520 inimigos resistentes. O ensaio de Mo Feng usa Lua de Sangue, Turbo, quatro evoluções, Multiplicidade II, Ultimate e HUD expandida. O de Vaelan usa a horda da suíte anterior. Na medição inicial desta rodada observamos 55,2 FPS e 55,7 FPS, respectivamente. A versão final reduziu a sobreposição de efeitos secundários e números em hordas.
+
+| Cenário final | FPS | ms/quadro | Pico observado |
+| --- | ---: | ---: | --- |
+| Mo Feng | 76,0 | 13,15 | 8 projéteis e 90 efeitos ativos, com limite de desenho de impactos pequenos |
+| Vaelan | 86,3 | 11,59 | 15 ações pendentes, 26 terrenos no fim da amostra |
+
+A referência histórica de 78,8 FPS da 0.4.0 é de outra execução. Essas medições curtas não estimam percentis, consumo em sessões longas nem desempenho em outros equipamentos.
+
+## Balanceamento
+
+`npm run balance`, `npm run balance:matrix`, `npm run compare`, `npm run compare:survival` e `npm run compare:mo` concluídos. A matriz tem 240 aberturas de até 150 s. Cada célula abaixo contém sobrevivências em dez simulações, duas rotas em cada uma das cinco dificuldades. A compra inicial consiste em um nível nas bênçãos de vida, força, proteção, regeneração e escudo.
+
+| Personagem | Normal sem loja / inicial / completa | Turbo sem loja / inicial / completa |
+| --- | --- | --- |
+| Hinako | 7 / 5 / 10 | 5 / 4 / 10 |
+| Okami | 3 / 5 / 10 | 2 / 3 / 8 |
+| Vaelan | 3 / 4 / 10 | 2 / 2 / 8 |
+| Mo Feng | 6 / 5 / 10 | 6 / 6 / 10 |
+
+Jornadas completas em Exorcista, semente 403, movimento automatizado, dano real, todas as bênçãos e Ultimate assim que disponível. Cada linha representa uma vitória em cada modo.
+
+| Rota | Normal · tempo / evoluções | Turbo · tempo / evoluções |
+| --- | --- | --- |
+| Hinako | 20:09 / 5 | 10:05 / 5 |
+| Okami | 20:13 / 5 | 10:11 / 5 |
+| Vaelan | 20:23 / 4 | 10:18 / 5 |
+| Mo Feng | 20:47 / 3 | 11:26 / 2 |
+| Mo Feng com prioridade aos itens | 20:29 / 4 | 10:36 / 4 |
+
+A vantagem inicial de Mo Feng em algumas rotas Turbo merece acompanhamento. Nas jornadas completas simuladas, ele demorou mais para derrotar o chefe. A matriz de abertura não representa a taxa de vitórias. O roteiro `compare` de Vaelan usa invulnerabilidade para atravessar as fases e não entra na tabela. Faltam sessões humanas longas, especialmente em Lua de Sangue. Veja o [roteiro de continuidade](ROADMAP.md).
+
+---
+
+## Histórico · Sankei 0.4.0
 
 16/12/2026 · Windows · Node 22.24.0 · npm 10.9.11 · Chrome em modo headless. Referência local 0.3.0, revisão `1f70874`. Nenhum teste usou dados de produção.
 

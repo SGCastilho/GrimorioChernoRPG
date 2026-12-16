@@ -5,6 +5,33 @@ export function wearingMask(form: number) {
   return form > 0 && form <= hinako.special.time - (3 * maskDuration) / 8;
 }
 export function heroPose(g: Run, deathMs = 0) {
+  if (g.mo) {
+    const m = g.mo,
+      pose = (key: string, i: number, flip = g.left) => ({
+        key: "mo-" + key,
+        frame: Math.max(0, Math.min(3, Math.floor(i))),
+        alpha: 1,
+        flip,
+      });
+    if (deathMs > 0) return pose("death", deathMs / 155);
+    if (g.awakening > 0) return pose("ultimate", (0.42 - g.awakening) * 7.15);
+    if (m.pose === "ultimate" && m.remaining > 0) return pose("ultimate", 3);
+    if (g.hurtPose > 0) return pose("hurt", (0.24 - g.hurtPose) / 0.06);
+    if (m.remaining > 0)
+      return pose(m.pose, (1 - m.remaining / m.duration) * 4, m.facing);
+    const c = m.channel;
+    if (c)
+      return pose(
+        "channel",
+        c.elapsed < 0
+          ? (c.elapsed + 0.16) * 12
+          : c.end - c.elapsed < 0.14
+            ? 1
+            : 2 + (Math.floor(c.elapsed * 8) % 2),
+        Math.cos(c.a) < 0,
+      );
+    return pose(g.moving ? "walk" : "idle", (g.time * (g.moving ? 10 : 4)) % 4);
+  }
   if (g.arc) {
     const pose = (name: string, frame: number, flip = g.left) => ({
       key: "sage-" + name,

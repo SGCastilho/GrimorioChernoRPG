@@ -14,7 +14,10 @@ export const entry = () => ({
   first: 0,
 });
 export const fresh = () => ({
-  version: 5,
+  version: 6,
+  moFound: zero(21),
+  moDamage: zero(7),
+  moEvos: zero(4),
   pendingAwards: [] as number[],
   sageFound: zero(6),
   sageDamage: zero(7),
@@ -59,6 +62,13 @@ export const fresh = () => ({
     intensity: 75,
     opacity: 85,
     fps: false,
+    hudMode: 0,
+    hudScale: 100,
+    hudOpacity: 65,
+    hudStats: true,
+    hudCooldown: true,
+    hudTips: true,
+    hudKey: 0,
   },
 });
 export type Save = ReturnType<typeof fresh>;
@@ -67,7 +77,7 @@ export function parse(raw: string): Save {
   const src = JSON.parse(raw),
     target = fresh();
   if (
-    ![1, 2, 3, 4, 5].includes(src?.version) ||
+    ![1, 2, 3, 4, 5, 6].includes(src?.version) ||
     !Number.isFinite(src.jade ?? src.coins)
   )
     throw Error("Arquivo de progresso inválido");
@@ -119,7 +129,9 @@ export function parse(raw: string): Save {
             : k === "awards"
               ? 31
               : t.length
-          : t.length;
+          : src.version === 5 && k === "awards"
+            ? 37
+            : t.length;
       t.forEach(
         (_, i) =>
           (t[i] = safe(
@@ -143,10 +155,23 @@ export function parse(raw: string): Save {
             [name]:
               typeof v === "boolean"
                 ? v
-                : safe(v, name === "quality" ? 3 : 100),
+                : safe(
+                    v,
+                    name === "quality"
+                      ? 3
+                      : name === "hudScale"
+                        ? 125
+                        : name === "hudMode"
+                          ? 2
+                          : name === "hudKey"
+                            ? 4
+                            : 100,
+                  ),
           });
       }
   }
+  target.options.hudScale = Math.max(75, target.options.hudScale);
+  target.options.hudOpacity = Math.max(25, target.options.hudOpacity);
   if (src.version < 3)
     Object.assign(target.legacy, {
       time: target.record,
@@ -156,7 +181,7 @@ export function parse(raw: string): Save {
       wins: target.wins,
       losses: Math.max(0, target.runs - target.wins),
     });
-  if (src.version === 5 && src.pendingAwards !== undefined) {
+  if (src.version >= 5 && src.pendingAwards !== undefined) {
     const ids = src.pendingAwards;
     if (
       !Array.isArray(ids) ||

@@ -131,6 +131,27 @@ export class Music {
     if (id.startsWith("v") && now - this.last.arc < 95) return;
     if (id.startsWith("v")) this.last.arc = now;
     this.last[id] = now;
+    if (id.startsWith("mo")) {
+      const notes: Record<string, number[]> = {
+        moSlash: [4800, 0.18, 830],
+        moSteel: [7500, 0.11, 1661],
+        moSpell: [3500, 0.32, 622],
+        moFire: [590, 0.95, 130],
+        moDart: [4100, 0.16, 990],
+        moCrystal: [6150, 0.16, 1244],
+        moBounce: [2800, 0.12, 1480],
+        moRise: [1150, 0.46, 220],
+        moRoar: [390, 1.18, 92],
+      };
+      const [hz, d, n] = notes[id];
+      this.wind(d, hz, 0.23);
+      this.tone(n, d, 0.075);
+      if (id === "moRoar" || id === "moFire") {
+        this.wind(d * 0.75, hz * 1.6, 0.23, 0.15);
+        this.tone(n * 0.72, d, 0.28, 0.04, false, true);
+      } else this.tone(n * 1.5, 0.19, 0.04, 0.064);
+      return;
+    }
     if (/^v[0-5]$/.test(id)) {
       const i = Number(id[1]);
       this.wind(

@@ -63,11 +63,25 @@ export function settle(
   }
   s.potions += g.potions;
   g.l.forEach((l, i) => {
+    if (!g.hero.ids[i]) return;
     const dest =
-      i >= 6 ? s.found : sage ? s.sageFound : g.fox ? s.foxFound : s.found;
+      g.mo && (i < 6 || i >= 17)
+        ? s.moFound
+        : i >= 6
+          ? s.found
+          : sage
+            ? s.sageFound
+            : g.fox
+              ? s.foxFound
+              : s.found;
     dest[i] = Math.max(dest[i], l);
   });
   g.damage.forEach((d, i) => {
+    if (g.mo) {
+      s.moDamage[i] += d;
+      if (i < 4) s.moEvos[i] += +g.evolved[i];
+      return;
+    }
     if (!g.fox && !sage && i >= 6) return;
     (sage ? s.sageDamage : g.fox ? s.foxDamage : s.damage)[i] += d;
     if (i < 6)
@@ -83,7 +97,7 @@ export function settle(
     g.xp.level >= 10,
     g.xp.level >= 30,
     g.evolved.some(Boolean),
-    !g.fox && !sage && g.forms,
+    !g.mo && !g.fox && !sage && g.forms,
     g.killed[8],
     g.killed[9],
     win,
@@ -110,16 +124,24 @@ export function settle(
     g.turbo && win,
     g.turbo &&
       win &&
-      roster.every(
-        (h) =>
-          h.id === g.hero.id ||
-          tiers.some(
-            (t) => s.records[recordKey(h.id, t.id, undefined, true)]?.wins,
-          ),
-      ),
+      roster
+        .slice(0, 3)
+        .every(
+          (h) =>
+            h.id === g.hero.id ||
+            tiers.some(
+              (t) => s.records[recordKey(h.id, t.id, undefined, true)]?.wins,
+            ),
+        ),
     g.turbo && win && g.tier.id === 4,
     g.turbo && win && g.revivals === 0,
-    g.turbo && g.evolved.every(Boolean),
+    g.turbo && g.evolved.length === 6 && g.evolved.every(Boolean),
+    g.mo && completed,
+    g.mo && g.l.slice(17, 21).every(Boolean),
+    g.mo && g.evolved[0],
+    g.mo && g.forms,
+    g.mo && g.evolved.every(Boolean),
+    g.mo && win && g.tier.id === 4,
   ];
   tests.forEach((x, i) => {
     if (x && !s.awards[i]) {

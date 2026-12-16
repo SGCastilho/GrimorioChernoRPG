@@ -82,6 +82,7 @@ export const turboGoals = [
   ["Sem Tempo para Morrer", "Vença no Turbo sem gastar uma ressurreição."],
   ["Domínio Relâmpago", "Obtenha seis evoluções em uma jornada Turbo."],
 ];
+import { goals } from "./wanderer";
 export const achievements = [
   "Primeira jornada",
   "100 almas purificadas",
@@ -108,4 +109,5 @@ export const achievements = [
   "Raposa Carmesim",
   ...prize,
   ...turboGoals.map((g) => g[0]),
+  ...goals.map((g) => g[0]),
 ];

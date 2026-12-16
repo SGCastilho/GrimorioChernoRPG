@@ -106,42 +106,79 @@ export const vaelan: Character = {
     cd: 0.8,
   },
 };
-export const roster = [hinako, okami, vaelan];
+import * as w from "../data/wanderer";
+export const moFeng: Character = {
+  id: "mo_feng",
+  name: "Mo Feng",
+  title: "O Errante Cego",
+  hp: 110,
+  speed: 185,
+  initial: 0,
+  ids: [...w.arts, "", "", ...shared, "", "", "", ...w.gear],
+  skills: w.names,
+  evo: w.evo,
+  effects: w.effects,
+  recipes: [17, 18, 19, 20],
+  describe: w.describe,
+  talents: w.talents,
+  secret: null,
+  special: {
+    name: "Silêncio do Dragão",
+    time: 12,
+    damage: 1.2,
+    speed: 1.2,
+    area: 1,
+    cd: 1,
+  },
+};
+export const roster = [hinako, okami, vaelan, moFeng];
 import { bonus } from "../data/meta";
 export function stats(b: number[], l: number[], form: boolean, c = hinako) {
   const s = form ? c.special : { damage: 1, speed: 1, area: 1, cd: 1 };
-  const sage = c.id === "vaelan",
+  const mo = c.id === "mo_feng",
+    extra = (i: number) => (mo ? (l[i] ?? 0) : 0),
+    frequency = 1 + 0.05 * extra(17) + (mo && form ? 0.35 : 0),
+    sage = c.id === "vaelan",
     fox = c.id === okami.id,
     conduit = fox ? 0.03 * l.slice(0, 6).filter(Boolean).length : 0;
   return {
-    mult: bonus(b, "multi"),
-    charge: 1 + bonus(b, "charge") / 100,
+    frequency,
+    mult: bonus(b, "multi") + (mo && form ? 1 : 0),
+    charge: 1 + 0.04 * extra(20) + bonus(b, "charge") / 100,
     prosperity: bonus(b, "jade"),
     critPower: 2 + bonus(b, "precision") / 100,
     max: c.hp + b[0] * 8,
     damage: sage
       ? 1.15 + (form ? 0.3 : 0) + b[1] * 0.05 + l[6] * 0.12
-      : (1 + b[1] * 0.05 + l[6] * 0.12) * s.damage,
-    armor: (sage ? 2 : 0) + b[2] + 2 * l[10],
+      : (1 + (mo ? 0.05 : 0) + 0.05 * extra(19) + b[1] * 0.05 + l[6] * 0.12) *
+        s.damage,
+    armor: (sage ? 2 : mo ? 1 : 0) + b[2] + 2 * l[10],
     speed:
       c.speed * (1 + 0.04 * b[3] + 0.08 * l[11]) * s.speed * (fox ? 1.1 : 1),
-    xp: (sage ? 1.1 : 1) + 0.05 * b[4] + 0.14 * l[12],
+    xp: 0.05 * extra(20) + (sage ? 1.1 : 1) + 0.05 * b[4] + 0.14 * l[12],
     crit: 0.05 + 0.02 * b[5] + 0.05 * l[13],
-    reach: 105 + 12 * b[6],
+    reach: (105 + 12 * b[6]) * (1 + 0.05 * extra(18)),
     cd: Math.max(
       0.28,
-      ((1 - 0.03 * b[7] - 0.06 * l[7] - (fox ? 0.1 : 0)) * s.cd) /
-        (1 + conduit),
+      ((1 - 0.03 * b[7] - 0.06 * l[7] - (fox ? 0.1 : mo ? 0.05 : 0)) * s.cd) /
+        ((1 + conduit) * frequency),
     ),
     area:
       bonus(b, "area") / 100 +
       (sage
         ? 1.2 + (form ? 0.35 : 0) + 0.1 * l[8]
         : (1 + 0.1 * l[8]) * s.area * (fox ? 1.1 : 1)),
-    duration: bonus(b, "duration") / 100 + (sage ? 1.15 : 1) + 0.15 * l[9],
+    duration:
+      0.05 * extra(19) +
+      bonus(b, "duration") / 100 +
+      (sage ? 1.15 : 1) +
+      0.15 * l[9],
     regen: Math.min(1, l[10] * 0.2) + bonus(b, "regen"),
     luck: (fox ? 0.1 : 0) + bonus(b, "luck") / 100,
-    projectile: (fox ? 1.15 : 1) + bonus(b, "projectile") / 100,
+    projectile:
+      0.08 * extra(18) +
+      (fox ? 1.15 : mo ? 1.25 : 1) +
+      bonus(b, "projectile") / 100,
     conduit,
   };
 }

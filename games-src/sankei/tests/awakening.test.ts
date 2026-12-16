@@ -20,7 +20,7 @@ for (const version of [1, 2, 3, 4, 5])
         records: { "okami/santuario/3": { wins: 2 } },
       };
       const s = parse(JSON.stringify(old));
-      expect(s.version).toBe(5);
+      expect(s.version).toBe(6);
       expect(known(s, 1)).toBe(!!unlocked);
       expect(known(s, 2)).toBe(true);
       expect(s.jade).toBe(120);
@@ -34,7 +34,7 @@ for (const version of [1, 2, 3, 4, 5])
   }
 it("Okami permanece secreta e Vaelan é livre", () => {
   const s = fresh();
-  expect(roster.map((_, i) => known(s, i))).toEqual([true, false, true]);
+  expect(roster.map((_, i) => known(s, i))).toEqual([true, false, true, true]);
   expect(reveal(s, 1, "inválido")).toBe(false);
   expect(reveal(s, 2, "")).toBe(false);
   expect(known(s, 1)).toBe(false);
@@ -55,7 +55,7 @@ it("salva as descobertas sem bônus temporários e ignora o laboratório", () =>
     if (debug) expect(s).toEqual(fresh());
   }
   expect(s.awards.slice(23, 31)).toEqual(Array(8).fill(1));
-  expect(s.awards.slice(31)).toEqual(Array(6).fill(0));
+  expect(s.awards.slice(31, 37)).toEqual(Array(6).fill(0));
   expect(s.awards[8]).toBe(0);
   expect(s.sageDamage[1]).toBe(150);
   expect(s.damage[1]).toBe(0);

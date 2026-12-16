@@ -10,14 +10,15 @@ import { heroPose } from "../src/entities/animation";
 afterEach(() => vi.restoreAllMocks());
 for (const hero of roster) {
   it(
-    hero.id + " respeita o inventário, as seis receitas e a exclusividade",
+    hero.id +
+      " respeita o inventário, as receitas do personagem e a exclusividade",
     () => {
       const g = new Run(undefined, false, hero);
       for (const other of roster)
         if (other !== hero)
           for (const id of other.ids.slice(0, 6))
             expect(g.grantId(id)).toBe(false);
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < hero.recipes.length; i++) {
         while (g.l[i] < 8) expect(g.grantId(hero.ids[i])).toBe(true);
         expect(g.grant(i)).toBe(false);
         expect(g.grant(hero.recipes[i])).toBe(true);
@@ -27,6 +28,10 @@ for (const hero of roster) {
       }
       expect(g.evolved.every(Boolean)).toBe(true);
       expect(choices(g.l, Math.random, hero).every((i) => i >= 6)).toBe(true);
+      if (g.mo) {
+        expect(g.grant(6)).toBe(true);
+        expect(g.grant(7)).toBe(true);
+      }
       expect(
         g.grant(hero.ids.slice(6).findIndex((_, j) => !g.l[j + 6]) + 6),
       ).toBe(false);

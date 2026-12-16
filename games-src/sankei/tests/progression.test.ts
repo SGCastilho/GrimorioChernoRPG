@@ -17,7 +17,7 @@ it.each([1, 2, 3, 4, 5])("migra perfil %i", (version) => {
   s.awards[14] = 1;
   s.options.master = 21;
   const result = copy({ ...s, version });
-  expect(result.version).toBe(5);
+  expect(result.version).toBe(6);
   expect(result.bless).toEqual([...s.bless, ...Array(14).fill(0)]);
   expect(result.pendingAwards).toEqual([]);
   expect(result.jade).toBe(s.jade);
@@ -36,7 +36,7 @@ it("limita campos novos ao esquema 5", () => {
 it("valida o catálogo, limite de compras e reembolso integral", () => {
   const s = fresh();
   expect(catalog).toHaveLength(22);
-  expect(achievements).toHaveLength(37);
+  expect(achievements).toHaveLength(43);
   expect(buy(s, 0)).toBe(false);
   s.jade = 8025;
   expect(buy(s, -1)).toBe(false);
@@ -130,10 +130,10 @@ it.each(roster)("bênçãos e sobrevivência de $name", (hero) => {
   expect(g.s.critPower).toBe(2.25);
   expect(g.s.prosperity).toBe(50);
   expect(g.s.regen).toBe(0.5);
-  expect(g.s.projectile).toBeCloseTo(hero === okami ? 1.4 : 1.25);
+  expect(g.s.projectile).toBeCloseTo(hero === okami ? 1.4 : g.mo ? 1.5 : 1.25);
   expect(g.shield).toBe(25);
   g.hurt(10);
-  expect(g.shield).toBe(hero === vaelan ? 23 : 21);
+  expect(g.shield).toBe(hero === vaelan ? 23 : g.mo ? 22 : 21);
   expect(g.hp).toBe(g.s.max);
   g.form = 5;
   g.snare = 3;
@@ -271,7 +271,7 @@ it("preserva prêmios sem creditar abandono, reinício ou laboratório", () => {
   }
   expect(s.runs).toBe(0);
   expect(() => copy({ ...s, pendingAwards: [1, 1] })).toThrow();
-  expect(() => copy({ ...s, pendingAwards: [37] })).toThrow();
+  expect(() => copy({ ...s, pendingAwards: [43] })).toThrow();
   expect(() => copy({ ...fresh(), pendingAwards: [1] })).toThrow();
   const restored = copy(s);
   const lab = new Run(undefined, true);
@@ -294,8 +294,8 @@ it("guarda modos separados e reconhece vitórias em dificuldades diferentes", ()
   partial.state = "loss";
   settle(s, partial);
   expect(s.awards.slice(3, 5)).toEqual([1, 0]);
-  expect(s.awards.slice(31)).toEqual([1, 0, 0, 0, 0, 0]);
-  for (const [i, h] of roster.entries()) {
+  expect(s.awards.slice(31, 37)).toEqual([1, 0, 0, 0, 0, 0]);
+  for (const [i, h] of roster.slice(0, 3).entries()) {
     const g = new Run(undefined, false, h, tiers[i + 2], true);
     g.time = 601;
     g.state = "win";
@@ -310,5 +310,5 @@ it("guarda modos separados e reconhece vitórias em dificuldades diferentes", ()
     expect(s.records[recordKey(h.id, i + 2, undefined, true)].wins).toBe(1);
     expect(s.records[recordKey(h.id, i + 2)]).toBeUndefined();
   }
-  expect(s.awards.slice(31)).toEqual([1, 1, 1, 1, 1, 1]);
+  expect(s.awards.slice(31, 37)).toEqual([1, 1, 1, 1, 1, 1]);
 });
