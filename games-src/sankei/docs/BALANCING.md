@@ -1,4 +1,31 @@
-# Balanceamento · 0.3.0
+# Balanceamento · 0.4.0
+
+Os cinco conjuntos de atributos e os padrões de ataque dos inimigos permanecem iguais. A progressão permanente oferece 104 compras por 8.025 de jade. O reembolso devolve o custo de cada nível.
+
+| Grupo de preço | Bênçãos e bônus por nível | Jade por nível |
+|---|---|---|
+| Básicas | Regeneração +0,1 de vida/s, Barreira Espiritual +5 de escudo, Atualizar, Pular e Banir +1 uso cada | 15, 30, 45, 60, 75 |
+| Intermediárias anteriores | Vitalidade +8, Força espiritual +5%, Proteção +1, Passos leves +4%, Sabedoria +5%, Fortuna +2 pontos de chance crítica, Atração +12, Disciplina −3% | 30, 55, 80, 105, 130 |
+| Intermediárias novas | Expansão Espiritual +5% de área, Persistência +5% de duração, Precisão +5 pontos de dano crítico, Impulso Arcano +5% de velocidade de projéteis, Canalização +5% de carga, Prosperidade +10% de jade, Sorte Divina +5% de sorte | 30, 55, 80, 105, 130 |
+| Especiais | Ressurreição +1 retorno e Multiplicidade +1 projétil por ativação compatível | 150, 300 |
+
+O escudo absorve o dano após armadura e resistências. Cada retorno restaura 50% da vida máxima, remove a teia, repele inimigos e concede 3 s de proteção. Regeneração chega a 1,5 de vida/s com a passiva. A carga de Canalização multiplica a do Vínculo uma vez e respeita o limite de 100.
+
+Multiplicidade afeta talismãs, chamas orbitais, pétalas, chamas diretas, meteoros e lanças. Cada unidade extra conserva a potência e as propriedades da habilidade. Com dois níveis, as evoluções chegam a 11 orbitais ou a seis lanças. A repetição dessas seis lanças vale outros seis impactos a 50%.
+
+## Tempo e jade
+
+| Marco | Normal | Turbo |
+|---|---|---|
+| Chefes | 5, 10 e 20 min | 2min30, 5 e 10 min |
+| Calendário | 1× | 2× |
+| XP e carga por inimigo comum | 1× | 2× |
+| Jade recorrente | 100% | 50% |
+| Prêmio de uma conquista | 20 | 20 |
+
+A velocidade de movimento, as recargas, o tempo de aviso, os recordes e as conquistas de sobrevivência seguem o combate ativo. Elites e chefes antecipados conservam seus valores de XP e carga. A cadência normal de surgimento da horda usa o tempo de combate dentro da fase atual.
+
+A base inclui coletas, tempo equivalente dividido por 12, abates ponderados pelo fluxo, 4 por elite e 25 por chefe. No Turbo, os abates comuns contam em dobro nessa parcela. Na derrota, o percentual da base sobe linearmente de zero a 75% no primeiro minuto de progresso e a 100% no segundo. A base inteira recebe o fator da dificuldade. Somam-se 150 pela vitória. Aplicam-se Prosperidade e o fator do modo, arredondando para baixo antes de somar os prêmios únicos. Abandonar e reiniciar rendem zero jade.
 
 ## Vaelan sem bênçãos
 
@@ -26,9 +53,9 @@ Dano nominal por impacto ou pulso antes de atributos, crítico e defesa. A recar
 
 ## Conhecimentos e Ultimate
 
-Portadores especiais de tipo ≥ 2 concedem 1 essência com intervalo global de 30 s. Elites concedem 3, chefes intermediários 6 e o final 10. Veja [marcos e seis bônus](GAME_DESIGN.md). Ressonância (+15% por 3 s), vulnerabilidade de selo e o bônus específico da escola somam-se entre si. Cada inimigo ressonante conta uma vez nas estatísticas.
+Portadores especiais de tipo ≥ 2 concedem 1 essência com intervalo global de 30 s de progressão. Elites concedem 3, chefes intermediários 6 e o final 10. Veja [marcos e seis bônus](GAME_DESIGN.md). Ressonância (+15% por 3 s), vulnerabilidade de selo e o bônus específico da escola somam-se entre si. Cada inimigo ressonante conta uma vez nas estatísticas.
 
-A barra enche em 100. A carga de eliminações e Fervor recebe até +25% pelo Vínculo. A Ultimate inicia com 0,75 s de proteção e 0,6 s de escrita. Uma ruptura de 300 de dano base em raio 315 aplica repulsão 125 antes das resistências. A forma dura 15 s, concede +30 pontos de dano percentual e +35 de área, e multiplica a recarga por 0,8. Cada feitiço primário tem 35% de chance de um efeito adicional a 50% do dano.
+A barra enche em 100. A carga de eliminações e Fervor recebe até +25% pelo Vínculo. A Ultimate inicia com 0,75 s de proteção e 0,6 s de escrita. Uma ruptura de 300 de dano base em raio 315 aplica repulsão 125 antes das resistências. A forma dura 15 s, concede +30 pontos de dano percentual e +35 de área, e multiplica a recarga por 0,8. Cada feitiço primário tem 35% de chance de repetir a sequência completa a 50% do dano.
 
 ## Poção universal
 

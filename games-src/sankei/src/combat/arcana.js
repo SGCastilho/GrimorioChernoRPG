@@ -87,9 +87,9 @@ export class Arcana {
     if (this.count === 5 || this.essence >= 80) return;
     let n = e.boss ? (e.k === 10 ? 10 : 6) : e.elite ? 3 : 0;
     // Um portador por intervalo, independente do número de inimigos por onda.
-    if (!n && e.k >= 2 && g.time >= this.nextSpecial) {
+    if (!n && e.k >= 2 && g.progress >= this.nextSpecial) {
       n = 1;
-      this.nextSpecial = g.time + 30;
+      this.nextSpecial = g.progress + 30;
     }
     if (n) g.drop(e, 7, n);
   }
@@ -236,15 +236,15 @@ export class Arcana {
     const echo = g.form > 0 && (this.forceEcho || Math.random() < 0.35);
     if (echo) this.echoes++;
     // Apenas o lançamento primário sorteia. A fila contém impactos, nunca chamadas a cast.
-    for (let j = 0; j < p.count + Number(echo); j++) {
-      const extra = j === p.count,
-        angle =
-          a +
-          (extra
-            ? 0.19
-            : i === 0
-              ? [0, 0.115, -0.115, 0.06][j]
-              : (j - (p.count - 1) / 2) * [0, 0.6, 0, 0, 1.7, 0.45][i]);
+    const mirrored =
+      echo && ((i === 0 && ev) || i === 3 || i === 4 || (i === 2 && ev));
+    const count = p.count + (i === 0 ? g.s.mult : 0);
+    for (let j = 0; j < count; j++) {
+      const angle =
+        a +
+        (i === 0
+          ? [0, 0.115, -0.115, 0.06, -0.06, 0.175][j]
+          : (j - (count - 1) / 2) * [0, 0.6, 0, 0, 1.7, 0.45][i]);
       const center = i === 1 ? (target ?? point(g, a, 100)) : g;
       const spot = point(
         center,
@@ -264,14 +264,18 @@ export class Arcana {
         ev,
         angle,
         spot,
-        extra,
+        extra: false,
+        mirrored,
         wait: j * (i === 1 ? 0.18 : i === 0 ? 0.075 : 0.05),
       };
       if (!j) this.execute(g, job);
-      else if (this.pending.length < 48) this.pending.push(job);
+      else if (this.pending.length < 96) this.pending.push(job);
+      if (echo && (!mirrored || i === 0) && this.pending.length < 96) {
+        this.pending.push({ ...job, extra: true, wait: job.wait + 0.12 });
+      }
     }
   }
-  execute(g, { i, p, r, ev, angle, spot, extra }) {
+  execute(g, { i, p, r, ev, angle, spot, extra, mirrored }) {
     const hit = (e) => this.damage(g, e, i, p.damage, extra);
     const zone = (kind, limit, duration, interval, opts = {}) =>
       this.terrain.add({
@@ -287,11 +291,12 @@ export class Arcana {
         p,
         extra,
         ev,
+        mirrored,
         ...opts,
       });
     switch (i) {
       case 0:
-        if (this.bolts.length < 48)
+        if (this.bolts.length < 96)
           this.bolts.push({
             x: g.x,
             y: g.y,
@@ -299,6 +304,7 @@ export class Arcana {
             p,
             extra,
             ev,
+            mirrored,
             r,
             life: 1.2,
             trail: 0,
@@ -326,10 +332,7 @@ export class Arcana {
         }
         break;
       case 3:
-        if (extra) {
-          this.mark("wave", g, 2 * r, 0.42, 0, r, true);
-          g.grid.visit(g.x, g.y, r, hit);
-        } else {
+        {
           zone("lava", 1, p.duration, 1, {
             anchor: g,
             buff: p,
@@ -376,6 +379,10 @@ export class Arcana {
   }
   pulse(g, z) {
     const { kind, p, r, i, extra, ev } = z;
+    const impact = (e, damage) => {
+      this.damage(g, e, i, damage, extra);
+      if (z.mirrored && e.hp > 0) this.damage(g, e, i, damage, true);
+    };
     let eruption;
     g.grid.visit(z.x, z.y, r, (e) => {
       if (kind === "trail") {
@@ -395,18 +402,15 @@ export class Arcana {
       }
       if (kind === "frost") this.freeze(g, e, p);
       if (kind === "lava" && ev && !eruption) eruption = e;
-      this.damage(
-        g,
+      impact(
         e,
-        i,
         p.damage * (kind === "trail" ? 0.16 : kind === "frost" ? 0.54 : 1),
-        extra,
       );
     });
     if (eruption) {
       this.mark("eruption", eruption, 65, 0.45);
       g.grid.visit(eruption.x, eruption.y, 58, (e) =>
-        this.damage(g, e, 3, p.damage * 1.6),
+        impact(e, p.damage * 1.6),
       );
     }
     if (kind === "seal" && ev) {
@@ -426,7 +430,7 @@ export class Arcana {
         speed = 540 * g.s.projectile;
       b.x += Math.cos(b.angle) * speed * dt;
       b.y += Math.sin(b.angle) * speed * dt;
-      if (b.ev && (b.trail -= dt) <= 0) {
+      if (b.ev && !b.extra && (b.trail -= dt) <= 0) {
         b.trail = 0.14;
         this.terrain.add({
           kind: "trail",
@@ -439,7 +443,8 @@ export class Arcana {
           interval: 0.5,
           i: 0,
           p: b.p,
-          extra: b.extra,
+          extra: false,
+          mirrored: b.mirrored,
         });
       }
       g.grid.visit(b.x, b.y, b.r, (e) => {
@@ -448,27 +453,34 @@ export class Arcana {
         this.damage(g, e, 0, b.p.damage, b.extra);
         this.mark("ember", e, 40, 0.28);
         if (e.hp > 0) {
-          const prev = this.burns.get(e);
-          this.burns.set(e, {
+          // Cada origem renova somente a própria queimadura no mesmo alvo.
+          const burn = this.burns.get(e) ?? { primary: null, echo: null };
+          const source = b.extra ? "echo" : "primary";
+          burn[source] = {
             damage: b.p.burn,
-            next: prev?.next ?? g.time + 1,
+            next: burn[source]?.next ?? g.time + 1,
             end: g.time + b.p.duration * g.s.duration,
-            extra: b.extra && (!prev || prev.extra),
-          });
+          };
+          this.burns.set(e, burn);
         }
       });
       if ((b.life -= dt) <= 0 || b.hit.size >= b.p.pierce)
         this.bolts.splice(j, 1);
     }
-    for (const [e, b] of this.burns) {
-      if (e.hp <= 0 || b.next > b.end + 1e-7) {
-        this.burns.delete(e);
-        continue;
+    for (const [e, burn] of this.burns) {
+      for (const key of ["primary", "echo"]) {
+        const b = burn[key];
+        if (!b) continue;
+        if (e.hp <= 0 || b.next > b.end + 1e-7) {
+          burn[key] = null;
+          continue;
+        }
+        if (g.time >= b.next) {
+          b.next++;
+          this.damage(g, e, 0, b.damage, key === "echo");
+        }
       }
-      if (g.time >= b.next) {
-        b.next++;
-        this.damage(g, e, 0, b.damage, b.extra);
-      }
+      if (!burn.primary && !burn.echo) this.burns.delete(e);
     }
   }
   step(g, dt) {

@@ -1,6 +1,10 @@
-# Sankei · Blood Moon 0.3.0
+# Sankei · Blood Moon 0.4.0
 
-**The Forbidden Script** apresenta [Vaelan, O Sábio de Yuno](docs/GAME_DESIGN.md). As seis magias, as evoluções, os três talentos, a Assimilação Arcana e a Caligromancia Proibida são exclusivos dele. Há também uma poção rara para todos. A galeria e os guias técnicos revelam a personagem secreta.
+Escolha **Normal** ou **Turbo** na tela de dificuldade. O chefe final surge após 20 ou 10 minutos de combate, respectivamente. A batalha continua até a vitória ou a derrota. Cada modo tem recordes próprios. Jade, compras, descobertas e conquistas são compartilhados.
+
+Ao subir de nível, use **Atualizar** para trocar até três cartas, **Banir** para impedir novas ofertas de uma habilidade ou **Pular** para recuperar 10% da vida máxima e ganhar 25% do requisito de XP. Cada jornada começa com dois usos de Atualizar e um de cada outra ação. A aba **Destino** no Santuário vende usos extras. Confira as [22 bênçãos e os preços](docs/BALANCING.md).
+
+A atualização anterior, **The Forbidden Script**, apresenta [Vaelan, O Sábio de Yuno](docs/GAME_DESIGN.md). As seis magias, as evoluções, os três talentos, a Assimilação Arcana e a Caligromancia Proibida são exclusivos dele. Há também uma poção rara para todos. A galeria e os guias técnicos revelam a personagem secreta.
 
 ## Jogar localmente
 
@@ -16,13 +20,13 @@ Use Node 22.x a partir de 22.12 e npm. Nesta pasta, execute `npm ci` e `npm run 
 | Setas e Enter | Navegar no menu inicial |
 | Botão no topo direito ou F11 do navegador | Tela cheia |
 
-O áudio começa no primeiro gesto. O progresso permanente é contabilizado ao vencer, perder, confirmar reinício ou confirmar saída. Fechar a aba descarta a partida em curso. O save local de versão 4 lê as versões 1, 2 e 3. Antes de mudar de navegador, protocolo, domínio ou porta, exporte o save nas Configurações e importe-o no destino.
+O áudio começa no primeiro gesto. Vitórias e derrotas pagam jade. O Turbo concede 50% da recompensa recorrente. Cada conquista paga 20 de jade em qualquer modo. Sair ou reiniciar salva as descobertas e guarda prêmios novos para a próxima jornada concluída, sem pagar jade nem registrar derrota. Fechar a aba descarta a partida em curso. O save local de versão 5 lê as versões 1 a 5. Antes de mudar de navegador, protocolo, domínio ou porta, exporte o save nas Configurações e importe-o no destino.
 
 ## Desenvolvimento
 
 - `npm test` cobre lógica, progressão, combate e migração.
 - `npm run test:e2e` inicia Vite, abre Chromium e grava capturas em `test-results/` ou `SANKEI_SCREENSHOTS`. Se necessário, informe o executável em `SANKEI_BROWSER_PATH`. `npm run stress` executa essa mesma suíte com a amostra de horda.
-- `npm run balance` compara os três personagens. `npm run compare` simula jornadas de Vaelan nas cinco dificuldades com invulnerabilidade.
+- `npm run balance` compara os três personagens. `npm run balance:matrix` percorre os dois modos com três perfis e duas rotas. `npm run compare:survival` testa o catálogo completo em Exorcista com dano real. `npm run compare` simula jornadas de Vaelan nas cinco dificuldades com invulnerabilidade.
 - `npm run art:vaelan` processa as matrizes locais. Abra `/gallery.html` com o servidor de desenvolvimento para comparar a coleção.
 - Em desenvolvimento, abra `/?laboratorio=1`, inicie uma partida e use F2 para alternar os controles. As partidas modificadas ficam fora dos recordes e das recompensas.
 - `npm run build` verifica TypeScript e gera `dist/`. Para integrar ao site, siga o [guia da raiz](../../LEIA-ME-SANKEI.md).

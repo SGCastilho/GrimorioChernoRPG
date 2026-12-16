@@ -1,6 +1,6 @@
-# Sankei · Blood Moon 0.3.0 — integração ao Grimório
+# Sankei · Blood Moon 0.4.0 — integração ao Grimório
 
-**The Forbidden Script** adiciona Vaelan e os sistemas de magia descritos no [guia do jogo](games-src/sankei/README.md). O Sankei tem ciclo de versão próprio.
+A versão 0.4.0 inclui o Turbo, três ações na subida de nível, 22 bênçãos e um [perfil local compatível com versões anteriores](games-src/sankei/README.md). O Sankei mantém ciclo de versão próprio.
 
 1. Na raiz do Grimório, use Node 22.x a partir de 22.12. Execute `npm ci` e `npm run build:static`. Para compilar apenas o jogo, use `node tools/build-sankei.mjs`. A instalação das dependências pode precisar de acesso à rede.
 2. Abra `/games/sankei/index.html` no servidor local. O card **Jogar agora** da Wiki abre o jogo em outra aba. **Jogar Sankei** também aparece no menu compartilhado.

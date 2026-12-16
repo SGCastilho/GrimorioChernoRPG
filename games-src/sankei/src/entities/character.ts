@@ -107,12 +107,17 @@ export const vaelan: Character = {
   },
 };
 export const roster = [hinako, okami, vaelan];
+import { bonus } from "../data/meta";
 export function stats(b: number[], l: number[], form: boolean, c = hinako) {
   const s = form ? c.special : { damage: 1, speed: 1, area: 1, cd: 1 };
   const sage = c.id === "vaelan",
     fox = c.id === okami.id,
     conduit = fox ? 0.03 * l.slice(0, 6).filter(Boolean).length : 0;
   return {
+    mult: bonus(b, "multi"),
+    charge: 1 + bonus(b, "charge") / 100,
+    prosperity: bonus(b, "jade"),
+    critPower: 2 + bonus(b, "precision") / 100,
     max: c.hp + b[0] * 8,
     damage: sage
       ? 1.15 + (form ? 0.3 : 0) + b[1] * 0.05 + l[6] * 0.12
@@ -128,13 +133,15 @@ export function stats(b: number[], l: number[], form: boolean, c = hinako) {
       ((1 - 0.03 * b[7] - 0.06 * l[7] - (fox ? 0.1 : 0)) * s.cd) /
         (1 + conduit),
     ),
-    area: sage
-      ? 1.2 + (form ? 0.35 : 0) + 0.1 * l[8]
-      : (1 + 0.1 * l[8]) * s.area * (fox ? 1.1 : 1),
-    duration: (sage ? 1.15 : 1) + 0.15 * l[9],
-    regen: Math.min(1, l[10] * 0.2),
-    luck: fox ? 0.1 : 0,
-    projectile: fox ? 1.15 : 1,
+    area:
+      bonus(b, "area") / 100 +
+      (sage
+        ? 1.2 + (form ? 0.35 : 0) + 0.1 * l[8]
+        : (1 + 0.1 * l[8]) * s.area * (fox ? 1.1 : 1)),
+    duration: bonus(b, "duration") / 100 + (sage ? 1.15 : 1) + 0.15 * l[9],
+    regen: Math.min(1, l[10] * 0.2) + bonus(b, "regen"),
+    luck: (fox ? 0.1 : 0) + bonus(b, "luck") / 100,
+    projectile: (fox ? 1.15 : 1) + bonus(b, "projectile") / 100,
     conduit,
   };
 }

@@ -1,3 +1,4 @@
+import { bonus } from "../data/meta";
 import type { Run } from "../core/run";
 import { Point, dist } from "../entities/enemy";
 import { spell, stage } from "../data/spirits";
@@ -82,8 +83,9 @@ export class Spirits {
       return true;
     }
     // Bias meteors toward a sampled dense group while retaining independent scattered hits.
+    const count = p.n + (i === 0 || i === 4 ? g.s.mult : 0);
     const targets =
-      i === 4 || (i === 0 && p.n > 1)
+      i === 4 || (i === 0 && count > 1)
         ? g.mobs
             .filter(
               (e) =>
@@ -95,11 +97,15 @@ export class Spirits {
             .sort((u, v) => dist(g, u) - dist(g, v))
         : [target];
     if (!targets.length) targets.push(target);
-    for (let j = 0; j < p.n && this.pending.length < 96; j++) {
+    for (let j = 0; j < count && this.pending.length < 96; j++) {
       let t = targets[j % targets.length],
         wait =
           [0.045, 0.16, 0.23, 0, 0.09, 0.28][i] * j +
-          (i === 1 ? 0.11 : i === 4 ? 0.32 : 0);
+          (i === 1
+            ? 0.11
+            : i === 4
+              ? 0.32 / (1 + bonus(g.b, "projectile") / 100)
+              : 0);
       let x = t.x,
         y = t.y;
       if (i === 4) {

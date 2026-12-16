@@ -1,6 +1,6 @@
-import { cost } from "../data/meta";
+import { cost, catalog } from "../data/meta";
 import { entry, type Save } from "../storage/save";
-import { recordKey } from "../data/difficulty";
+import { recordKey, tiers } from "../data/difficulty";
 import { roster } from "../entities/character";
 export function known(s: Save, i: number) {
   return !!roster[i] && (!roster[i].secret || s.unlocked[i] === 1);
@@ -18,25 +18,36 @@ export function reveal(s: Save, i: number, code: string) {
 }
 import type { Run } from "../core/run";
 export function buy(s: Save, i: number) {
-  const price = cost(s.bless[i]);
-  if (s.jade < price || s.bless[i] >= 5) return false;
+  if (!Number.isInteger(i) || !catalog[i]) return false;
+  const price = cost(s.bless[i], i);
+  if (s.jade < price || s.bless[i] >= catalog[i].max) return false;
   s.jade -= price;
   s.bless[i]++;
   return true;
 }
 export function refund(s: Save) {
   s.bless.forEach((l, i) => {
-    while (l > 0) s.jade += cost(--l);
+    while (l > 0) s.jade += cost(--l, i);
     s.bless[i] = 0;
   });
 }
-export function settle(s: Save, g: Run) {
+export function defeatRate(t: number) {
+  return Math.min(1, t <= 60 ? t / 80 : 0.75 + (t - 60) / 240);
+}
+export function settle(
+  s: Save,
+  g: Run,
+  reason: "leave" | "restart" | "end" = "end",
+) {
   if (g.settled || g.debug) return;
   g.settled = true;
-  const win = g.state === "win";
-  s.runs++;
-  s.wins += +win;
-  s.seconds += Math.floor(g.time);
+  const completed = reason === "end" && g.finished,
+    win = completed && g.state === "win";
+  if (completed) {
+    s.runs++;
+    s.wins += +win;
+    s.seconds += Math.floor(g.time);
+  }
   s.elites += g.elites;
   s.forms += g.forms;
   g.seen.forEach((x, i) => {
@@ -64,7 +75,7 @@ export function settle(s: Save, g: Run) {
   });
   const kills = s.kills.reduce((a, b) => a + b, 0);
   const tests = [
-    true,
+    completed,
     kills >= 100,
     kills >= 1000,
     g.time >= 300,
@@ -79,7 +90,7 @@ export function settle(s: Save, g: Run) {
     g.l.slice(0, 6).every(Boolean),
     s.elites >= 10,
     false,
-    g.fox && (win || g.state === "loss"),
+    g.fox && completed,
     g.fox && g.forms,
     g.fox && g.l.slice(0, 6).every((x) => x === 8),
     g.fox && g.evolved.every(Boolean),
@@ -87,7 +98,7 @@ export function settle(s: Save, g: Run) {
     win && g.tier.id === 3,
     win && g.tier.id === 4,
     win && g.fox && g.tier.id === 4,
-    sage && (win || g.state === "loss"),
+    sage && completed,
     sage?.count,
     sage?.count === 5,
     s.resonance >= 100,
@@ -95,6 +106,20 @@ export function settle(s: Save, g: Run) {
     sage && g.evolved.every(Boolean),
     win && sage && g.tier.id === 4,
     g.potions,
+    g.turbo && completed,
+    g.turbo && win,
+    g.turbo &&
+      win &&
+      roster.every(
+        (h) =>
+          h.id === g.hero.id ||
+          tiers.some(
+            (t) => s.records[recordKey(h.id, t.id, undefined, true)]?.wins,
+          ),
+      ),
+    g.turbo && win && g.tier.id === 4,
+    g.turbo && win && g.revivals === 0,
+    g.turbo && g.evolved.every(Boolean),
   ];
   tests.forEach((x, i) => {
     if (x && !s.awards[i]) {
@@ -102,7 +127,13 @@ export function settle(s: Save, g: Run) {
       g.awards.push(i);
     }
   });
-  const r = (s.records[recordKey(g.hero.id, g.tier.id)] ??= entry());
+  if (!completed) {
+    s.pendingAwards.push(...g.awards);
+    g.jade = 0;
+    return;
+  }
+  const r = (s.records[recordKey(g.hero.id, g.tier.id, undefined, g.turbo)] ??=
+    entry());
   const damage = g.damage.reduce((a, b) => a + b, 0);
   if (Math.floor(g.time) > r.time) g.records.push("Tempo da categoria");
   if (g.kills > r.kills) g.records.push("Abates da categoria");
@@ -125,21 +156,30 @@ export function settle(s: Save, g: Run) {
         50000 * +win,
     ),
   );
-  if (g.xp.level > s.level) g.records.push("Nível");
-  if (g.time > s.record) g.records.push("Tempo");
-  if (g.kills > s.best) g.records.push("Exorcismos");
-  s.best = Math.max(s.best, g.kills);
-  s.record = Math.max(s.record, Math.floor(g.time));
-  s.level = Math.max(s.level, g.xp.level);
+  if (!g.turbo) {
+    if (g.xp.level > s.level) g.records.push("Nível");
+    if (g.time > s.record) g.records.push("Tempo");
+    if (g.kills > s.best) g.records.push("Exorcismos");
+    s.best = Math.max(s.best, g.kills);
+    s.record = Math.max(s.record, Math.floor(g.time));
+    s.level = Math.max(s.level, g.xp.level);
+  }
   g.base = Math.floor(
     (g.jade +
-      g.time / 12 +
-      g.kills / (20 * Math.max(1, g.tier.spawn)) +
+      g.progress / 12 +
+      (g.kills + (g.turbo ? Math.max(0, g.kills - g.elites - g.bosses) : 0)) /
+        (20 * Math.max(1, g.tier.spawn)) +
       g.elites * 4 +
       g.bosses * 25) *
-      (win ? 1 : Math.min(1, g.time / 240)),
+      (win ? 1 : defeatRate(g.progress)),
   );
   g.victory = win ? 150 : 0;
-  g.jade = Math.floor(g.base * g.tier.jade) + g.victory + g.awards.length * 20;
+  g.prizeJade = (s.pendingAwards.length + g.awards.length) * 20;
+  s.pendingAwards = [];
+  g.jade =
+    Math.floor(
+      ((g.base * g.tier.jade + g.victory) * (100 + g.s.prosperity)) /
+        (g.turbo ? 200 : 100),
+    ) + g.prizeJade;
   s.jade += g.jade;
 }

@@ -3,10 +3,29 @@ import { tiers } from "../src/data/difficulty.ts";
 import { roster, vaelan } from "../src/entities/character.ts";
 import { performance } from "node:perf_hooks";
 
-function simulate(hero, tier, build = [], seed = 21) {
+import { catalog } from "../src/data/meta.ts";
+import { fresh } from "../src/storage/save.ts";
+import { settle } from "../src/systems/progress.ts";
+function simulate(
+  hero,
+  tier,
+  build = [],
+  seed = 21,
+  turbo = false,
+  profile = 0,
+) {
   Math.random = () =>
     (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
-  const g = new Run(undefined, true, hero, tier);
+  const route = seed === 21 ? 0.72 : 0.53;
+  const b = catalog.map((c, i) =>
+    profile === 2
+      ? c.max
+      : profile === 1 && [0, 1, 2, 8, 9].includes(i)
+        ? 1
+        : 0,
+  );
+  const g = new Run(b, false, hero, tier, turbo);
+  let first = null;
   // Mesmo movimento e sem bênçãos. Teste de abertura e de estresse separados.
   const stress = build.length > 0;
   if (stress) {
@@ -39,6 +58,7 @@ function simulate(hero, tier, build = [], seed = 21) {
     if (g.state === "chest") g.next();
     if (g.state === "assimilate") g.arc.learn(g, 0);
     if (g.state === "level") {
+      first ??= Math.round(g.time);
       const picks = g.picks;
       const best = picks.reduce((x, y) => (priority(x) > priority(y) ? x : y));
       function priority(i) {
@@ -54,10 +74,19 @@ function simulate(hero, tier, build = [], seed = 21) {
       continue;
     }
     if (g.res >= 100) g.transform();
-    g.step(1 / 60, Math.cos(g.time * 0.72), Math.sin(g.time * 0.72));
+    g.step(1 / 60, Math.cos(g.time * route), Math.sin(g.time * route));
     frames++;
   }
+  const survived = !g.finished;
+  if (!g.finished) g.state = "loss"; // Valor hipotético se encerrada no limite da amostra.
+  settle(fresh(), g);
   return {
+    survived,
+    profile,
+    route,
+    first,
+    mode: g.mode,
+    jade: g.jade - g.prizeJade,
     hero: hero.id,
     tier: tier.id,
     build: build.join(""),
@@ -69,15 +98,26 @@ function simulate(hero, tier, build = [], seed = 21) {
     msPerStep: +((performance.now() - start) / frames).toFixed(3),
   };
 }
-console.table(tiers.flatMap((t) => roster.map((h) => simulate(h, t))));
-console.table([
-  ...roster.map((h) => simulate(h, tiers[4], [0, 1, 2, 3, 4, 5])),
-  ...[
-    [0, 3],
-    [2, 4],
-    [3, 4],
-    [4, 5],
-    [1, 3, 5],
-    [1, 0, 2, 3, 4, 5],
-  ].map((b) => simulate(vaelan, tiers[4], b)),
-]);
+if (process.argv.includes("--matrix")) {
+  for (const seed of [21, 403])
+    for (const profile of [0, 1, 2])
+      for (const turbo of [false, true])
+        for (const t of tiers)
+          for (const h of roster)
+            console.log(
+              JSON.stringify(simulate(h, t, [], seed, turbo, profile)),
+            );
+} else {
+  console.table(tiers.flatMap((t) => roster.map((h) => simulate(h, t))));
+  console.table([
+    ...roster.map((h) => simulate(h, tiers[4], [0, 1, 2, 3, 4, 5])),
+    ...[
+      [0, 3],
+      [2, 4],
+      [3, 4],
+      [4, 5],
+      [1, 3, 5],
+      [1, 0, 2, 3, 4, 5],
+    ].map((b) => simulate(vaelan, tiers[4], b)),
+  ]);
+}

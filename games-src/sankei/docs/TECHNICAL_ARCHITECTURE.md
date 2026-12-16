@@ -1,4 +1,11 @@
-# Arquitetura do Sankei 0.3.0
+# Arquitetura do Sankei 0.4.0
+
+`Run.time` avança com o passo fixo de combate. `Run.progress` fornece o tempo equivalente para o diretor de ondas, o crescimento, os portadores de essência e a recompensa. A interface interrompe o passo durante decisões ou pausa. O modo faz parte da jornada e independe da ferramenta de velocidade do laboratório.
+
+`data/meta.ts` fixa a ordem, os níveis e os preços das bênçãos. `Run` copia a compra inicial e controla escudo, retornos e cargas fora do recálculo de atributos. `poolFor` compartilha elegibilidade entre escolhas e baús. O conjunto de exclusões existe apenas na jornada.
+
+`settle` é idempotente. Uma saída confirmada registra descobertas e IDs de novas conquistas a pagar. Uma conclusão soma esses prêmios, limpa a lista e atualiza o histórico antes de persistir o perfil inteiro. O laboratório não participa. `recordKey` conserva as chaves anteriores e acrescenta `/turbo` no modo curto.
+
 
 ## Fonte executável
 
@@ -16,12 +23,12 @@ O HTML usa `src/main.ts`, `style.css` e `src/ui/script.css`. O arquivo históric
 
 `combat/terrain.js` aceita dono, tipo, posição, raio, duração, intervalo, limite e um perfil de efeito. A posição permanece fixa sem `anchor`. Uma referência a uma entidade faz a região segui-la. `renew` atualiza uma região do mesmo dono e tipo sem antecipar o próximo pulso. Nos grupos limitados, a região mais antiga sai primeiro. `onEnter` e `onExit` são eventos de criação e remoção da região. A presença de entidades no interior é avaliada por pulso. `buffsAt` consulta o bônus de uma posição.
 
-O consumidor fornece a função de pulso. `Arcana.pulse` consulta a grade apenas no intervalo devido. Há limites de 1 domínio, 4 selos, 3 tempestades, 30 rastros, 48 projéteis, 48 impactos pendentes e 90 marcas visuais. Selos e rastros sobrepostos respeitam intervalos por alvo. `Arcana.clear` descarta efeitos ao encerrar a partida. O relógio da partida controla as durações sem agendar temporizadores por inimigo.
+O consumidor fornece a função de pulso. `Arcana.pulse` consulta a grade apenas no intervalo devido. Há limites de 1 domínio, 4 selos, 3 tempestades, 30 rastros, 96 projéteis, 96 impactos pendentes e 90 marcas visuais. Selos e rastros sobrepostos respeitam intervalos por alvo. `Arcana.clear` descarta efeitos ao encerrar a partida. O relógio da partida controla as durações sem agendar temporizadores por inimigo.
 
-`Arcana.cast` faz um único sorteio para a magia primária. A fila executa efeitos já classificados como normais ou adicionais. Um ataque adicional usa metade do dano e conserva sua origem nas estatísticas. O pulso extra de lava dispensa a criação de um domínio. `effects/arcana.js` cuida da apresentação com texturas reutilizadas, recorte da área visível e limites de partículas. `audio/music.ts` sintetiza os sons no Web Audio.
+`Arcana.cast` faz um único sorteio para a magia primária. A fila executa efeitos já classificados como normais ou adicionais. Um ataque adicional usa metade do dano e conserva sua origem nas estatísticas. A manifestação pertence à região primária. Queimaduras primárias e adicionais têm temporizadores independentes. `effects/arcana.js` cuida da apresentação com texturas reutilizadas, recorte da área visível e limites de partículas. `audio/music.ts` sintetiza os sons no Web Audio.
 
 ## Persistência e diagnóstico
 
-A chave `sankei-blood-moon` pertence à origem. O leitor valida versões de 1 a 4, completa vetores antigos e mantém os recordes por personagem, cenário e dificuldade. Em falha de leitura local, tenta guardar o conteúdo em `.backup`. Importação exige validação e confirmação. O esquema 4 acrescenta descobertas, evoluções, dano, conhecimentos históricos, ressonâncias, repetições e poções. Não há retomada de uma partida em andamento. Um novo `Run` inicia sem essências ou conhecimentos.
+A chave `sankei-blood-moon` pertence à origem. O leitor valida versões de 1 a 5, completa vetores antigos e mantém os recordes por personagem, cenário e dificuldade. Em falha de leitura local, tenta guardar o conteúdo em `.backup`. Importação exige validação e confirmação. O esquema 5 acrescenta 14 posições de bênçãos, seis conquistas e a lista de prêmios pendentes. O esquema 4 acrescentou descobertas, evoluções, dano, conhecimentos históricos, ressonâncias, repetições e poções. Não há retomada de uma partida em andamento. Um novo `Run` inicia sem essências ou conhecimentos.
 
 O laboratório só é habilitado no Vite de desenvolvimento com `?laboratorio=1`. F2 mostra atributos de diagnóstico, FPS, dano por segundo e contagem de entidades, além de ações para testar poderes, portadores, conhecimentos, colisões, controles, terrenos, Ultimate e poção. `settle` ignora partidas de laboratório e aplica cada resultado legítimo uma única vez.

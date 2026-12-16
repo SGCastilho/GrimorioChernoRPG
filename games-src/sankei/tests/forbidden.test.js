@@ -52,7 +52,7 @@ for (let i = 0; i < 6; i++)
     g.refresh();
     a.cast(g, i, e);
     a.cd.fill(100);
-    tick(60); // O sexto pilar surge aos 900 ms.
+    tick(60); // O quinto pilar da segunda sequência surge aos 840 ms.
     expect(a.echoes).toBe(1);
     expect(a.pending.length).toBe(0);
     expect(g.damage[i]).toBeGreaterThan(0);
@@ -60,11 +60,11 @@ for (let i = 0; i < 6; i++)
       expect(a.terrain.active.some((z) => z.kind === "trail")).toBe(true);
     if (i === 1) expect(a.marks.length).toBeGreaterThan(1);
     if (i === 2)
-      expect(a.terrain.active.filter((z) => z.kind === "frost")).toHaveLength(
-        2,
-      );
+      expect(
+        a.terrain.active.filter((z) => z.kind === "frost" && z.mirrored),
+      ).toHaveLength(1);
     if (i === 3) expect(a.terrain.active).toHaveLength(1);
-    if (i === 4) expect(a.seals).toHaveLength(4);
+    if (i === 4) expect(a.seals.filter((z) => z.mirrored)).toHaveLength(3);
     if (i === 5) expect(a.extraDamage).toBeGreaterThan(0);
     tick(850);
     expect(a.echoes).toBe(1);
@@ -264,4 +264,40 @@ it("Caligromancia aplica ruptura única, expira e recarrega", () => {
   g.res = 100;
   g.transform();
   expect(g.forms).toBe(2);
+});
+it.each([
+  [0, 6],
+  [1, 5],
+  [5, 3],
+])("repete a sequência evoluída completa %i", (i, n) => {
+  const { g, a, e } = setup(i, 8, true);
+  g.b[15] = 2;
+  g.form = 15;
+  g.refresh();
+  a.forceEcho = true;
+  const execute = vi.spyOn(a, "execute");
+  a.cast(g, i, e);
+  for (const job of a.pending) a.execute(g, job);
+  const jobs = execute.mock.calls.map(([, job]) => job);
+  expect(jobs.filter((j) => j.extra)).toHaveLength(n);
+  expect(jobs.filter((j) => !j.extra)).toHaveLength(n);
+  expect(a.echoes).toBe(1);
+});
+it("repete cada pulso e erupção com metade do dano até a expiração", () => {
+  const { g, a, e } = setup(3, 8, true);
+  g.form = 15;
+  a.forceEcho = true;
+  a.cast(g, 3, e);
+  const hit = vi.spyOn(g, "hit").mockImplementation(() => {});
+  const terrain = a.terrain;
+  expect(terrain.active).toHaveLength(1);
+  for (let j = 0; j < 2; j++) {
+    hit.mockClear();
+    a.pulse(g, terrain.active[0]);
+    expect(hit).toHaveBeenCalledTimes(4);
+    for (const i of [0, 2])
+      expect(hit.mock.calls[i + 1][1]).toBeCloseTo(hit.mock.calls[i][1] / 2);
+  }
+  terrain.step(20, (z) => a.pulse(g, z));
+  expect(terrain.active).toHaveLength(0);
 });

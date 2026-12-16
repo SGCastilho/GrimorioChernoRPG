@@ -1,3 +1,4 @@
+import { bonus } from "../data/meta";
 import { roster, stats } from "../entities/character";
 import { icon, petals } from "./art";
 import { known } from "../systems/progress";
@@ -80,7 +81,7 @@ const profiles = {
     bio: "Com o Pincel Carbonizado, Vaelan assimila segredos dos inimigos e reescreve a magia ao seu redor.",
     initial: "Atravessa inimigos em linha reta e queima por 3 s.",
     ultimate:
-      "Ruptura de tinta e ouro. Por 15 s, há 35% de chance de repetir a magia com metade do dano.",
+      "Ruptura de tinta e ouro. Por 15 s, há 35% de chance de repetir a conjuração completa com metade do dano.",
     alternate: "",
     skills: ids,
     evolutions: evoIds,
@@ -164,7 +165,7 @@ function bio(save, hero, attributes) {
   return `<article tabindex="0" class="bio" aria-label="Ficha de personagem"><small>${details.race} &nbsp; ◆ &nbsp; ${details.role}</small><h3>${hero.name}</h3><b class="epithet">${hero.title}</b><p>${details.bio}</p>
  <div class="summary"><div class="power">${badge(hero, hero.initial)}<div><small>Habilidade inicial</small><b>${hero.skills[hero.initial]}</b><p>${details.initial}</p></div></div>
  ${ultimate(hero)}${hero.talents.length ? innate(hero) : `<small class="rule">Atributos básicos</small>${attributes(view, 6)}`}</div><div class="extended"><small class="rule">Atributos</small>${attributes(view)}
- <p>Sorte +${Math.round(view.luck * 100)}% &nbsp; · &nbsp; Velocidade dos projéteis ${Math.round(view.projectile * 100)}%</p></div></article>`;
+ <p>Escudo inicial · ${bonus(save.bless, "shield")} &nbsp; ◆ &nbsp; Ressurreições · ${bonus(save.bless, "revives")}</p></div></article>`;
 }
 export {
   artwork,

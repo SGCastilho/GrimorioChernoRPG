@@ -67,6 +67,10 @@ export function paintArcana(f, g, visible) {
       Math.min(1, z.life * 3) *
       (0.55 + 0.3 * amount) *
       (kind === "seal" ? 0.68 : 1);
+    if (z.mirrored) {
+      draw("command", x, y, 2.08 * r, 2.08 * r, -t * 0.25, 0.56 * fade, -1410);
+      draw("stroke", x, y, 1.8 * r, 0.43 * r, t * 0.5, 0.55 * fade, -1400);
+    }
     if (kind === "seal" && ev) {
       for (const b of a.terrain.active) {
         if (

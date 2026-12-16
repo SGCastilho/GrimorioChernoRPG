@@ -1,4 +1,4 @@
-import { achievements } from "../data/meta";
+import { achievements, catalog } from "../data/meta";
 export const zero = (n: number): number[] => Array(n).fill(0);
 import { roster } from "../entities/character";
 import { tiers, recordKey } from "../data/difficulty";
@@ -14,7 +14,8 @@ export const entry = () => ({
   first: 0,
 });
 export const fresh = () => ({
-  version: 4,
+  version: 5,
+  pendingAwards: [] as number[],
   sageFound: zero(6),
   sageDamage: zero(7),
   sageEvos: zero(6),
@@ -31,7 +32,7 @@ export const fresh = () => ({
   foxDamage: zero(7),
   foxEvos: zero(6),
   jade: 0,
-  bless: zero(8),
+  bless: zero(catalog.length),
   awards: zero(achievements.length),
   seen: zero(11),
   kills: zero(11),
@@ -66,7 +67,7 @@ export function parse(raw: string): Save {
   const src = JSON.parse(raw),
     target = fresh();
   if (
-    ![1, 2, 3, 4].includes(src?.version) ||
+    ![1, 2, 3, 4, 5].includes(src?.version) ||
     !Number.isFinite(src.jade ?? src.coins)
   )
     throw Error("Arquivo de progresso inválido");
@@ -78,14 +79,21 @@ export function parse(raw: string): Save {
   }
   for (const k of Object.keys(target) as (keyof Save)[]) {
     if (k === "version" || src[k] === undefined) continue;
+    if (k === "pendingAwards") continue;
     if (k === "difficulty") {
       target.difficulty = safe(src[k], tiers.length - 1);
       continue;
     }
     if (k === "records" || k === "legacy") {
       for (const key of k === "records"
-        ? roster.flatMap((c) => tiers.map((t) => recordKey(c.id, t.id)))
+        ? roster.flatMap((c) =>
+            tiers.flatMap((t) => [
+              recordKey(c.id, t.id),
+              recordKey(c.id, t.id, undefined, true),
+            ]),
+          )
         : ["legacy"]) {
+        if (src.version < 5 && key.endsWith("/turbo")) continue;
         const row = k === "legacy" ? src.legacy : src.records[key];
         if (!row) continue;
         const r = entry();
@@ -99,14 +107,27 @@ export function parse(raw: string): Save {
     const t = target[k];
     if (Array.isArray(t)) {
       if (!Array.isArray(src[k])) throw Error("Lista inválida");
+      if (
+        k === "bless" &&
+        (src[k].length > catalog.length || !src[k].every(Number.isInteger))
+      )
+        throw Error("Bênção inválida");
+      const size =
+        src.version < 5
+          ? k === "bless"
+            ? 8
+            : k === "awards"
+              ? 31
+              : t.length
+          : t.length;
       t.forEach(
         (_, i) =>
           (t[i] = safe(
-            src[k][i] ?? 0,
-            k === "unlocked"
+            i < size ? (src[k][i] ?? 0) : 0,
+            k === "unlocked" || k === "awards"
               ? 1
               : k === "bless"
-                ? 5
+                ? catalog[i].max
                 : k.endsWith("Found") || k === "found"
                   ? 8
                   : Number.MAX_SAFE_INTEGER,
@@ -135,6 +156,16 @@ export function parse(raw: string): Save {
       wins: target.wins,
       losses: Math.max(0, target.runs - target.wins),
     });
+  if (src.version === 5 && src.pendingAwards !== undefined) {
+    const ids = src.pendingAwards;
+    if (
+      !Array.isArray(ids) ||
+      new Set(ids).size !== ids.length ||
+      ids.some((id: number) => !Number.isInteger(id) || !target.awards[id])
+    )
+      throw Error("Prêmios inválidos");
+    target.pendingAwards = ids;
+  }
   return target;
 }
 export function read() {

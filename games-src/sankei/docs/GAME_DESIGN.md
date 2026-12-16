@@ -1,4 +1,14 @@
-# The Forbidden Script · Guia de Vaelan
+# Sankei 0.4.0 · Escolhas e progressão
+
+Cada subida de nível oferece três cartas. Escolha por clique ou pelas teclas 1, 2 e 3. Baús e Assimilação usam telas próprias. As decisões pendentes permanecem na fila e suspendem os dois relógios.
+
+- **Atualizar** substitui tantas cartas quanto possível sem repetir as atuais. O botão mostra a quantidade. Sem alternativas, a carga fica guardada.
+- **Banir** exige selecionar e confirmar uma carta. Esc cancela. O aviso identifica pelo nome a evolução que ficaria inviável. O jogador conserva os níveis, a vaga e os efeitos atuais. Uma passiva já adquirida satisfaz a receita mesmo após o banimento. O baú respeita a exclusão. Cura ritual, Oferta de jade e Fervor são reservas e ficam fora do banimento.
+- **Pular** usa uma escolha, cura 10% da vida máxima e acrescenta 25% do requisito total de XP uma vez. Se o ganho completar outro nível, a próxima escolha entra na fila.
+
+A primeira visita sugere o modo Normal. Reiniciar mantém personagem, modo e dificuldade e renova as cargas. O Turbo usa o dobro do ritmo de progressão em todas as dificuldades. Os recordes podem ser filtrados por modo, personagem e dificuldade. As seis conquistas exclusivas cobrem a primeira conclusão, a primeira vitória, vitórias com os três personagens, vitória na Lua de Sangue, vitória sem gastar uma ressurreição e seis evoluções em uma jornada.
+
+## The Forbidden Script · Guia de Vaelan
 
 **Vaelan, O Sábio de Yuno** é um tigre antropomórfico de 2,40 m da Academia de Yuno. O mago elemental carrega o Grimório Arcano e o Pincel Carbonizado. Ele está disponível desde a primeira jornada. A segunda vaga continua protegida pelo desbloqueio secreto da Okami.
 
@@ -31,7 +41,7 @@ Os conhecimentos expiram ao fim da jornada. Os contadores de descoberta ficam no
 
 ### Caligromancia Proibida
 
-Com a barra cheia, pressione Espaço ou use o botão da Ultimate. Após a escrita, uma ruptura causa dano, empurra a horda e dissipa guardas comuns. Durante 15 s as magias ganham alcance e potência. Uma conjuração pode gerar um único ataque adicional com metade do dano. A lava ganha um pulso extra e conserva um único domínio.
+Com a barra cheia, pressione Espaço ou use o botão da Ultimate. Após a escrita, uma ruptura causa dano, empurra a horda e dissipa guardas comuns. Durante 15 s as magias ganham alcance e potência. Cada conjuração tem 35% de chance de se repetir por inteiro com metade do dano. O segundo lançamento inclui evoluções e Multiplicidade. As manifestações de terreno repetem pulsos e erupções na mesma região até expirarem com o original.
 
 ### Cura que tirei do cu
 

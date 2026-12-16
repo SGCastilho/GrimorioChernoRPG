@@ -57,5 +57,9 @@ export const tiers = names.map((name, id) =>
   }),
 );
 export type Tier = (typeof tiers)[number];
-export const recordKey = (hero: string, level: number, map = "santuario") =>
-  [hero, map, level].join("/");
+export const recordKey = (
+  hero: string,
+  level: number,
+  map = "santuario",
+  turbo = false,
+) => [hero, map, level].join("/") + (turbo ? "/turbo" : "");

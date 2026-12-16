@@ -633,6 +633,54 @@ export class Field extends Phaser.Scene {
           .setScale(r / 18)
           .setTint(e.color)
           .setVisible(true);
+      } else if (e.kind === "revive") {
+        const alpha = Math.min(1, 2 * a) * opacity,
+          spread = r * (0.26 + 0.43 * q);
+        if (g.arc) {
+          this.img(
+            "v-seal",
+            0,
+            e.x,
+            e.y,
+            spread * 2.4,
+            -1010,
+            alpha,
+            0xffd175,
+            q,
+          );
+          this.img("v-proibida", 0, e.x, e.y - 64 - 44 * q, 50, 1900, alpha);
+        } else if (g.fox) {
+          for (let j = -4; j <= 4; j++) {
+            const angle = j * 0.37;
+            this.img(
+              "spirit",
+              6,
+              e.x + Math.sin(angle) * spread,
+              e.y - Math.cos(angle) * spread,
+              34 + amount * 18,
+              1700,
+              alpha,
+              0xa1ffff,
+              angle,
+            );
+          }
+        } else {
+          for (let j = 0; j < 12; j++) {
+            const petal = j % 2 === 0,
+              angle = (j * Math.PI) / 6 + q;
+            this.img(
+              petal ? "fx" : "icon",
+              petal ? 8 : 0,
+              e.x + Math.cos(angle) * spread,
+              e.y + Math.sin(angle) * spread - 30 * q,
+              petal ? 35 : 21,
+              1700,
+              alpha,
+              0xffffff,
+              angle + q,
+            );
+          }
+        }
       } else if (e.kind === "dust") {
         for (let i = 0; i < opt.density / 36; i++)
           this.img(

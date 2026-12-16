@@ -12,7 +12,7 @@ const node = document.querySelector("#hud"),
   wrap = (id) => document.getElementById(id);
 function init(g) {
   node.innerHTML = markup(
-    `<div id="vignette"></div><div class="vitals">${face(g.hero, true)}<div><small>${g.hero.name.split(" ").at(-1)} <span id="lv"></span></small><div class="bar hp"><div id="health"></div><span id="hp"></span></div><div class="bar xp"><div id="xp"></div></div></div></div><div id="timer"></div><div id="rank" style="color:${g.tier.color}"></div><div class="tally">${icon("Skull")}<b id="kills"></b>${pic(15)}<b id="coins"></b>${round("pause", "Pause", "Pausar")}</div><div id="boss"></div><div id="notice"></div><div id="gear"></div><button id="spirit" data-act="form">${badge(g.hero, 0, { kind: "ultimate" })}<div><small id="special"></small><div class="bar res"><div id="res"></div></div></div><kbd>Espaço</kbd></button>${g.arc ? `<div id="learning">${symbol("acumulado")}<div><small id="essence"></small><div class="bar"><div id="study-progress"></div></div></div></div>` : ""}<div id="hint"></div><div id="fps"></div><div id="stick"></div>`,
+    `<div id="vignette"></div><div class="vitals">${face(g.hero, true)}<div><small>${g.hero.name.split(" ").at(-1)} <span id="lv"></span> <span id="protection" title="Escudo restante · Ressurreições disponíveis"></span></small><div class="bar hp"><div id="health"></div><span id="hp"></span></div><div class="bar xp"><div id="xp"></div></div></div></div><div id="timer"></div><div id="rank" style="color:${g.tier.color}"></div><div class="tally">${icon("Skull")}<b id="kills"></b>${pic(15)}<b id="coins"></b>${round("pause", "Pause", "Pausar")}</div><div id="boss"></div><div id="notice"></div><div id="gear"></div><button id="spirit" data-act="form">${badge(g.hero, 0, { kind: "ultimate" })}<div><small id="special"></small><div class="bar res"><div id="res"></div></div></div><kbd>Espaço</kbd></button>${g.arc ? `<div id="learning">${symbol("acumulado")}<div><small id="essence"></small><div class="bar"><div id="study-progress"></div></div></div></div>` : ""}<div id="hint"></div><div id="fps"></div><div id="stick"></div>`,
   );
 }
 function updateHUD(g, fps) {
@@ -30,13 +30,20 @@ function updateHUD(g, fps) {
     (avatar.alt =
       form === "yokai" ? "Hinako com a máscara de kitsune" : "Hinako")),
     txt("lv", "Nv. " + g.xp.level),
+    txt(
+      "protection",
+      g.shield || g.revives ? `◇ ${g.shield} · ↻ ${g.revives}` : "",
+    ),
     txt("hp", Math.ceil(g.hp) + " / " + g.s.max),
     (wrap("health").style.width = (g.hp / g.s.max) * 100 + "%"),
     (wrap("xp").style.width = (g.xp.current / g.xp.next) * 100 + "%"),
     txt("timer", clock(g.time)),
     txt(
       "rank",
-      g.tier.name + (g.corruption ? " • " + corruption[g.corruption] : ""),
+      g.mode +
+        " · " +
+        g.tier.name +
+        (g.corruption ? " • " + corruption[g.corruption] : ""),
     ),
     wrap("spirit").classList.toggle(
       "activeFox",

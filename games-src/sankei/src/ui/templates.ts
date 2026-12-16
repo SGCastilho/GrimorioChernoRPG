@@ -16,7 +16,14 @@ import { affixes } from "../combat/affix";
 import { Save } from "../storage/save";
 import { btn, pic, icon, clock, jade, crest } from "./art";
 import { enemies } from "../data/enemies";
-import { benefits, blessings, cost, achievements } from "../data/meta";
+import {
+  benefit,
+  catalog,
+  groups,
+  cost,
+  achievements,
+  turboGoals,
+} from "../data/meta";
 import {
   description,
   evo,
@@ -36,8 +43,22 @@ const blessingIcons = [
   "Flower",
   "Magnet",
   "Timer",
+  "Heart",
+  "Shield",
+  "Sun",
+  "Sun",
+  "Timer",
+  "Star",
+  "Wind",
+  "Sparkles",
+  "Flame",
+  "Magnet",
+  "Flower",
+  "RotateCcw",
+  "ChevronRight",
+  "Lock",
 ];
-export function attributes(s: ReturnType<typeof stats>, limit = 11) {
+export function attributes(s: ReturnType<typeof stats>, limit = 17) {
   return (
     '<div class="attrs">' +
     [
@@ -52,11 +73,17 @@ export function attributes(s: ReturnType<typeof stats>, limit = 11) {
       "Área",
       "Duração",
       "Regen.",
+      "Projéteis extras",
+      "Vel. projéteis",
+      "Dano crítico",
+      "Ultimate",
+      "Jade",
+      "Sorte",
     ]
       .slice(0, limit)
       .map(
         (n, i) =>
-          `<div>${icon(blessingIcons[i] || "Sparkles")}${n}<strong>${[s.max, Math.round(s.damage * 100) + "%", s.armor, Math.round(s.speed), Math.round(s.xp * 100) + "%", Math.round(s.crit * 100) + "%", s.reach, Math.round((s.cd - 1) * 100) + "%", Math.round(s.area * 100) + "%", Math.round(s.duration * 100) + "%", s.regen.toFixed(1)][i]}</strong></div>`,
+          `<div>${icon(blessingIcons[i] || "Sparkles")}${n}<strong>${[s.max, Math.round(s.damage * 100) + "%", s.armor, Math.round(s.speed), Math.round(s.xp * 100) + "%", Math.round(s.crit * 100) + "%", s.reach, Math.round((s.cd - 1) * 100) + "%", Math.round(s.area * 100) + "%", Math.round(s.duration * 100) + "%", s.regen.toFixed(1), s.mult, Math.round(s.projectile * 100) + "%", Math.round(s.critPower * 100) + "%", Math.round(s.charge * 100) + "%", "+" + s.prosperity + "%", "+" + Math.round(s.luck * 100) + "%"][i]}</strong></div>`,
       )
       .join("") +
     "</div>"
@@ -77,21 +104,39 @@ export function hero(s: Save, id = 0) {
 export function map(s: Save, id = 0) {
   return panel(
     "Escolha de cenário",
-    `<div class="landscape"></div><article class="center"><div class="traveler">${identity(roster[id])}</div><small>JORNADA I &nbsp; ◆ &nbsp; SANTUÁRIO &nbsp; ◆ &nbsp; 20 MIN</small><h3>Santuário da Lua Carmesim</h3><p>Purifique os jardins sob a Lua de Sangue. Derrote a Kitsune que desperta aos vinte minutos.</p><p>Inimigos conhecidos · ${
+    `<div class="landscape"></div><article class="center"><div class="traveler">${identity(roster[id])}</div><small>JORNADA I &nbsp; ◆ &nbsp; SANTUÁRIO &nbsp; ◆ &nbsp; 10 OU 20 MIN</small><h3>Santuário da Lua Carmesim</h3><p>Purifique os jardins sob a Lua de Sangue. Derrote a Kitsune que desperta aos 20 minutos no Normal ou aos 10 no Turbo.</p><p>Inimigos conhecidos · ${
       enemies
         .filter((c, i) => s.seen[i])
         .map((c) => c[0])
         .join(", ") || "Nenhum"
-    } &nbsp; / &nbsp; Recorde · ${clock(s.record)}</p>${btn("difficulty", "Escolher dificuldade", "Torii", "primary")}<p class="help">WASD ou setas para mover &nbsp; · &nbsp; Ataques automáticos &nbsp; · &nbsp; Esc para pausar</p></article>`,
+    } &nbsp; / &nbsp; Recorde normal · ${clock(s.record)}</p>${btn("difficulty", "Escolher dificuldade", "Torii", "primary")}<p class="help">WASD ou setas para mover &nbsp; · &nbsp; Ataques automáticos &nbsp; · &nbsp; Esc para pausar</p></article>`,
     "map",
   );
 }
-export function log(page: string, s: Save) {
+export function log(page: string, s: Save, group = 0) {
   let content = "",
     title = "";
   if (page === "shrine") {
     title = "Bênçãos do Santuário";
-    content = `<div class="line">${jade(s.jade)} Fragmentos de Jade ${btn("refund", "Reembolsar", "RotateCcw")}</div><div class="grid">${blessings.map((n, i) => `<div class="row">${icon(blessingIcons[i])}<div><b>${n} · ${s.bless[i]}/5</b><p>${benefits[i]}</p></div>${s.bless[i] === 5 ? "MAX" : btn("buy" + i, jade(cost(s.bless[i])), "", s.jade < cost(s.bless[i]) ? "poor" : "")}</div>`).join("")}</div>`;
+    content = `<div class="line">${jade(s.jade)} Fragmentos de Jade ${btn("refund", "Reembolsar", "RotateCcw")}</div>
+<div class="path-tabs">${groups.map((n, i) => `<button data-act="group${i}" aria-pressed="${group === i}">${n}</button>`).join("")}</div>
+<div class="grid altar">${catalog
+      .map(({ name, group: k, max, id }, i) => {
+        if (k !== group) return "";
+        const l = s.bless[i],
+          price = cost(l, i);
+        const hint = (
+          {
+            multi: "Disparos, meteoros e orbitais com potência integral.",
+            revives: "Retorne com 50% de vida e 3 s de proteção.",
+            reroll: "2 usos gratuitos por jornada.",
+            skip: "1 uso gratuito · +25% de XP e +10% de vida.",
+            ban: "1 uso gratuito · substituição imediata.",
+          } as Record<string, string>
+        )[id];
+        return `<div class="row">${icon(blessingIcons[i])}<div><b>${name}</b> <small>· Nv. ${l}/${max}</small><p>${benefit(i, l)}${l < max ? `<br><span class="gold">→ ${benefit(i, l + 1)}</span>` : ""}</p>${hint ? `<p>${hint}</p>` : ""}</div>${l === max ? "<small>Máximo</small>" : `<button data-act="buy${i}" aria-label="Comprar ${name} por ${price} de jade" ${s.jade < price ? "disabled" : ""}>${jade(price)}</button>`}</div>`;
+      })
+      .join("")}</div>`;
   } else if (page === "beasts") {
     title = "Bestiário";
     content = enemies
@@ -110,7 +155,7 @@ export function log(page: string, s: Save) {
         .join("");
   } else if (page === "awards") {
     title = "Conquistas";
-    content = `<p>${btn("records", "Recordes", "Trophy")} ${s.runs} jornadas &nbsp; ◆ &nbsp; ${s.wins} vitórias &nbsp; ◆ &nbsp; ${s.kills.reduce((a, b) => a + b, 0)} exorcismos</p><div class="grid">${achievements.map((a, i) => ((i === 30 && !s.awards[i]) || (!known(s, 1) && ((i >= 14 && i <= 18) || i === 22)) ? "" : `<div class="row ${s.awards[i] ? "unlocked" : ""}">${i >= 23 && s.awards[i] ? symbol("conquista") : icon(s.awards[i] ? "Trophy" : "Lock")}<div><b>${a}</b>${i >= 14 ? "<p>" + ["Encontre o espírito secreto.", "Termine uma jornada com Okami.", "Ative Foxen Spirit.", "Leve as seis artes de Okami ao nível 8.", "Evolua as seis artes na mesma jornada.", "Vença como Caçador de Yokai.", "Vença no Pesadelo.", "Vença na Lua de Sangue.", "Vença na Lua de Sangue com Okami.", ...conditions][i - 14] + "</p>" : ""}</div>${jade(20)}</div>`)).join("")}</div>`;
+    content = `<p>${btn("records", "Recordes", "Trophy")} ${s.runs} jornadas &nbsp; ◆ &nbsp; ${s.wins} vitórias &nbsp; ◆ &nbsp; ${s.kills.reduce((a, b) => a + b, 0)} exorcismos</p><div class="grid">${achievements.map((a, i) => ((i === 30 && !s.awards[i]) || (!known(s, 1) && ((i >= 14 && i <= 18) || i === 22)) ? "" : `<div class="row ${s.awards[i] ? "unlocked" : ""}">${i >= 23 && s.awards[i] ? symbol("conquista") : icon(s.awards[i] ? "Trophy" : "Lock")}<div><b>${a}</b>${i >= 14 ? "<p>" + ["Encontre o espírito secreto.", "Termine uma jornada com Okami.", "Ative Foxen Spirit.", "Leve as seis artes de Okami ao nível 8.", "Evolua as seis artes na mesma jornada.", "Vença como Caçador de Yokai.", "Vença no Pesadelo.", "Vença na Lua de Sangue.", "Vença na Lua de Sangue com Okami.", ...conditions, ...turboGoals.map((t) => t[1])][i - 14] + "</p>" : ""}</div>${s.pendingAwards.includes(i) ? "<small>Pendente</small>" : s.awards[i] ? "<small>Pago</small>" : ""}${jade(20)}</div>`)).join("")}</div>`;
   } else if (page === "book") {
     title = "Grimório";
     content =
@@ -126,7 +171,7 @@ export function log(page: string, s: Save) {
     content += grimoire(s) + codex(s);
   } else {
     title = "Créditos";
-    content = `<article class="center">${crest}<h3>Sankei</h3><small>Blood Moon &nbsp; ◆ &nbsp; 0.3.0 · The Forbidden Script</small><p>Universo e personagem da campanha de RPG Sankei.</p><p>Desenvolvimento, direção de arte e áudio procedural com Codex.<br>Ilustrações e sprites originais gerados com OpenAI Image Generation.</p><p>Phaser · Vite · Lucide · Cinzel · Spectral · Alegreya Sans</p><p>Hinako foi adaptada da ficha visual fornecida pelo criador de Sankei. Os encontros desta jornada não estabelecem o cânone da campanha.</p></article>`;
+    content = `<article class="center">${crest}<h3>Sankei</h3><small>Blood Moon &nbsp; ◆ &nbsp; 0.4.0</small><p>Universo e personagem da campanha de RPG Sankei.</p><p>Desenvolvimento, direção de arte e áudio procedural com Codex.<br>Ilustrações e sprites originais gerados com OpenAI Image Generation.</p><p>Phaser · Vite · Lucide · Cinzel · Spectral · Alegreya Sans</p><p>Hinako foi adaptada da ficha visual fornecida pelo criador de Sankei. Os encontros desta jornada não estabelecem o cânone da campanha.</p></article>`;
   }
   return panel(title, content);
 }
@@ -159,8 +204,40 @@ export function options(s: Save) {
       )}${btn("full", "Tela cheia", "Maximize")}</div><div class="line">${btn("export", "Exportar save", "Download")}${btn("import", "Importar save", "Upload")}${btn("reset", "Redefinir progresso", "RotateCcw")}</div><input type="file" accept=".json" hidden>`,
   );
 }
-export function cards(g: Run) {
-  return `<div class="veil"><div class="choices"><small>Nível ${g.xp.level - g.xp.queue + 1} &nbsp; ◆ &nbsp; Escolha uma bênção</small><h2>Despertar Espiritual</h2><div class="cards">${g.picks.map((i, j) => `<button data-act="pick${j}" class="card"><small>${i >= 14 ? "Oferenda" : (i < 6 ? "Ofensiva" : "Passiva") + (g.l[i] ? "" : " · Nova")}</small>${badge(g.hero, i)}<b>${g.hero.skills[i]}</b><strong>${i >= 14 ? "Bônus" : "Nv. " + g.l[i] + " → " + (g.l[i] + 1)}</strong><p>${g.hero.describe(i, g.l[i] + 1)}</p>${i < 6 ? `<em>${g.l[i] === 7 && g.l[g.hero.recipes[i]] ? "Evolução no próximo baú" : "Combina com " + skills[g.hero.recipes[i]]}</em>` : ""}<kbd>${j + 1}</kbd></button>`).join("")}</div></div></div>`;
+export function cards(g: Run, banning = false, target = -1) {
+  const n = Math.min(3, g.alternatives.length);
+  const control = (
+    act: string,
+    label: string,
+    desc: string,
+    uses: number,
+    ok = true,
+  ) =>
+    `<button data-act="${act}" ${uses && ok ? "" : "disabled"}><b>${label} · ${uses}</b><span>${desc}</span></button>`;
+  const cancel = btn("banCancel", "Cancelar · Esc");
+  if (target >= 0) {
+    const i = g.picks[target],
+      lost = g.lostEvolution(target);
+    return `<div class="veil"><section class="narrow center exile"><div class="ban-symbol">${badge(g.hero, i)}</div><h3>Banir ${g.hero.skills[i]}?</h3><p>A carta será substituída agora e não voltará nesta jornada. Os níveis adquiridos serão mantidos.</p>${lost ? `<p class="gold">A evolução <b>${lost}</b> ficará indisponível.</p>` : ""}${btn("banConfirm", "Confirmar banimento", "Lock", "primary")} ${cancel}</section></div>`;
+  }
+  const controls = banning
+    ? cancel
+    : control(
+        "reroll",
+        "Atualizar",
+        `Trocar ${n} de 3 cartas`,
+        g.uses.reroll,
+        n > 0,
+      ) +
+      control("passLevel", "Pular", "+25% de XP · +10% de vida", g.uses.skip) +
+      control(
+        "banSelect",
+        "Banir",
+        "Substituir uma carta",
+        g.uses.ban,
+        g.picks.some((_, j) => g.canBan(j)),
+      );
+  return `<div class="veil"><div class="choices"><small>Nível ${g.xp.level - g.xp.queue + 1} &nbsp; ◆ &nbsp; ${banning ? "Selecione uma carta para banir" : "Escolha uma bênção"}</small><h2>${banning ? "Banimento" : "Despertar Espiritual"}</h2><div class="cards">${g.picks.map((i, j) => `<button data-act="pick${j}" class="card" ${banning && !g.canBan(j) ? "disabled" : ""}><small>${i >= 14 ? "Oferenda" : (i < 6 ? "Ofensiva" : "Passiva") + (g.l[i] ? "" : " · Nova")}</small>${badge(g.hero, i)}<b>${g.hero.skills[i]}</b><strong>${i >= 14 ? "Bônus" : "Nv. " + g.l[i] + " → " + (g.l[i] + 1)}</strong><p>${g.hero.describe(i, g.l[i] + 1)}${g.s.mult && (g.arc ? i === 0 : g.fox ? [0, 4].includes(i) : [0, 1, 3].includes(i)) ? `<br><span class="gold">Multiplicidade · +${g.s.mult}</span>` : ""}</p>${i < 6 ? `<em>${g.l[i] === 7 && g.l[g.hero.recipes[i]] ? "Evolução no próximo baú" : "Combina com " + skills[g.hero.recipes[i]]}</em>` : ""}<kbd>${j + 1}</kbd></button>`).join("")}</div><div class="destiny">${controls}</div></div></div>`;
 }
 export function build(g: Run, detail = false) {
   return (
@@ -181,7 +258,7 @@ export function build(g: Run, detail = false) {
 export function result(g: Run) {
   return panel(
     g.state === "win" ? "Santuário purificado" : "Jornada interrompida",
-    `<div class="center">${identity(g.hero)}<small> ${g.tier.name} · ${g.debug ? "Teste sem registro" : g.state === "win" ? "Vitória" : "Derrota"}</small><h3>${clock(g.time)} &nbsp; · &nbsp; Nível ${g.xp.level}</h3><p>${g.kills} abates &nbsp; ◆ &nbsp; ${g.bosses} chefes &nbsp; ◆ &nbsp; ${Math.floor(g.xp.total)} EXP &nbsp; ◆ &nbsp; ${g.damage.reduce((a, b) => a + b, 0)} de dano &nbsp; ◆ &nbsp; ${g.debug ? "Laboratório" : jade(g.jade)}</p>${g.debug ? "" : `<p>Base ${g.base} × ${g.tier.jade} &nbsp; + &nbsp; Vitória ${g.victory} &nbsp; + &nbsp; Conquistas ${g.awards.length * 20} &nbsp; = &nbsp; ${jade(g.jade)}</p>`}
+    `<div class="center">${identity(g.hero)}<small> ${g.tier.name} · ${g.mode} · ${g.debug ? "Teste sem registro" : g.state === "win" ? "Vitória" : "Derrota"}</small><h3>${clock(g.time)} &nbsp; · &nbsp; Nível ${g.xp.level}</h3><p>${g.kills} abates &nbsp; ◆ &nbsp; ${g.bosses} chefes &nbsp; ◆ &nbsp; ${Math.floor(g.xp.total)} EXP &nbsp; ◆ &nbsp; ${g.damage.reduce((a, b) => a + b, 0)} de dano &nbsp; ◆ &nbsp; ${g.debug ? "Laboratório" : jade(g.jade)}</p>${g.debug ? "" : `<p>Jornada ${g.jade - g.prizeJade} (base ${g.base} × ${g.tier.jade} + ${g.victory} de vitória, Prosperidade +${g.s.prosperity}% e fator ${g.turbo ? "50" : "100"}%) · Conquistas +${g.prizeJade} = &nbsp; ${jade(g.jade)}</p>`}
  ${g.state === "win" && !g.debug ? '<p class="gold">◆ Selo de conclusão · ' + g.tier.name + "</p>" : ""}${g.records.length ? "<p>Recordes · " + g.records.join(", ") + "</p>" : ""}${g.awards.length ? '<p class="gold">Conquistas · ' + g.awards.map((i) => achievements[i]).join(" • ") + "</p>" : ""}
  ${btn("start", "Nova partida", "RotateCcw", "primary")} ${btn("home", "Menu principal", "House")}</div><div class="grid">${build(g)}</div>`,
     g.state,

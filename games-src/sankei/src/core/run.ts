@@ -6,7 +6,8 @@ import { stats, hinako } from "../entities/character";
 import { Enemy, Point, dist } from "../entities/enemy";
 import { enemies } from "../data/enemies";
 import { zero } from "../storage/save";
-import { choices } from "../systems/upgrades";
+import { bonus, catalog } from "../data/meta";
+import { choices, poolFor } from "../systems/upgrades";
 import { Experience } from "../systems/experience";
 import { eligible } from "../systems/evolution";
 import { Director } from "../systems/horde";
@@ -20,6 +21,22 @@ import { Arcana, rareChance } from "../combat/arcana";
 export class Run {
   arc?: Arcana;
   potions = 0;
+  prizeJade = 0;
+  revivals = 0;
+  revives: number;
+  shield: number;
+  uses: { skip: number; reroll: number; ban: number };
+  banned = new Set<number>();
+  get progress() {
+    return this.time * (this.turbo ? 2 : 1);
+  }
+  get mode() {
+    return this.turbo ? "Turbo" : "Normal";
+  }
+  get chargeRate() {
+    return (this.arc?.charge ?? 1) * this.s.charge;
+  }
+
   hurtPose = 0;
   state: "play" | "assimilate" | "level" | "chest" | "win" | "loss" = "play";
   x = 0;
@@ -99,11 +116,20 @@ export class Run {
   magnet = 0;
   emit = (sound: string) => {};
   constructor(
-    public b = zero(8),
+    public b = zero(catalog.length),
     public debug = false,
     public readonly hero = hinako,
     public readonly tier = tiers[1],
+    public readonly turbo = false,
   ) {
+    this.b = b.slice();
+    this.revives = bonus(b, "revives");
+    this.shield = bonus(b, "shield");
+    this.uses = {
+      skip: 1 + bonus(b, "skip"),
+      reroll: 2 + bonus(b, "reroll"),
+      ban: 1 + bonus(b, "ban"),
+    };
     if (hero.id === "vaelan") this.arc = new Arcana();
     this.l[0] = 0;
     this.l[hero.initial] = 1;
@@ -128,7 +154,7 @@ export class Run {
       if (e === except || e.hp <= 0) continue;
       let d = dist(e, p);
       if (
-        d > (this.time < 55 ? 340 : 540) ** 2 ||
+        d > (this.progress < 55 ? 340 : 540) ** 2 ||
         Math.abs(e.y - this.y) > this.h * 0.49 ||
         Math.abs(e.x - this.x) > this.w * 0.49
       )
@@ -146,15 +172,35 @@ export class Run {
     dmg *= 1 - (this.arc?.domain?.resist ?? 0);
     this.hurtPose = 0.24;
     const before = this.hp;
-    this.hp = Math.max(
-      0,
-      this.hp -
-        Math.max(
-          1,
-          Math.round(((dmg - this.s.armor) * 100) / (100 + this.s.armor * 3)),
-        ),
+    const damage = Math.max(
+      1,
+      Math.round(((dmg - this.s.armor) * 100) / (100 + this.s.armor * 3)),
     );
+    const absorbed = Math.min(this.shield, damage);
+    this.shield -= absorbed;
+    this.hp = Math.max(0, this.hp - (damage - absorbed));
     this.taken += before - this.hp;
+    if (this.hp === 0 && this.revives > 0) {
+      this.revives--;
+      this.revivals++;
+      this.hp = this.s.max / 2;
+      this.inv = 3;
+      this.snare = 0;
+      this.hurtPose = 0;
+      this.impact = 0.22;
+      this.grid.visit(this.x, this.y, 210, (e) => this.push(e, 125));
+      this.fx.add(
+        this,
+        "ring",
+        240,
+        0.8,
+        this.arc ? 0xffcc70 : this.fox ? 0x6affee : 0xff94bc,
+      );
+      this.fx.add(this, "revive", 160, 1.05);
+      this.emit("potion");
+      this.notice("Ressurreição · 3 s de proteção");
+      return;
+    }
     this.inv = 0.72;
     this.impact = 0.16;
     this.emit("hurt");
@@ -165,7 +211,9 @@ export class Run {
     const n = Math.max(
       1,
       Math.round(
-        dmg * (!e.elite && e.guard > 0 ? 0.72 : 1) * (crit ? 2 : 1) -
+        dmg *
+          (!e.elite && e.guard > 0 ? 0.72 : 1) *
+          (crit ? this.s.critPower : 1) -
           (e.k === 4 ? 4 : 0),
       ),
     );
@@ -203,12 +251,13 @@ export class Run {
       this.res = Math.min(
         100,
         this.res +
-          (this.arc?.charge ?? 1) *
+          this.chargeRate *
             (e.boss
               ? 50
               : e.elite
                 ? 14
-                : Math.max(0.14, 1.1 - this.time / 390) /
+                : ((this.turbo ? 2 : 1) *
+                    Math.max(0.14, 1.1 - this.progress / 390)) /
                   Math.max(1, this.tier.spawn)),
       );
     this.fx.add(e, "dust", e.size, 0.44, 0x96e6ff);
@@ -216,14 +265,14 @@ export class Run {
     this.drop(
       e,
       0,
-      (enemies[e.k][6] * (e.elite ? 4 : 1)) /
-        (this.time < 15 || e.boss
+      (enemies[e.k][6] * (e.elite ? 4 : this.turbo && !e.boss ? 2 : 1)) /
+        (this.progress < 15 || e.boss
           ? 1
           : Math.max(
               1,
-              1 + (this.tier.spawn - 1) * Math.min(1, this.time / 125),
+              1 + (this.tier.spawn - 1) * Math.min(1, this.progress / 125),
             ) *
-            (1 + (0.22 * this.time) / 1200)),
+            (1 + (0.22 * this.progress) / 1200)),
     );
     if (e.elite || e.boss) {
       if (e.boss) this.bosses++;
@@ -336,6 +385,7 @@ export class Run {
     if (!Number.isInteger(i) || i < 0 || i > 16) return false;
     if (i < 14) {
       if (
+        this.banned.has(i) ||
         !this.hero.ids[i] ||
         this.l[i] >= max(i) ||
         (i >= 6 && !this.l[i] && this.l.slice(6).filter(Boolean).length >= 6)
@@ -346,7 +396,7 @@ export class Run {
     if (i === 14) this.hp = Math.min(this.s.max, this.hp + 35);
     if (i === 15) this.jade += 15;
     if (i === 16 && this.form <= 0 && !this.awakening)
-      this.res = Math.min(100, this.res + 40 * (this.arc?.charge ?? 1));
+      this.res = Math.min(100, this.res + 40 * this.chargeRate);
     this.refresh();
     return true;
   }
@@ -359,7 +409,7 @@ export class Run {
       this.reward = i;
       this.emit(this.arc ? "vEvo" : "evo");
     } else {
-      this.reward = choices(this.l, Math.random, this.hero)[0];
+      this.reward = choices(this.l, Math.random, this.hero, this.banned)[0];
       this.grant(this.reward);
       this.emit("chest");
     }
@@ -374,14 +424,92 @@ export class Run {
     }
     if (this.xp.queue) {
       this.state = "level";
-      this.picks = choices(this.l, Math.random, this.hero);
+      this.picks = choices(this.l, Math.random, this.hero, this.banned);
       this.emit("level");
     } else this.state = "play";
   }
-  choose(index: number) {
-    if (this.state !== "level" || this.picks[index] === undefined) return;
+  get alternatives() {
+    return poolFor(this.l, this.hero, this.banned).filter(
+      (i) => !this.picks.includes(i),
+    );
+  }
+  canBan(index: number) {
+    const i = this.picks[index];
+    return (
+      this.state === "level" &&
+      this.xp.queue > 0 &&
+      this.uses.ban > 0 &&
+      poolFor(this.l, this.hero, this.banned).includes(i) &&
+      this.alternatives.length > 0
+    );
+  }
+  lostEvolution(index: number) {
+    const i = this.picks[index];
+    const skill = i < 6 ? i : this.hero.recipes.indexOf(i);
+    if (skill < 0 || this.evolved[skill] || (i >= 6 && this.l[i] > 0))
+      return "";
+    const passive = this.hero.recipes[skill];
+    if (
+      this.banned.has(skill) ||
+      (!this.l[passive] && this.banned.has(passive))
+    )
+      return "";
+    return this.hero.evo[skill];
+  }
+  ban(index: number) {
+    if (!this.canBan(index)) return false;
+    const i = this.picks[index];
+    const replacement = choices(
+      this.l,
+      Math.random,
+      this.hero,
+      this.banned,
+      this.picks,
+      1,
+    )[0];
+    if (replacement === undefined) return false;
+    this.banned.add(i);
+    this.uses.ban--;
+    this.picks[index] = replacement;
+    return true;
+  }
+  reroll() {
+    if (this.state !== "level" || !this.xp.queue || this.uses.reroll <= 0)
+      return false;
+    const n = Math.min(3, this.alternatives.length);
+    if (!n) return false;
+    const replacements = choices(
+      this.l,
+      Math.random,
+      this.hero,
+      this.banned,
+      this.picks,
+      n,
+    );
+    this.picks.splice(0, n, ...replacements);
+    this.uses.reroll--;
+    return true;
+  }
+  skip() {
+    if (this.state !== "level" || !this.xp.queue || this.uses.skip <= 0)
+      return false;
+    this.uses.skip--;
     this.xp.queue--;
-    this.grant(this.picks[index]);
+    this.hp = Math.min(this.s.max, this.hp + this.s.max * 0.1);
+    this.xp.add(this.xp.next * 0.25);
+    this.refresh();
+    this.next();
+    return true;
+  }
+  choose(index: number) {
+    if (
+      this.state !== "level" ||
+      !this.xp.queue ||
+      this.picks[index] === undefined
+    )
+      return;
+    if (!this.grant(this.picks[index])) return;
+    this.xp.queue--;
     this.next();
   }
   transform() {

@@ -26,12 +26,13 @@ export function difficulty(
   id: number,
   index: number,
   details = false,
+  turbo = false,
 ) {
   const q = tiers[index];
   if (details)
     return panel(
       q.name,
-      `<article class="center">${seal(index)}<h3>${q.trait}</h3><p>${["Padrões básicos e leques menores.", "Padrões completos. Cuidado com os círculos carmesins.", "Os chefes combinam marcas no solo com seus golpes.", "Chefes encadeiam investidas e mudam de fase.", "Presságio, Ascensão, Eclipse e Lua Carmesim. A cada cinco minutos a corrupção avança. Chefes chamam reforços."][index]}</p></article><div class="attrs">${Object.entries(
+      `<article class="center">${seal(index)}<h3>${q.trait}</h3><p>${["Padrões básicos e leques menores.", "Padrões completos. Cuidado com os círculos carmesins.", "Os chefes combinam marcas no solo com seus golpes.", "Chefes encadeiam investidas e mudam de fase.", "Presságio, Ascensão, Eclipse e Lua Carmesim. A cada " + (turbo ? "dois minutos e meio" : "cinco minutos") + " a corrupção avança. Chefes chamam reforços."][index]}</p></article><div class="attrs">${Object.entries(
         {
           "Vida inimiga": q.hp,
           "Dano inimigo": q.damage,
@@ -43,7 +44,7 @@ export function difficulty(
           "Dano dos chefes": q.bossDamage,
           "Cadência dos chefes": q.frequency,
           Cura: q.heal,
-          Jade: q.jade,
+          Jade: q.jade * (turbo ? 0.5 : 1),
           "Tempo de aviso": q.warning,
         },
       )
@@ -53,15 +54,15 @@ export function difficulty(
         )
         .join(
           "",
-        )}</div><p>Até ${q.cap} criaturas comuns · até ${q.affixes} afixo(s) por elite · eventos a cada ${q.event} s após o primeiro cerco.</p>`,
+        )}</div><p>Até ${q.cap} criaturas comuns · até ${q.affixes} afixo(s) por elite · eventos a cada ${q.event / (turbo ? 2 : 1)} s após o primeiro cerco.</p>`,
       "modifiers",
     );
   return panel(
     "Escolha de dificuldade",
-    `<div class="center"><small>${roster[id].name} &nbsp; ◆ &nbsp; SANTUÁRIO DA LUA CARMESIM</small></div><div class="tiers">${tiers
+    `<div class="center"><small>${roster[id].name} &nbsp; ◆ &nbsp; SANTUÁRIO DA LUA CARMESIM</small></div><div class="path-tabs modes">${["Normal", "Turbo"].map((m, i) => `<button data-act="mode${i}" aria-pressed="${turbo === !!i}">${icon(i ? "Wind" : "Timer")}<b>${m}</b> · Chefe aos ${i ? 10 : 20} min · ${i ? 50 : 100}% de jade</button>`).join("")}</div><div class="tiers">${tiers
       .map((d, k) => {
-        const r = s.records[recordKey(roster[id].id, k)];
-        return `<button data-act="tier${k}" class="rank" style="--hue:${d.color}" aria-pressed="${index === k}"><small>${d.subtitle}</small>${seal(k)}<b>${d.name}</b><em>${d.quote}</em><span>${d.trait}</span><strong>${d.jade.toFixed(2).replace(".", ",")}× Jade</strong><span>${r?.wins ? "✦ Concluído" : "Recorde"} · ${r ? clock(r.time) : "—"}</span><small>${index === k ? "◆ Selecionada" : k === 1 ? "Recomendada" : "◇"}</small></button>`;
+        const r = s.records[recordKey(roster[id].id, k, undefined, turbo)];
+        return `<button data-act="tier${k}" class="rank" style="--hue:${d.color}" aria-pressed="${index === k}"><small>${d.subtitle}</small>${seal(k)}<b>${d.name}</b><em>${d.quote}</em><span>${d.trait}</span><strong>${(d.jade * (turbo ? 0.5 : 1)).toLocaleString("pt-BR", { minimumFractionDigits: 2 }).replace(".", ",")}× Jade</strong><span>${r?.wins ? "✦ Concluído" : "Recorde"} · ${r ? clock(r.time) : "—"}</span><small>${index === k ? "◆ Selecionada" : k === 1 ? "Recomendada" : "◇"}</small></button>`;
       })
       .join(
         "",
@@ -69,23 +70,59 @@ export function difficulty(
     "trials",
   );
 }
-export function records(s: Save) {
+export function records(
+  s: Save,
+  f: { hero: number; tier: number; turbo: boolean },
+) {
+  const selectors = (
+    kind: string,
+    items: string[],
+    active: number,
+    start = 0,
+  ) =>
+    '<div class="path-tabs">' +
+    items
+      .map((n, i) =>
+        n
+          ? '<button data-act="filter:' +
+            kind +
+            ":" +
+            (i + start) +
+            '" aria-pressed="' +
+            (active === i + start) +
+            '">' +
+            n +
+            "</button>"
+          : "",
+      )
+      .join("") +
+    "</div>";
   return panel(
     "Recordes",
     `<small>SANTUÁRIO DA LUA CARMESIM</small>` +
+      selectors("mode", ["Normal", "Turbo"], +f.turbo) +
+      selectors(
+        "hero",
+        ["Todos", ...roster.map((h, i) => (known(s, i) ? h.name : ""))],
+        f.hero,
+        -1,
+      ) +
+      selectors("tier", ["Todas", ...tiers.map((t) => t.name)], f.tier, -1) +
       roster
         .map((c, i) =>
-          !known(s, i)
+          !known(s, i) || (f.hero >= 0 && f.hero !== i)
             ? ""
             : `${identity(c)}${tiers
                 .map((d) => {
-                  const r = s.records[recordKey(c.id, d.id)];
+                  if (f.tier >= 0 && d.id !== f.tier) return "";
+                  const r =
+                    s.records[recordKey(c.id, d.id, undefined, f.turbo)];
                   return `<div class="row">${seal(d.id)}<div><b style="color:${d.color}">${d.name} ${r?.wins ? "◆ Concluída" : ""}</b><p>${r ? `Partidas ${r.runs} · Vitórias ${r.wins} · Derrotas ${r.losses} · Melhor pontuação ${r.score}<br>${clock(r.time)} · Nv. ${r.level} · ${r.kills} abates · ${r.damage} de dano${r.first ? " · 1ª vitória em " + new Date(r.first).toLocaleDateString("pt-BR") : ""}` : "Sem registro"}</p></div></div>`;
                 })
                 .join("")}`,
         )
         .join("") +
-      (s.legacy.runs || s.legacy.time
+      (!f.turbo && f.hero < 0 && f.tier < 0 && (s.legacy.runs || s.legacy.time)
         ? `<h3>Versão anterior</h3><p>${s.legacy.runs} partidas · ${s.legacy.wins} vitórias · ${clock(s.legacy.time)} · Nv. ${s.legacy.level} · ${s.legacy.kills} abates</p>`
         : ""),
   );

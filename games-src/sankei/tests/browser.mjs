@@ -12,7 +12,8 @@ const browser = await chromium.launch({
 });
 try {
   const p = await browser.newPage({ viewport: { width: 1366, height: 768 } });
-  p.setDefaultTimeout(5500);
+  p.setDefaultTimeout(15000);
+  p.setDefaultNavigationTimeout(60000);
   const errors = [];
   p.on("pageerror", (e) => {
     errors.push(e.message);
@@ -36,6 +37,74 @@ try {
     console.log(name);
   };
   const click = (a) => p.locator('[data-act="' + a + '"]').click();
+  await p.goto(base);
+  const profile = fresh();
+  profile.jade = 8025;
+  await p.evaluate(
+    ([key, profile]) => localStorage.setItem(key, JSON.stringify(profile)),
+    [key, profile],
+  );
+  await p.reload();
+  await click("shrine");
+  await click("buy15");
+  await click("buy15");
+  await shot("loja");
+  await click("group1");
+  await click("buy10");
+  await click("refund");
+  await p.getByRole("button", { name: "Cancelar" }).click();
+  await click("refund");
+  await click("yes");
+  assert.equal(
+    await p.evaluate((key) => JSON.parse(localStorage.getItem(key)).jade, key),
+    8025,
+  );
+  await click("back");
+  await click("awards");
+  await click("records");
+  await click("filter:mode:1");
+  await click("filter:hero:2");
+  await click("filter:tier:3");
+  await shot("filtros");
+  await click("back");
+  await p.waitForSelector("main.awards");
+  await click("back");
+  await click("settings");
+  const before = await p.evaluate((key) => localStorage.getItem(key), key);
+  await p.locator("input[type=file]").setInputFiles({
+    name: "invalido.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ ...profile, pendingAwards: [0, 0] })),
+  });
+  await p.getByText(/Arquivo inválido/).waitFor();
+  assert.equal(
+    await p.evaluate((key) => localStorage.getItem(key), key),
+    before,
+  );
+  await click("back");
+  await click("hero");
+  await click("map");
+  await click("difficulty");
+  await click("mode1");
+  await click("start");
+  await p.waitForSelector("main.play", { state: "attached" });
+  await p.keyboard.press("Escape");
+  await click("restart");
+  await p.keyboard.press("Escape");
+  await click("restart");
+  await click("yes");
+  await p.waitForSelector("main.play", { state: "attached" });
+  assert.match(await p.locator("#rank").textContent(), /Turbo/);
+  await p.keyboard.press("Escape");
+  await click("leave");
+  await click("yes");
+  const ended = await p.evaluate(
+    (key) => JSON.parse(localStorage.getItem(key)),
+    key,
+  );
+  assert.equal(ended.jade, 8025);
+  assert.equal(ended.runs, 0);
+  await p.evaluate((key) => localStorage.removeItem(key), key);
   await p.goto(base + "gallery.html");
   await p.waitForSelector("#cast img");
   await shot("colecao");
@@ -94,21 +163,72 @@ try {
   await click("map");
   await click("difficulty");
   await click("tier4");
+  await click("mode1");
+  for (const [width, height] of [
+    [1280, 720],
+    [1920, 1080],
+    [2560, 1440],
+    [1366, 768],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await shot("turbo-" + width);
+  }
   await click("start");
   await p.waitForFunction(() => window.run && window.run.time > 0.1);
   await p.keyboard.press("F2");
   const run = (fn) => p.evaluate(fn);
   await run(() => {
+    if (!run.turbo) throw Error("Modo incorreto");
+    run.b[15] = 2;
+    run.refresh();
+    run.shield = 25;
+    run.revives = 2;
     run.god = true;
     run.notice("");
     run.emit = () => {};
   });
   await shot("hud");
+  await run(() => {
+    run.god = false;
+    run.inv = 0;
+    run.hurt(1e5);
+    run.god = true;
+  });
+  assert.equal(await run(() => run.revives), 1);
+  await shot("retorno");
   await run(() => run.xp.add(run.xp.next));
   await p.waitForSelector(".cards");
+  for (const [width, height] of [
+    [1280, 720],
+    [1920, 1080],
+    [2560, 1440],
+    [1366, 768],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await shot("nivel-" + width);
+  }
   await shot("nivel");
+  await click("reroll");
+  await click("banSelect");
+  await p.keyboard.press("1");
+  await shot("banir");
+  await p.keyboard.press("Escape");
+  assert.equal(await run(() => run.uses.ban), 1);
+  await click("banSelect");
   await click("pick0");
-  await run(() => run.arc.absorb(run, 8));
+  await click("banConfirm");
+  assert.equal(await run(() => run.banned.size), 1);
+  await click("passLevel");
+  await run(() => run.xp.add(run.xp.next));
+  await p.waitForSelector(".cards");
+  await p.keyboard.press("2");
+  await p.waitForSelector("main.play", { state: "attached" });
+  await run(() => {
+    // O ensaio de efeitos usa uma construção de nível alto para não pausar em novas escolhas.
+    run.xp.level = 50;
+    run.xp.current = 0;
+    run.arc.absorb(run, 8);
+  });
   await p.waitForSelector(".folios");
   await p.waitForTimeout(550);
   await shot("assimilacao");
@@ -173,18 +293,28 @@ try {
     g.arc.cast(g, 4, g.mobs[1]);
     g.arc.cast(g, 2, g.mobs[2]);
   });
+  await p.waitForFunction(() => run.form > 0 && run.state === "play");
   await p.waitForTimeout(600);
   await shot("stress");
   console.log(
     "Amostra em Chrome",
     await run(async () => {
       const start = performance.now();
-      let n = 0;
+      let n = 0,
+        peak = 0;
+      const heapStart = performance.memory?.usedJSHeapSize;
       while (performance.now() - start < 3000) {
         await new Promise(requestAnimationFrame);
+        if (run.state !== "play" || run.form <= 0 || run.mobs.length < 520)
+          throw Error("Ensaio de carga interrompido");
+        peak = Math.max(peak, run.arc.pending.length);
         n++;
       }
       return {
+        peak,
+        heapStart,
+        heap: performance.memory?.usedJSHeapSize,
+        ms: (performance.now() - start) / n,
         fps: (n * 1000) / (performance.now() - start),
         mobs: run.mobs.length,
         zones: run.arc.terrain.active.length,

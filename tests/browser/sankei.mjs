@@ -65,7 +65,10 @@ test('Sankei carrega arte, fontes e cenário na subpasta do jogo', async t => {
   const download = page.waitForEvent('download');
   await click('export');
   const migrated = JSON.parse(await readFile(await (await download).path(), 'utf8'));
-  assert.equal(migrated.version, 4);
+  assert.equal(migrated.version, 5);
+  assert.equal(migrated.bless.length, 22);
+  assert.equal(migrated.awards.length, 37);
+  assert.deepEqual(migrated.pendingAwards, []);
   assert.equal(migrated.jade, legacy.jade);
   assert.equal(migrated.options.music, legacy.options.music);
   assert.equal(migrated.unlocked[1], 1);
@@ -76,8 +79,11 @@ test('Sankei carrega arte, fontes e cenário na subpasta do jogo', async t => {
   await checkScreen('vaelan-producao');
   await click('map');
   await click('difficulty');
+  await click('mode1');
+  await checkScreen('turbo-producao');
   await click('start');
   await page.waitForSelector('#avatar[alt="Vaelan"]');
+  assert.match(await page.locator('#rank').textContent(), /Turbo/);
   await page.waitForSelector('#stage canvas');
   await checkScreen('partida-vaelan');
   assert.equal(await page.evaluate(() => typeof window.run), 'undefined');

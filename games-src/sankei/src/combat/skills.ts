@@ -32,16 +32,17 @@ export class Skills {
       if (!l) continue;
       this.cd[i] -= dt;
       if (i !== 1 && this.cd[i] > 0) continue;
-      const { damage, cd, n, radius } = power(i, l),
+      const { damage, cd, n: base, radius } = power(i, l),
+        n = base + ([0, 1, 3].includes(i) ? s.mult : 0),
         r = radius * s.area,
         dmg = damage * s.damage * (ev ? (i === 3 ? 1.2 : 1.45) : 1);
       if (i === 1) {
-        this.orbs.length = ev ? 9 : n;
+        this.orbs.length = ev ? 9 + s.mult : n;
         for (let j = 0; j < this.orbs.length; j++) {
           const outer = ev && j >= 4,
             angle =
-              g.time * (2.2 + l * 0.26) * (outer ? -1 : 1) +
-              (tau * j) / (ev ? (outer ? 5 : 4) : n);
+              g.time * (2.2 + l * 0.26) * s.projectile * (outer ? -1 : 1) +
+              (tau * (outer ? j - 4 : j)) / (ev ? (outer ? 5 + s.mult : 4) : n);
           const p = (this.orbs[j] ??= { x: 0, y: 0 });
           p.x = g.x + Math.cos(angle) * r * (outer ? 1.4 : 1);
           p.y = g.y + Math.sin(angle) * r * (outer ? 1.4 : 1);
@@ -79,7 +80,7 @@ export class Skills {
           g.shots.fire(
             g,
             a,
-            485,
+            485 * s.projectile,
             i,
             dmg,
             10 * s.area,
@@ -102,12 +103,12 @@ export class Skills {
             k: i,
           });
       } else if (i === 3) {
-        const count = ev ? 24 : n;
+        const count = ev ? 24 + s.mult : n;
         for (let j = 0; j < count; j++)
           g.shots.fire(
             g,
             a + (ev ? (j * tau) / count : (j - Math.floor(n / 2)) * 0.33),
-            330 + (j % 3) * 40,
+            (330 + (j % 3) * 40) * s.projectile,
             i,
             dmg,
             19 * s.area,

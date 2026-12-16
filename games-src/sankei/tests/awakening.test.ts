@@ -4,7 +4,7 @@ import { fresh, parse } from "../src/storage/save";
 import { known, settle, reveal } from "../src/systems/progress";
 import { Run } from "../src/core/run";
 import { tiers } from "../src/data/difficulty";
-for (const version of [1, 2, 3, 4])
+for (const version of [1, 2, 3, 4, 5])
   for (const unlocked of [0, 1]) {
     it("mantém versão " + version + " e segredo " + unlocked, () => {
       const old = {
@@ -20,7 +20,7 @@ for (const version of [1, 2, 3, 4])
         records: { "okami/santuario/3": { wins: 2 } },
       };
       const s = parse(JSON.stringify(old));
-      expect(s.version).toBe(4);
+      expect(s.version).toBe(5);
       expect(known(s, 1)).toBe(!!unlocked);
       expect(known(s, 2)).toBe(true);
       expect(s.jade).toBe(120);
@@ -54,7 +54,8 @@ it("salva as descobertas sem bônus temporários e ignora o laboratório", () =>
     settle(s, g);
     if (debug) expect(s).toEqual(fresh());
   }
-  expect(s.awards.slice(23)).toEqual(Array(8).fill(1));
+  expect(s.awards.slice(23, 31)).toEqual(Array(8).fill(1));
+  expect(s.awards.slice(31)).toEqual(Array(6).fill(0));
   expect(s.awards[8]).toBe(0);
   expect(s.sageDamage[1]).toBe(150);
   expect(s.damage[1]).toBe(0);

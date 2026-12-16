@@ -1,4 +1,63 @@
-# Relatório de testes · The Forbidden Script 0.3.0
+# Relatório de testes · Sankei 0.4.0
+
+16/12/2026 · Windows · Node 22.24.0 · npm 10.9.11 · Chrome em modo headless. Referência local 0.3.0, revisão `1f70874`. Nenhum teste usou dados de produção.
+
+## Verificações funcionais
+
+- A referência passou em 97 testes. A candidata passou em 129 testes de lógica em quatro arquivos, além de `tsc --noEmit` e do build do Vite.
+- O catálogo aceitou 104 compras por 8.025 de jade e devolveu o valor integral. Os testes cobrem limites, perfis 1 a 5, cargas, banimentos, alternativas de zero a três, fila de XP, sobrevivência, repetições, cálculos de prêmio e recordes.
+- Na raiz, passaram `npm ci`, `npm run validate`, `npm run test:admin`, `npm run validate:admin`, `npm run test:foundry`, `npm run test:wiki` e `npm run build:static`. O build reinstalou as dependências fixadas do jogo, executou `npm run build` e montou 518 arquivos em `dist-site`.
+- `node --test tests/browser/sankei.mjs` passou em `/games/sankei/`. O Chrome carregou menu, artes, fontes e cenário, exportou em esquema 5 um perfil importado do esquema 3, iniciou Hinako em Normal e Vaelan em Turbo e confirmou o laboratório indisponível na distribuição. O Node emitiu um aviso sobre o tipo de módulo do arquivo `wiki/js/field-formats.js`.
+
+## Interface e carga
+
+`npm run test:e2e` passou em Chrome. A suíte cobre compra e reembolso, filtros, rejeição de arquivo inválido, cancelamento, reinício, saída sem jade, controles de nível, Ressurreição, Assimilação, magias e resultado. Foram capturadas a seleção de dificuldade e as cartas em 1280 × 720, 1366 × 768, 1920 × 1080 e 2560 × 1440.
+
+A referência 0.3.0 marcou 61,2 FPS com 520 criaturas. Na execução final da 0.4.0, Vaelan no nível 50, Lua de Sangue, Turbo, Multiplicidade II e repetição forçada manteve 520 criaturas em combate ativo durante 3 s. Média de 78,8 FPS e 12,69 ms por quadro, com pico observado de 15 impactos na fila. A memória JavaScript indicada pelo Chrome variou de 36,7 MB no início a 28,4 MB no fim. Os cenários têm configurações diferentes e a janela é curta para medir vazamentos ou concluir que houve ganho de desempenho.
+
+Uma tentativa anterior abriu a tela de nível durante o ensaio. A medição foi descartada. A suíte agora falha se a forma expirar, a população cair abaixo de 520 ou o combate pausar durante a amostra.
+
+## Aberturas com dano real
+
+`npm run balance:matrix` combinou três personagens, cinco dificuldades, dois modos, três perfis e duas rotas determinísticas. A semente 21 usa movimento circular a 0,72 rad/s, a 403 usa 0,53 rad/s. A estratégia prioriza habilidades e usa a Ultimate sem gastar os controles de escolha. Médias em segundos até a derrota ou até o corte de 150 s. Jade por minuto estima o encerramento como derrota no corte e exclui conquistas. O Turbo alcança fases posteriores no mesmo tempo de combate.
+
+| Perfil | Modo | Chegaram a 150 s | Tempo médio | Primeira escolha | Nível médio | Jade/min |
+|---|---|---:|---:|---:|---:|---:|
+| Sem compras | Normal | 13/30 | 100,4 | 5,6 | 10,6 | 11,65 |
+| Sem compras | Turbo | 9/30 | 91,2 | 2,2 | 16,2 | 17,87 |
+| 120 jade | Normal | 14/30 | 111,8 | 5,6 | 11,4 | 12,84 |
+| 120 jade | Turbo | 9/30 | 94,5 | 2,2 | 16,4 | 17,78 |
+| Catálogo completo | Normal | 30/30 | 150,0 | 3,6 | 16,7 | 33,63 |
+| Catálogo completo | Turbo | 26/30 | 146,2 | 1,8 | 28,2 | 66,16 |
+
+O perfil de 120 jade compra o primeiro nível de Vitalidade, Força espiritual, Proteção, Regeneração e Barreira Espiritual. A amostra aponta maior pressão inicial no Turbo. O jade por minuto nesse recorte inclui a curva de derrota mais rápida e elites antecipadas. Para comparar jornadas completas, veja os resultados abaixo.
+
+No Normal sem compras, 14 das 15 aberturas da semente 21 reproduziram tempo, vida, nível, abates e dano da 0.3.0. Vaelan em Exorcista caiu aos 124 s em vez de atingir o corte. Repeti o protocolo da 0.3.0 nas duas versões com sementes 21 a 40 e velocidade angular fixa de 0,72. O tempo médio passou de 105,85 s para 105,90 s. Uma tentativa antiga e nenhuma nova chegou ao corte. A diferença individual merece acompanhamento em partidas humanas.
+
+## Chefes e economia
+
+`npm run compare` usa Vaelan sem compras com invulnerabilidade e semente 403. Os níveis medianos entre as cinco dificuldades ficaram dentro da margem de investigação de 10% em cada chefe.
+
+| Modo | Primeiro | Segundo | Final | Cinco assimilações |
+|---|---:|---:|---:|---:|
+| Normal | 28 em 5 min | 45 em 10 min | 76 em 20 min | 5/5 |
+| Turbo | 28 em 2min30 | 46 em 5 min | 74 em 10 min | 5/5 |
+
+Uma jornada Turbo em Exorcista alcançou seis evoluções. Na Lua de Sangue em Normal, a luta ainda estava em andamento no corte de 1.500 s. O roteiro antigo terminou aos 1.381 s. O corte pertence ao simulador. No jogo, o combate continua até a vitória ou a derrota.
+
+`npm run compare:survival` usa a loja completa, dano real e uma trajetória por personagem em Exorcista. As seis simulações terminaram em vitória. O valor refere-se ao jade recorrente, incluindo Prosperidade.
+
+| Personagem | Normal | Turbo | Jade Normal | Jade Turbo |
+|---|---:|---:|---:|---:|
+| Hinako | 20min09 | 10min05 | 2.958 | 1.406 |
+| Okami | 20min13 | 10min11 | 3.243 | 1.558 |
+| Vaelan | 20min23 | 10min18 | 2.670 | 1.372 |
+
+Os roteiros medem o comportamento do simulador. A taxa de vitória de jogadores, o tempo para completar a loja e o desempenho em diferentes GPUs exigem outras amostras.
+
+---
+
+# Histórico · The Forbidden Script 0.3.0
 
 ## Ambiente e resultado
 

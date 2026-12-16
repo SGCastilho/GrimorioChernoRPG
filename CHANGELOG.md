@@ -1,3 +1,10 @@
+## Sankei · Blood Moon 0.4.0
+
+- Ao subir de nível, o jogador pode atualizar as opções, banir uma carta ou pular a escolha para ganhar experiência e vida.
+- O Santuário oferece 22 bênçãos. Ressurreição permite até dois retornos. Multiplicidade acrescenta até dois projéteis e vale também para as conjurações repetidas de Vaelan.
+- O Turbo antecipa o chefe final para o minuto 10, tem recordes próprios e acrescenta seis conquistas. As recompensas de conquistas mantêm o valor integral.
+- O perfil local passa ao esquema 5. Abandono e reinício guardam os prêmios de conquistas para a próxima vitória ou derrota. Consulte o [guia do jogo](games-src/sankei/README.md).
+
 ## Sankei · Blood Moon 0.3.0 — The Forbidden Script
 
 - Acrescenta Vaelan, seis magias e suas evoluções, três talentos, terrenos, Assimilação Arcana e Caligromancia Proibida. Inclui retratos, animações, ícones, efeitos e sons próprios.

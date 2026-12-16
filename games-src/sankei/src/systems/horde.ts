@@ -23,7 +23,7 @@ export class Director {
       (g.w / 2 + 50) / Math.abs(Math.cos(a)),
       (g.h / 2 + 50) / Math.abs(Math.sin(a)),
     );
-    const m = Math.min(20, g.time / 60),
+    const m = Math.min(20, g.progress / 60),
       q = g.tier;
     const e = new Enemy(
       ++this.id,
@@ -59,7 +59,7 @@ export class Director {
     return e;
   }
   step(g: Run, dt: number) {
-    const t = g.time,
+    const t = g.progress,
       m = Math.min(t / 60, 20),
       q = g.tier,
       final = t >= 1200;
