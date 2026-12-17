@@ -1,6 +1,8 @@
 # Orientações do Grimório Cherno RPG
 
-## Sankei · ciclo independente em games-src/sankei/
+## Cherno Survivals · ciclo independente em games-src/sankei/
+
+Siga o padrão de Mo Feng em toda habilidade nova. Anime o gesto físico da personagem com sprites, efeitos próprios e impactos sincronizados. Ao mudar de forma, preserve a composição da build, níveis, evoluções e ascensões. Registre as novas receitas na fonte de dados que alimenta automaticamente os indicadores de combinação nos dois sentidos. Formate todo inteiro relevante para o jogador com `numberBR` em pt-BR. Veja as [regras das manifestações](games-src/sankei/docs/CRIMSON_AWAKENING.md).
 
 Toda nova habilidade e todo novo equipamento devem definir explicitamente as melhorias elegíveis para a [Ascensão Ilimitada](games-src/sankei/docs/ASCENSION_SYSTEM.md). Antes de integrar um personagem, verifique efeitos reais, limites, prévias, evolução e testes de progressão após completar a build.
 

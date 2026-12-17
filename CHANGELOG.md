@@ -1,3 +1,10 @@
+## Cherno Survivals 0.7.0 — The Crimson Awakening
+
+- A nova capa e o logotipo apresentam Cherno Survivals. A rota de Sankei, a chave de armazenamento e as versões do compêndio permanecem as mesmas.
+- [Kimi e Akane](games-src/sankei/docs/CRIMSON_AWAKENING.md) compartilham seis habilidades, seis evoluções, quatro equipamentos e três talentos. O Despertar troca os ataques durante 15 s sem perder ascensões. O perfil 8 registra as duas formas e oito novas conquistas.
+- Novos indicadores de receitas, números em pt-BR, confirmação de baús por teclado e pausa para ressurgir. Hinako recebe o título Emissária Espiritual.
+- Galeria de combate e testes locais para as 24 manifestações. Consulte o [relatório](games-src/sankei/docs/TEST_REPORT.md).
+
 ## Sankei · Blood Moon 0.6.0 — Beyond the Limits
 
 - A [Ascensão Ilimitada](games-src/sankei/docs/ASCENSION_SYSTEM.md) oferece três caminhos após o esgotamento das escolhas convencionais. A pausa permite trocar de caminho.

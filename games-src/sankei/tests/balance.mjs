@@ -54,7 +54,12 @@ function simulate(
   }
   const start = performance.now();
   let frames = 0;
-  while (g.time < (stress ? 930 : 150) && g.hp > 0 && frames < 14000) {
+  while (
+    g.time < (stress ? 930 : 150) &&
+    (g.hp > 0 || g.state === "revive") &&
+    frames < 14000
+  ) {
+    if (g.state === "revive") g.revive();
     if (g.state === "chest") g.next();
     if (g.state === "assimilate") g.arc.learn(g, 0);
     if (g.state === "level") {

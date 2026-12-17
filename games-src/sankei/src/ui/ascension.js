@@ -1,3 +1,4 @@
+import { numberBR } from "./number";
 import { paths, rules, label, itemName } from "../systems/ascension";
 import { projection } from "./telemetry";
 import { badge } from "./collection";
@@ -29,7 +30,7 @@ export function ascCards(g, banning, controls) {
     const r = rules[key],
       lv = g.asc.level(g, i);
     return `<button class="card manual" data-act="pick${j}" ${banning && !g.canBan(j) ? "disabled" : ""}><small class="weight-${r.weight}">${r.weight === 1 ? "Rara" : r.weight === 4 ? "Incomum" : "Comum"} · ${i < 6 ? "Arte" : "Equipamento"}</small>
- ${badge(g.hero, i, { evolved: g.evolved[i] })}<b>${itemName(g, i)}</b>
+ ${badge(g.aspect, i, { run: g, evolved: g.evolved[i] })}<b>${itemName(g, i)}</b>
  <strong>Nv. ${lv} → ${lv + 1}</strong>
  <p>${label(key)}</p><span class="estimate">${projection(g, { i, key })}</span><kbd>${j + 1}</kbd></button>`;
   });
@@ -51,5 +52,5 @@ export function ascLog(g) {
 }
 export function notice(g) {
   const { i, key, n, rank } = g.asc.notice;
-  return `${badge(g.hero, i, { evolved: g.evolved[i] })}<div><small>Ascensão${n > 1 ? " ×" + n : ""}</small><b>${itemName(g, i)} · Nv. ${rank}</b><span>${label(key)}</span></div>`;
+  return `${badge(g.aspect, i, { run: g, evolved: g.evolved[i] })}<div><small>Ascensão${n > 1 ? " ×" + n : ""}</small><b>${itemName(g, i)} · Nv. ${numberBR(rank)}</b><span>${label(key)}</span></div>`;
 }

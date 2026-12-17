@@ -1,3 +1,5 @@
+import { numberBR } from "../ui/number";
+import { manifest } from "../data/storm";
 import { max, power } from "../data/skills";
 import { spell as spirit } from "../data/spirits";
 import { spell as arcane } from "../data/vaelan";
@@ -33,6 +35,12 @@ const rule = (name, step, unit = "%", cap = Infinity, weight = 10) => ({
 });
 /** @type {Record<string,ReturnType<typeof rule>>} */
 export const rules = {
+  chain: rule("Encadeamento", 1, "", 4, 4),
+  vitality: rule("Vida máxima", 2, "%", 12),
+  electric: rule("Dano elétrico", 3),
+  ren: rule("Armadura", 1, "", 4),
+  stormXP: rule("Experiência", 3, "%", 18),
+  stormCharge: rule("Carga de Ultimate", 2, "%", 10),
   power: rule("Potência", 5),
   area: rule("Expansão", 3, "%", 15),
   rate: rule("Frequência", 3, "%", 20),
@@ -74,6 +82,14 @@ export const equipment = {
 };
 // Cada arte admite potência. As demais categorias são opt-in.
 export const compatibility = {
+  kimi: [
+    "area range speed rate multi",
+    "chain range rate multi",
+    "area rate multi",
+    "area duration multi",
+    "area duration rate multi",
+    "area duration multi rate",
+  ],
   hinako: [
     "rate speed multi pierce",
     "area speed multi",
@@ -106,6 +122,15 @@ export const compatibility = {
   ],
 };
 export function categories(g, i) {
+  if (g.hero.id === "kimi" && i >= 17)
+    return (
+      [
+        ["electric"],
+        ["ren", "lasting"],
+        ["stormXP", "stormCharge"],
+        ["vitality"],
+      ][i - 17] ?? []
+    );
   if (i >= 6) return equipment[i] ?? [];
   const list = compatibility[g.hero.id]?.[i];
   if (!list) return [];
@@ -115,10 +140,10 @@ export function categories(g, i) {
   return keys;
 }
 export function itemName(g, i) {
-  return g.evolved[i] ? g.hero.evo[i] : g.hero.skills[i];
+  return g.evolved[i] ? g.hero.evo[i] : g.aspect.skills[i];
 }
 export const value = (key, n = 1) =>
-  "+" + rules[key].step * n + rules[key].unit;
+  "+" + numberBR(rules[key].step * n) + rules[key].unit;
 export const label = (key, n = 1) => rules[key].name + " " + value(key, n);
 export function weighted(pool, random = Math.random) {
   let n = random() * pool.reduce((sum, c) => sum + rules[c.key].weight, 0);
@@ -146,6 +171,20 @@ export function profile(g, i, l = g.l[i], extra = "") {
     speed = factor("speed"),
     area = factor("area"),
     duration = factor("duration");
+  if (g.storm) {
+    const red = g.form > 0,
+      p = manifest(i, l, ev, red);
+    p.damage *= factor("power");
+    p.cd = Math.max(0.09 / g.s.cd, p.cd / factor("rate"));
+    p.radius *= area * (red && i === 0 ? factor("range") : 1);
+    p.range *= factor("range") * (red ? 1 : 1.15);
+    p.count += multi + g.s.mult;
+    p.links += plus("chain");
+    p.speed *= speed;
+    p.velocity = speed;
+    p.duration *= duration;
+    return p;
+  }
   const p = g.mo
     ? technique(i, l, ev, g.s.mult + multi)
     : g.arc
@@ -242,6 +281,12 @@ export class Ascension {
     const stacks = (i, k) =>
       this.count(i, k) + Number(extra?.i === i && extra.key === k);
     const b = (i, k) => (rules[k].step * stacks(i, k)) / 100;
+    s.max += 2 * stacks(20, "vitality");
+    s.damage += b(17, "electric");
+    s.armor += stacks(18, "ren");
+    s.duration += b(18, "lasting");
+    s.xp += b(19, "stormXP");
+    s.charge += b(19, "stormCharge");
     s.damage += b(6, "damage") + b(19, "scale");
     s.area += b(8, "spread");
     s.duration += b(9, "lasting") + b(19, "lasting");
@@ -264,6 +309,10 @@ export class Ascension {
         const id = i + "/" + key;
         if (this.banned.has(id) || this.count(i, key) >= rules[key].cap)
           continue;
+        if (g.storm && ["duration", "rate"].includes(key) && i >= 3 && i < 6) {
+          const p = profile(g, i);
+          if (p.duration * g.s.duration >= p.cd * g.s.cd - 1e-6) continue;
+        }
         if (key === "critical" && g.s.crit + 0.02 > 1 + 1e-8) continue;
         if (
           ["tempo", "haste"].includes(key) &&

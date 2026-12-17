@@ -1,5 +1,9 @@
 # Ascensão Ilimitada · Beyond the Limits
 
+## Kimi e Akane · 0.7.0
+
+A chave de ascensão acompanha o índice da habilidade ou equipamento. Trocar a aparência da carta não cria uma segunda pilha. O voo mais veloz de um raio vira preparação mais curta do corte. Saltos viram investidas. A Multiplicidade da guarda aumenta os ataques sem duplicar a absorção. A evolução reaplica as melhorias ao perfil evoluído sem consumir níveis. Consulte a [matriz por índice](CRIMSON_AWAKENING.md#ascensão-e-conversão).
+
 ## Quando a escolha aparece
 
 O jogador sobe de nível e a jornada verifica se existe ao menos uma melhoria convencional em `poolFor(l, hero, banned)`. O cálculo usa os identificadores do personagem, os níveis 8 e 5, as exclusões e o limite de seis equipamentos. Mo Feng pode completar a build com quatro artes. Não são necessárias evoluções. Com uma ou duas melhorias ainda válidas, o Despertar Espiritual continua oferecendo as cartas restantes e as oferendas usuais.

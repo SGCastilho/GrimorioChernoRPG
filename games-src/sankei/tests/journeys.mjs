@@ -6,11 +6,19 @@ import { catalog } from "../src/data/meta.ts";
 import { roster, vaelan } from "../src/entities/character.ts";
 import assert from "node:assert/strict";
 // O argumento --survival habilita dano real e o catálogo completo.
+const storm = process.argv.includes("--storm"),
+  bare = process.argv.includes("--bare");
 const ascend = process.argv.includes("--ascend");
 const focus = process.argv.includes("--focus");
 const survival = process.argv.includes("--survival");
 const rank = process.argv.slice(2).find((x) => /^\d+$/.test(x));
-for (const hero of focus ? roster.slice(3) : survival ? roster : [vaelan])
+for (const hero of storm
+  ? roster.filter((h) => h.id === "kimi")
+  : focus
+    ? roster.slice(3, 4)
+    : survival
+      ? roster
+      : [vaelan])
   for (const turbo of [false, true])
     for (const tier of tiers.filter(
       (t) => rank === undefined || t.id === Number(rank),
@@ -19,7 +27,7 @@ for (const hero of focus ? roster.slice(3) : survival ? roster : [vaelan])
       Math.random = () =>
         (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
       const g = new Run(
-        survival ? catalog.map((c) => c.max) : undefined,
+        survival && !bare ? catalog.map((c) => c.max) : undefined,
         false,
         hero,
         tier,
@@ -30,7 +38,8 @@ for (const hero of focus ? roster.slice(3) : survival ? roster : [vaelan])
       g.god = !survival;
       const moments = [];
       while (g.time < 1500 && !g.finished) {
-        if (g.state === "assimilate") {
+        if (g.state === "revive") g.revive();
+        else if (g.state === "assimilate") {
           moments.push(Math.floor(g.time));
           g.arc.learn(g, 0);
         } else if (g.state === "chest") g.next();
@@ -88,6 +97,9 @@ for (const hero of focus ? roster.slice(3) : survival ? roster : [vaelan])
           ascensions: g.asc.total,
           highest: g.asc.peak(g),
           forms: g.forms,
+          akaneKills: g.storm?.kills,
+          akaneTime: g.storm?.seconds,
+          damage: g.storm?.damage,
           potions: g.potions,
           evolutions: g.evolved.filter(Boolean).length,
         }),

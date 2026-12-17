@@ -4,7 +4,7 @@ import { fresh, parse } from "../src/storage/save";
 import { known, settle, reveal } from "../src/systems/progress";
 import { Run } from "../src/core/run";
 import { tiers } from "../src/data/difficulty";
-for (const version of [1, 2, 3, 4, 5, 6])
+for (const version of [1, 2, 3, 4, 5, 6, 7])
   for (const unlocked of [0, 1]) {
     it("mantém versão " + version + " e segredo " + unlocked, () => {
       const old = {
@@ -20,7 +20,7 @@ for (const version of [1, 2, 3, 4, 5, 6])
         records: { "okami/santuario/3": { wins: 2 } },
       };
       const s = parse(JSON.stringify(old));
-      expect(s.version).toBe(7);
+      expect(s.version).toBe(8);
       expect(known(s, 1)).toBe(!!unlocked);
       expect(known(s, 2)).toBe(true);
       expect(s.jade).toBe(120);
@@ -34,7 +34,13 @@ for (const version of [1, 2, 3, 4, 5, 6])
   }
 it("Okami permanece secreta e Vaelan é livre", () => {
   const s = fresh();
-  expect(roster.map((_, i) => known(s, i))).toEqual([true, false, true, true]);
+  expect(roster.map((_, i) => known(s, i))).toEqual([
+    true,
+    false,
+    true,
+    true,
+    true,
+  ]);
   expect(reveal(s, 1, "inválido")).toBe(false);
   expect(reveal(s, 2, "")).toBe(false);
   expect(known(s, 1)).toBe(false);

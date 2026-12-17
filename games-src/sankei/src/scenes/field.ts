@@ -9,7 +9,9 @@ import { Prop, scenery, zone, zoneNames } from "../data/world";
 import type { Save } from "../storage/save";
 import { paintArcana, preloadArcana } from "../effects/arcana";
 import { moSheets, paintWanderer } from "../effects/wanderer";
+import { stormSheets, paintStorm } from "../effects/storm";
 const sheets: Record<string, [string, number]> = {
+  ...(stormSheets as Record<string, [string, number]>),
   ...(moSheets as Record<string, [string, number]>),
   ...Object.fromEntries(
     ["idle", "walk", "attack", "casting", "hurt", "death", "ultimate"].map(
@@ -271,6 +273,7 @@ export class Field extends Phaser.Scene {
       );
     }
     this.magic.clear();
+    if (g.storm) paintStorm(this, g, visible);
     if (g.mo) paintWanderer(this, g, visible);
     else if (g.arc) paintArcana(this, g, visible);
     else if (g.fox) paint(this, g);
@@ -334,7 +337,7 @@ export class Field extends Phaser.Scene {
             h.y + Math.sin(a * 1.047) * h.r,
           );
     }
-    const crowded = !!(g.arc || g.mo) && g.mobs.length > 170;
+    const crowded = !!(g.arc || g.mo || g.storm) && g.mobs.length > 170;
     let statusBudget = 12 + opt.quality * 12;
     for (const e of g.mobs) {
       const { x, y, size: s, k } = e;
@@ -472,7 +475,7 @@ export class Field extends Phaser.Scene {
       }
       if (this.hitboxes) L.lineStyle(1, 0x00ff77).strokeCircle(x, y, e.r);
     }
-    if (!g.mo && !g.fox && !g.arc && g.form > 0)
+    if (!g.storm && !g.mo && !g.fox && !g.arc && g.form > 0)
       this.img("fx", 0, g.x, g.y + 15, 145, 19, 0.6, 0xff285b, -t);
     this.img("halo", 0, g.x, g.y + 23, 71, -1000, 0.94, 0x040419, 0, false, 26);
     this.img(
@@ -485,7 +488,7 @@ export class Field extends Phaser.Scene {
       0.45,
       g.form > 0 ? 0xff0022 : 0xffd49c,
     );
-    if (!g.mo && !g.fox && !g.arc && g.form > 0)
+    if (!g.storm && !g.mo && !g.fox && !g.arc && g.form > 0)
       this.img("fx", 1, g.x, g.y, 140, 21, 0.86, 0xffffff, t * 1.4);
     if (g.state === "loss") this.death += ms;
     else this.death = 0;
@@ -494,8 +497,8 @@ export class Field extends Phaser.Scene {
       pose.key,
       pose.frame,
       g.x,
-      g.y - (g.arc ? 22 : g.mo ? 17 : 11),
-      g.arc ? 108 : g.mo ? 98 : 84,
+      g.y - (g.arc ? 22 : g.storm ? 22 : g.mo ? 17 : 11),
+      g.arc ? 108 : g.storm ? 92 : g.mo ? 98 : 84,
       25,
       pose.alpha,
       0xffffff,
@@ -606,7 +609,7 @@ export class Field extends Phaser.Scene {
           petal ? 8 : 0,
           b.x,
           b.y,
-          petal ? 37 * (b.r / (19*g.s.area)) : 23,
+          petal ? 37 * (b.r / (19 * g.s.area)) : 23,
           1800,
           opacity,
           b.k === 6 ? 0x8fefff : 0xffffff,

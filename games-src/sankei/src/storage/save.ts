@@ -17,7 +17,13 @@ export const entry = () => ({
   scoreWithAscension: 0,
 });
 export const fresh = () => ({
-  version: 7,
+  version: 8,
+  kimiFound: zero(21),
+  kimiEvos: zero(6),
+  kimiDamage: zero(14),
+  akaneKills: 0,
+  akaneSeconds: 0,
+  awakenings: 0,
   totalAscensions: 0,
   bestAscensions: 0,
   highestItem: 0,
@@ -84,7 +90,7 @@ export function parse(raw: string): Save {
   const src = JSON.parse(raw),
     target = fresh();
   if (
-    ![1, 2, 3, 4, 5, 6, 7].includes(src?.version) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8].includes(src?.version) ||
     !Number.isFinite(src.jade ?? src.coins)
   )
     throw Error("Arquivo de progresso inválido");
@@ -140,7 +146,9 @@ export function parse(raw: string): Save {
             ? 37
             : src.version === 6 && k === "awards"
               ? 43
-              : t.length;
+              : src.version === 7 && k === "awards"
+                ? 49
+                : t.length;
       t.forEach(
         (_, i) =>
           (t[i] = safe(

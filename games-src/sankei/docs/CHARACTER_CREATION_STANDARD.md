@@ -1,5 +1,7 @@
 # Padrão para novos personagens
 
+Para personagens com várias formas, desenhe um half-body e um kit de combate para cada aparência. Mostre as prévias em uma única vaga. Valide a conversão de cada atributo, a autoria de acertos em trânsito, a duração de efeitos persistentes e a preservação do progresso. Use o [caso de Kimi e Akane](CRIMSON_AWAKENING.md) como referência.
+
 1. Fixe o identificador e a fonte visual. Registre limites de cânone, disponibilidade e recorte de história. Preserve índices e segredos da coleção.
 2. Use Hinako para acabamento, Okami e Vaelan para consistência. Produza uma composição original em meio corpo, 3:4, com transparência, da cabeça à cintura. Confira rosto, arma, mãos, anatomia e silhueta frente à referência.
 3. Siga o [kit](CHARACTER_ASSET_KIT.md), o [guia de ícones](ICON_STYLE_GUIDE.md) e o [padrão audiovisual](COMBAT_ANIMATION_STANDARD.md). Indique reaproveitamentos e pendências artísticas.

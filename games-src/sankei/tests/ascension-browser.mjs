@@ -141,10 +141,15 @@ try {
   await p.waitForSelector(".asc-manual");
   await panels("manual-");
   await click("reroll");
+  // Leave the power bonus used by the later HUD stress case eligible.
+  const banIndex = await p.evaluate(() =>
+    run.asc.offers.findIndex((c) => c.id !== "1/power"),
+  );
   await click("banSelect");
-  await press("1");
+  await press(String(1 + banIndex));
   await shot("banimento");
   await click("banConfirm");
+  assert.equal(await p.evaluate(() => run.asc.banned.size), 1);
   await press("2");
   assert.deepEqual(await state(), ["manual", 1, 0, "play"]);
   await press("Escape");

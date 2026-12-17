@@ -1,4 +1,38 @@
-# Balanceamento · 0.6.0
+# Balanceamento · Cherno Survivals 0.7.0
+
+Veja [valores por forma e conversões](CRIMSON_AWAKENING.md#atributos-e-talentos). A janela de 15 s exige uma escolha do jogador. A cura única é de 15% da vida máxima. A resistência combinada fica em até 65%. Os modificadores de frequência aceleram a recarga. O impulso de Duas Consciências dura 3 s. Permanecem as cinco dificuldades, o Turbo e a economia de jade.
+
+## Calibração durante o desenvolvimento
+
+Em `games-src/sankei` execute `node --import tsx tests/journeys.mjs --storm --ascend --survival` e repita com `--bare`. Uma semente (403), movimento circular, dano recebido ativo, Ascensão automática e Ultimate assim que disponível. V indica vitória, D indica derrota. Os números são segundos de jornada, incluindo o combate final.
+
+| Dificuldade | Loja completa · Normal | Loja completa · Turbo | Sem bênçãos · Normal | Sem bênçãos · Turbo |
+| --- | ---: | ---: | ---: | ---: |
+| Aprendiz | V 1.208 | V 608 | V 1.209 | V 638 |
+| Exorcista | V 1.214 | V 612 | D 207 | D 148 |
+| Caçador de Yokai | V 1.230 | V 610 | D 100 | D 91 |
+| Pesadelo | D 1.041 | V 637 | D 74 | D 39 |
+| Lua de Sangue | D 733 | D 474 | D 46 | D 19 |
+
+A rotina venceu 7 de 10 com a loja completa e 2 de 10 sem bênçãos. Em Exorcista Normal com todas as bênçãos foram 35 ativações, 524 s com Akane, 9.077 abates durante essa forma e 16 ascensões. O desempenho em Lua de Sangue merece teste com jogadores que escolham quando ativar a transformação. Estes resultados descrevem uma estratégia automatizada durante o ajuste, sem estimar a probabilidade de vitória do público.
+
+---
+
+### Dano efetivo na partida de Exorcista Normal com a loja completa
+
+| Habilidade compartilhada | Kimi | Akane |
+| --- | ---: | ---: |
+| Relâmpago / Corte | 162.128 | 89.355 |
+| Corrente / Investida | 208.040 | 17.364 |
+| Pilar / Ruptura | 1.050.347 | 1.494.104 |
+| Órbita / Dança | 61.723 | 52.413 |
+| Guardião / Guarda | 17.448 | 1.746 |
+| Tempestade / Flagelo | 3.582.351 | 3.439.589 |
+| Transição | 0 | 11.533 |
+
+O tempo em Akane correspondeu a cerca de 43% da jornada. A razão entre tempo fora de Akane e número de ativações foi de 19,7 s. Essa estimativa inclui a transição e o fim da partida. Os totais dependem do momento de aquisição, das evoluções e das ascensões. A sexta habilidade concentrou o dano nas duas formas. A tabela não mede o dano absorvido pela defesa.
+
+## Histórico · Balanceamento · 0.6.0
 
 A curva de XP, os inimigos, as dificuldades e a duração dos modos permanecem iguais. Para evitar que a quantidade de entidades cresça indefinidamente, a potência da arte continua disponível a +5% por aquisição e a multiplicidade local concede até três manifestações adicionais. Os pesos relativos por par são 10, 4 e 1. Consulte a [tabela de incrementos, limites e exceções](ASCENSION_SYSTEM.md).
 

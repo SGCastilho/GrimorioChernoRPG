@@ -1,4 +1,12 @@
-# Direção de arte · The Blind Wanderer
+# Direção de arte · Cherno Survivals 0.7.0
+
+A Lua de Sangue, o torii e as figuras em um único plano de iluminação conectam o elenco à primeira ambientação. A névoa escura à esquerda reserva espaço para o menu e o logotipo tipográfico. A assinatura continua legível sem a imagem. O PNG de origem é menor que 4K. A distribuição usa WebP de 1.920 × 1.080.
+
+Compare as personagens em contêineres iguais na galeria. Observe o tamanho relativo da cabeça, a continuidade do recorte e o contraste contra fundos claros e escuros. Kimi combina cobalto, branco, laços e lamelas. Akane usa preto, cabelos longos vermelhos, katana e reflexos carmesim. A silhueta distingue o braço que projeta energia da mão que empunha a katana. As referências podem ser regeneradas conforme as [direções por ação](ASSET_GENERATION_PROMPTS.md).
+
+---
+
+## Histórico · Direção de arte · The Blind Wanderer
 
 Use a ficha de Mo Feng como referência de aparência e a Hinako para o acabamento em anime 2D. As novas ilustrações preservam traços humanos, olhos fechados, contraste do manto branco com escamas negras e energia azul. O enquadramento de seleção é uma composição original em meio corpo. A percepção sobrenatural não aplica filtro à tela.
 

@@ -1,4 +1,13 @@
-# Arquitetura do Sankei 0.6.0
+# Arquitetura de Cherno Survivals 0.7.0
+
+- `src/data/storm.ts` relaciona índices compartilhados às manifestações. `src/combat/storm.js` calcula a ficha, o tempo restante e os eventos. `src/effects/storm.js` desenha os efeitos. A camada visual não decide dano.
+- `src/core/run.ts` conserva a jornada e a fila. Os atalhos da tela ativa em `src/main.ts` têm prioridade sobre os comandos de combate. Enquanto a janela de retorno aguarda confirmação, não avance timers por relógio de parede.
+- `src/storage/save.ts` mantém o identificador e migra localmente para o esquema 8. O dano total soma as habilidades compartilhadas uma vez. Use os recortes por forma apenas para detalhar esse total.
+- `src/gallery.js` usa o motor de combate no servidor de desenvolvimento. A galeria, os originais e os testes ficam fora do site estático. Veja [contratos e conversões](CRIMSON_AWAKENING.md).
+
+---
+
+## Histórico · Arquitetura do Sankei 0.6.0
 
 - `src/systems/ascension.js` centraliza o catálogo, elegibilidade, pesos, limites, efeitos e agregação. `Run` resolve as escolhas na fila existente de XP. O modo de progressão e a tela ativa são independentes.
 - O nível convencional indexa as tabelas. `profile` aplica modificadores locais ao resultado da forma corrente. `Ascension.adjust` recalcula os globais sobre uma ficha nova. A contagem de chaves armazenadas depende dos itens e das categorias, independentemente do número de níveis.

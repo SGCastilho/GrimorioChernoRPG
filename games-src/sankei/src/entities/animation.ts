@@ -1,3 +1,4 @@
+import { poseStorm } from "../effects/storm";
 import type { Run } from "../core/run";
 import { hinako } from "./character";
 const maskDuration = 0.64;
@@ -5,6 +6,7 @@ export function wearingMask(form: number) {
   return form > 0 && form <= hinako.special.time - (3 * maskDuration) / 8;
 }
 export function heroPose(g: Run, deathMs = 0) {
+  if (g.storm) return poseStorm(g, deathMs);
   if (g.mo) {
     const m = g.mo,
       pose = (key: string, i: number, flip = g.left) => ({

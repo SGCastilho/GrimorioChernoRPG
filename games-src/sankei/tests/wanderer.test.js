@@ -1,4 +1,4 @@
-import { it, expect } from "vitest";
+import { it, expect, vi } from "vitest";
 import sharp from "sharp";
 import atlas from "../references/mo/atlas.json";
 import { Run } from "../src/core/run";
@@ -251,7 +251,12 @@ it("prévia e painel usam os mesmos atributos e removem bônus no fim da forma",
   const t = spawn(g);
   g.mo.cd.fill(100);
   g.awakening = 0.001;
-  g.step(1 / 60);
+  const roll = vi.spyOn(Math, "random").mockReturnValue(0.7);
+  try {
+    g.step(1 / 60);
+  } finally {
+    roll.mockRestore();
+  }
   expect(g.form).toBe(12);
   expect(t.max - t.hp).toBeCloseTo(250 * g.s.damage);
   expect(g.s.mult).toBe(1);

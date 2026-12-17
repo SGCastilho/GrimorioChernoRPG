@@ -342,10 +342,10 @@ it("migra o perfil 6, preserva pendências e separa totais de bônus temporário
       bless: catalog.map((c) => c.max),
     }),
   );
-  expect(s.version).toBe(7);
+  expect(s.version).toBe(8);
   expect(s.pendingAwards).toEqual([42]);
   expect(s.options.ascNotices).toBe(true);
-  expect(s.awards.slice(43)).toEqual([0, 0, 0, 0, 0, 0]);
+  expect(s.awards.slice(43)).toEqual(Array(14).fill(0));
   const old = structuredClone(s);
   for (const debug of [true, false]) {
     const g = full(moFeng, true, 4, true, debug);
@@ -358,7 +358,8 @@ it("migra o perfil 6, preserva pendências e separa totais de bônus temporário
     settle(s, g);
     if (debug) expect(s).toEqual(old);
   }
-  expect(s.awards.slice(43)).toEqual(Array(6).fill(1));
+  expect(s.awards.slice(43, 49)).toEqual(Array(6).fill(1));
+  expect(s.awards.slice(49)).toEqual(Array(8).fill(0));
   expect(s.totalAscensions).toBe(117);
   expect(s.highestItem).toBeGreaterThanOrEqual(100);
   expect(s.bestAscensions).toBe(117);
@@ -369,7 +370,7 @@ it("migra o perfil 6, preserva pendências e separa totais de bônus temporário
   });
   expect(s.bless).toEqual(old.bless);
   expect(parse(JSON.stringify(s))).toEqual(s);
-  expect(achievements).toHaveLength(49);
+  expect(achievements).toHaveLength(57);
   const freshRun = new Run(s.bless, false, moFeng);
   expect(freshRun.asc.unlocked).toBe(false);
   expect(freshRun.asc.total).toBe(0);

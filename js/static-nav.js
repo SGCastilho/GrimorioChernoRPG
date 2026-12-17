@@ -19,7 +19,7 @@
   global.GRIMORIO_STATIC_NAV=Object.freeze([
     {view:'home',label:'Painel',icon:icon.home,activeViews:['home']},
     {href:'/wiki',label:'Wiki',icon:icon.wiki},
-    {href:'/games/sankei/index.html',label:'Jogar Sankei',icon:icon.game},
+    {href:'/games/sankei/index.html',label:'Jogar Cherno Survivals',icon:icon.game},
     {view:'ability-planner',label:'Planejador de Atributos',icon:icon.ability,activeViews:['ability-planner']},
     {view:'races',label:'Raças e Subraças',icon:icon.races,activeViews:['races','race']},
     {view:'backgrounds',label:'Antecedentes',icon:icon.backgrounds,activeViews:['backgrounds','background']},

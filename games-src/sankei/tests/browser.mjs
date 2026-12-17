@@ -194,6 +194,9 @@ try {
     run.hurt(1e5);
     run.god = true;
   });
+  await p.waitForSelector('[data-act="revive"]');
+  assert.equal(await run(() => run.revives), 2);
+  await p.keyboard.press("Space");
   assert.equal(await run(() => run.revives), 1);
   await shot("retorno");
   await run(() => {

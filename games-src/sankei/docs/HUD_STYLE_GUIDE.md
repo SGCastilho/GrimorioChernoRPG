@@ -1,5 +1,11 @@
 # HUD de combate
 
+## Formas e decisões · 0.7.0
+
+Mude retrato, nomes, ícones e duração em conjunto. Na ficha expandida, teste números de sete dígitos e ascensões altas. Use `numberBR` na exibição de inteiros, por exemplo 1.000 e 1.234.567. As receitas devem mostrar o parceiro nos dois sentidos, inclusive quando uma passiva serve a várias habilidades. Confirme os estados ausente, adquirido, elegível, concluído e bloqueado.
+
+A tela de ressurreição informa o custo e a proteção da retomada. Espaço confirma uma vez. No baú, 1 também confirma. Consumir a entrada na tela ativa evita disparar a Ultimate. Confira a [política dos controles](CRIMSON_AWAKENING.md#combinações-e-controles).
+
 ## Ascensão Ilimitada · 0.6.0
 
 O slot transcendido usa realce violeta e nível efetivo. Reserve espaço para três ou mais dígitos e mantenha o indicador de evolução separado do número. A dica mostra nível convencional, ascensões e totais por categoria. Tab abre os atributos com histórico. A tela de resultados mantém a consulta da build.

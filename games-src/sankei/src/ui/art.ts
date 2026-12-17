@@ -89,7 +89,7 @@ export function icon(n: string) {
   );
 }
 export const crest = `<div class="crest"><i></i><svg viewBox="0 0 100 84" fill="currentColor"><path d="M24 11C-7 65 79 100 89 33A40 40 0 1 1 24 11"/><path d="M50 2L53 13L50 18L47 13ZM46 25L50 20L54 25L50 34ZM18 14L37 25L35 31L23 21L27 39L20 34ZM82 14L63 25L65 31L77 21L73 39L80 34Z"/><path id="ear" d="M22 27L40 39L46 59L37 47L24 43L37 44L26 38ZM22 49Q34 47 47 63Q37 55 22 49ZM41 24L46 33L46 42L37 32Z"/><use href="#ear" transform="translate(100,0) scale(-1,1)"/><path d="M45 62H55L50 68Z"/></svg><i></i></div>`;
-export const logo = `${crest}<h1>SANKEI</h1><div class="subtitle"><i></i>BLOOD MOON<i></i></div>`;
+export const logo = `<div class="wordmark">${crest}<h1>CHERNO<span>SURVIVALS</span></h1><div class="subtitle"><i></i>SANKEI · BLOOD MOON<i></i></div></div>`;
 export const clock = (t: number) =>
   [Math.floor(t / 60), Math.floor(t % 60)]
     .map((v) => String(v).padStart(2, "0"))

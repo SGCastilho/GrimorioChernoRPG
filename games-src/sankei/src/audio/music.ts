@@ -67,6 +67,7 @@ export class Music {
   track = 0;
   beat = 0;
   muted = false;
+  duckUntil = 0;
   last: Record<string, number> = {};
   next = 0;
   constructor(public opt: Options) {}
@@ -88,7 +89,12 @@ export class Music {
     const c = this.ctx;
     if (!c || this.muted) return;
     const v =
-      (vol * this.opt.master * (bus ? this.opt.music : this.opt.sound)) / 10000;
+      (vol *
+        this.opt.master *
+        (bus
+          ? this.opt.music * (performance.now() < this.duckUntil ? 0.25 : 1)
+          : this.opt.sound)) /
+      10000;
     if (!v) return;
     const o = c.createOscillator(),
       amp = c.createGain(),
@@ -137,6 +143,61 @@ export class Music {
     if (id.startsWith("v") && now - this.last.arc < 95) return;
     if (id.startsWith("v")) this.last.arc = now;
     this.last[id] = now;
+    if (id === "gatherStorm") this.duckUntil = now + 840;
+    const storm = /^(ki|ak)([0-5])(E?)$/.exec(id);
+    if (storm) {
+      if (now - this.last.storm < 70) return;
+      this.last.storm = now;
+      const red = storm[1] === "ak",
+        i = +storm[2],
+        d = [0.12, 0.19, 0.35, 0.24, 0.38, 0.46][i],
+        hz = (
+          red
+            ? [442, 660, 109, 784, 330, 208]
+            : [1396, 988, 220, 1174, 880, 392]
+        )[i];
+      this.wind(d, red ? 3200 : 6500, 0.13);
+      this.tone(hz, d, 0.085, 0, false, red);
+      this.tone(hz * 1.5, d, 0.055, 0.065);
+      if (storm[3]) this.tone(hz * 2, d, 0.055, 0.12);
+      return;
+    }
+    const special: Record<string, number[]> = {
+      pair: [659, 988],
+      fallen: [293, 196],
+      returnLife: [392, 587, 784, 1175],
+      gatherStorm: [440, 659, 880, 1320],
+      awakenRed: [98, 196, 784],
+      awakenBlue: [1318, 988, 659],
+      arcHit: [1540],
+      steelHit: [770],
+      parry: [880, 220],
+      thunder: [145, 82],
+      quake: [116, 73],
+      finisher: [131, 1046],
+    };
+    if (special[id]) {
+      const hit = id.endsWith("Hit");
+      if (hit && now - this.last.impact < 108) return;
+      if (hit) this.last.impact = now;
+      const big = id.startsWith("awaken") || id === "gatherStorm";
+      this.wind(
+        hit ? 0.065 : big ? 0.5 : 0.24,
+        hit ? 5900 : big ? 980 : 1700,
+        hit ? 0.055 : 0.16,
+      );
+      special[id].forEach((n, j) =>
+        this.tone(
+          n,
+          hit ? 0.07 : big ? 0.32 : 0.23,
+          hit ? 0.035 : 0.11,
+          j * 0.102,
+          false,
+          n < 200,
+        ),
+      );
+      return;
+    }
     if (id.startsWith("mo")) {
       const notes: Record<string, number[]> = {
         moSlash: [4800, 0.18, 830],

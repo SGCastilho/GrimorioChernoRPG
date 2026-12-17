@@ -1,5 +1,11 @@
 # Próximas prioridades
 
+## Após The Crimson Awakening
+
+- Comparar partidas humanas com e sem bênçãos nas cinco dificuldades. Medir o efeito de guardar a ativação para hordas e chefes.
+- Revisar silhuetas durante sobreposição de várias conjurações e testar tempos de quadro em equipamentos com GPU integrada. Manter a matriz de quatro resoluções e as 24 manifestações como regressão.
+- Validar futuras ambientações mantendo separadas a identidade de Cherno Survivals e a da campanha.
+
 ## Após Beyond the Limits
 
 - Medir com jogadores a frequência de desbloqueio, a distribuição dos caminhos e as maiores contagens por personagem, dificuldade e modo. Reavaliar os marcos de 15 níveis e 30 ascensões, sobretudo para elencos com seis artes.

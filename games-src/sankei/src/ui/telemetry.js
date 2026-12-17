@@ -2,7 +2,9 @@ import { stats } from "../entities/character";
 import { profile, categories } from "../systems/ascension";
 import { max } from "../data/skills";
 import { lore } from "../data/wanderer";
-const fmt = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
+import { numberBR } from "./number";
+import { memories } from "../data/storm";
+const fmt = { format: (n) => numberBR(Math.round(n * 100) / 100) };
 const num = (n) => fmt.format(n),
   pct = (v) => num(100 * v) + "%";
 export const hudModes = ["Automático", "Compacto", "Expandido"];
@@ -21,19 +23,18 @@ export function effective(g) {
   const s = g.s,
     armor = s.armor;
   return [
-    ["Vida", Math.ceil(g.hp) + " / " + s.max],
+    ["Vida", num(Math.ceil(g.hp)) + " / " + num(s.max)],
     ["Regeneração", num(s.regen) + "/s"],
     [
       "Armadura",
       armor,
       "Subtrai armadura após resistência. O restante usa o fator 100 ÷ (100 + 3 × armadura), com mínimo de 1.",
     ],
+    ["Resistência", pct(g.resist), "Redução aplicada antes da armadura."],
     [
-      "Resistência",
-      pct(g.resist),
-      "Redução do domínio mágico antes da armadura.",
+      "Escudo",
+      g.shield + (!g.form && g.storm?.guard ? Math.ceil(g.storm.guard.hp) : 0),
     ],
-    ["Escudo", g.shield],
     [
       "Movimento",
       num(g.movement),
@@ -81,6 +82,22 @@ export function effective(g) {
     ["Atualizar", g.uses.reroll],
     ["Pular", g.uses.skip],
     ["Banir", g.uses.ban],
+    ...(g.storm
+      ? [
+          [
+            "Duas Consciências",
+            g.storm.surge ? num(g.storm.surge) + " s" : "—",
+          ],
+          [
+            "Aquela que Dorme",
+            pct(
+              (g.form ? 0.03 : 0.05) *
+                Math.min(9, Math.floor(10 * (1 - g.hp / s.max) + 1e-8)),
+            ),
+          ],
+          ["Herdeira", g.form ? "Lâmina" : "Raio"],
+        ]
+      : []),
     ...(g.mo
       ? [
           ["Percepção", num(g.targetRange)],
@@ -119,7 +136,7 @@ export function composition(g, label) {
         : ["armor", "speed"].includes(prop)
           ? num(v)
           : pct(v);
-  const base = stats(g.b, g.l, g.form > 0, g.hero);
+  const base = stats(g.b, g.l, g.form > 0, g.hero, !!g.storm?.surge, g.hp);
   g.arc?.adjust({ s: base, xp: g.xp });
   const steps = [
     [
@@ -133,7 +150,10 @@ export function composition(g, label) {
     ],
     ["Bênçãos", stats(g.b, empty, false, g.hero)[prop]],
     ["Build", stats(g.b, g.l, false, g.hero)[prop]],
-    ["Ultimate", stats(g.b, g.l, g.form > 0, g.hero)[prop]],
+    [
+      "Ultimate",
+      stats(g.b, g.l, g.form > 0, g.hero, !!g.storm?.surge, g.hp)[prop],
+    ],
     ["Talentos e domínio", base[prop]],
     ["Ascensão", g.s[prop]],
   ];
@@ -147,6 +167,14 @@ export function detail(g, i, l = g.l[i], extra = "") {
   const ev = !!g.evolved[i],
     m = g.s.mult;
   const p = profile(g, i, l, extra);
+  if (g.storm)
+    return {
+      p,
+      cd: p.cd * g.s.cd,
+      count: p.count,
+      remaining: Math.max(0, g.storm.cd[i]),
+      damage: p.damage * g.s.damage,
+    };
   const cd =
     g.mo && i === 2
       ? Math.max(p.cd * g.s.cd, p.duration * g.s.duration + 0.34)
@@ -186,14 +214,14 @@ export function recipe(g, i) {
   return (
     g.hero.evo[j] +
     " · " +
-    g.hero.skills[j] +
+    g.aspect.skills[j] +
     " 8 + " +
-    g.hero.skills[needed] +
+    g.aspect.skills[needed] +
     " + baú"
   );
 }
 export function tooltip(g, i) {
-  const h = g.hero,
+  const h = g.aspect,
     l = g.l[i],
     ev = g.evolved[i];
   let lines = [
@@ -203,9 +231,9 @@ export function tooltip(g, i) {
   const ranks = g.asc.ranks(i);
   if (ranks) {
     lines[1] =
-      (i < 6 ? "Ofensiva" : "Equipamento") + " · Nv. " + g.asc.level(g, i);
+      (i < 6 ? "Ofensiva" : "Equipamento") + " · Nv. " + num(g.asc.level(g, i));
     lines.push(
-      "Convencional " + l + " · " + ranks + " ascensões",
+      "Convencional " + l + " · " + num(ranks) + " ascensões",
       g.asc.summary(i),
     );
   }
@@ -229,7 +257,7 @@ export function tooltip(g, i) {
           " s · pulsos de 0,15 s",
       );
     if (g.mo && i === 3) lines.push(p.bounces + " ricochetes");
-    if (ranks) {
+    if (ranks || g.storm) {
       const values = measurements(g, i);
       for (const key of categories(g, i))
         if (
@@ -240,9 +268,15 @@ export function tooltip(g, i) {
     }
   } else {
     lines.push(h.describe(i, l));
-    if (i >= 17) lines.push(lore[i - 17]);
+    if (i >= 17) lines.push((g.storm ? memories : lore)[i - 17]);
   }
-  if (!ev) lines.push(recipe(g, i));
+  lines.push(recipe(g, i));
+  if (g.storm && i < 6)
+    lines.push(
+      i === 0
+        ? "Velocidade acelera o raio ou o gesto do corte."
+        : "A evolução e os bônus acompanham ambas as formas.",
+    );
   return lines.filter(Boolean).join("\n");
 }
 export function preview(g, i) {
@@ -253,10 +287,12 @@ export function preview(g, i) {
   }
   const levels = g.l.slice();
   levels[i]++;
-  const after = stats(g.b, levels, g.form > 0, g.hero);
+  const after = stats(g.b, levels, g.form > 0, g.hero, !!g.storm?.surge, g.hp);
   g.arc?.adjust({ s: after, xp: g.xp });
   g.asc.adjust(after);
   const captions = {
+    max: "Vida",
+    resistance: "Resistência",
     damage: "Dano",
     cd: "Recarga",
     duration: "Duração",
@@ -274,7 +310,7 @@ export function preview(g, i) {
     .filter(([k]) => after[k] !== g.s[k])
     .map(([k, name]) => {
       const print = (v) =>
-        ["speed", "armor", "reach", "regen"].includes(k)
+        ["max", "speed", "armor", "reach", "regen"].includes(k)
           ? num(k === "speed" && g.snare > 0 ? v * 0.6 : v)
           : pct(k === "cd" ? 1 - v : v);
       return name + " " + print(g.s[k]) + " → " + print(after[k]);
@@ -285,10 +321,15 @@ export function measurements(g, i, extra = "") {
   const s = g.s,
     l = g.l[i];
   if (i >= 6) {
-    const v = stats(g.b, g.l, g.form > 0, g.hero);
+    const v = stats(g.b, g.l, g.form > 0, g.hero, !!g.storm?.surge, g.hp);
     g.arc?.adjust({ s: v, xp: g.xp });
     g.asc.adjust(v, { i, key: extra });
     return {
+      electric: pct(v.damage),
+      ren: num(v.armor),
+      stormXP: pct(v.xp),
+      stormCharge: pct(v.charge),
+      vitality: num(v.max),
       damage: pct(v.damage),
       scale: pct(v.damage),
       haste: num(1 / v.cd) + "×",
@@ -306,6 +347,19 @@ export function measurements(g, i, extra = "") {
     };
   }
   const { p, damage, cd, count } = detail(g, i, l, extra);
+  if (g.storm)
+    return {
+      power: num(damage) + " dano",
+      rate: cd.toLocaleString("pt-BR", { maximumFractionDigits: 4 }) + " s",
+      multi: num(count) + " manifestações",
+      area: "Raio " + num(p.radius * s.area),
+      chain: num(p.links) + (g.form ? " cortes" : " alvos"),
+      range: "Alcance " + num(g.form && i === 0 ? p.radius * s.area : p.range),
+      duration: num(p.duration * s.duration) + " s",
+      speed: g.form
+        ? "Preparo " + num(100 / p.velocity) + " ms"
+        : "Velocidade " + num(p.speed * s.projectile),
+    };
   const speed =
     g.mo || g.fox
       ? p.speed

@@ -62,21 +62,32 @@ export function settle(
     sage.stacks.forEach((n: number, i: number) => (s.knowledge[i] += n));
   }
   s.potions += g.potions;
+  const storm = g.storm;
+  if (storm) {
+    s.akaneKills += storm.kills;
+    s.akaneSeconds += Math.floor(storm.seconds);
+    s.awakenings += g.forms;
+    storm.damage.forEach((v: number, i: number) => (s.kimiDamage[i] += v));
+    g.evolved.forEach((v, i) => (s.kimiEvos[i] += +v));
+  }
   g.l.forEach((l, i) => {
     if (!g.hero.ids[i]) return;
     const dest =
-      g.mo && (i < 6 || i >= 17)
-        ? s.moFound
-        : i >= 6
-          ? s.found
-          : sage
-            ? s.sageFound
-            : g.fox
-              ? s.foxFound
-              : s.found;
+      storm && (i < 6 || i >= 17)
+        ? s.kimiFound
+        : g.mo && (i < 6 || i >= 17)
+          ? s.moFound
+          : i >= 6
+            ? s.found
+            : sage
+              ? s.sageFound
+              : g.fox
+                ? s.foxFound
+                : s.found;
     dest[i] = Math.max(dest[i], l);
   });
   g.damage.forEach((d, i) => {
+    if (storm) return;
     if (g.mo) {
       s.moDamage[i] += d;
       if (i < 4) s.moEvos[i] += +g.evolved[i];
@@ -98,7 +109,7 @@ export function settle(
     g.xp.level >= 10,
     g.xp.level >= 30,
     g.evolved.some(Boolean),
-    !g.mo && !g.fox && !sage && g.forms,
+    !storm && !g.mo && !g.fox && !sage && g.forms,
     g.killed[8],
     g.killed[9],
     win,
@@ -149,6 +160,14 @@ export function settle(
     peak >= 15,
     g.asc.auto >= 25,
     g.asc.total >= 30,
+    storm && completed,
+    storm && g.forms,
+    storm && g.forms >= 5,
+    storm && g.evolved[0],
+    storm && g.l.slice(17).every(Boolean),
+    storm && g.evolved.every(Boolean),
+    s.akaneKills >= 1000,
+    storm && win && g.tier.id === 4,
   ];
   tests.forEach((x, i) => {
     if (x && !s.awards[i]) {

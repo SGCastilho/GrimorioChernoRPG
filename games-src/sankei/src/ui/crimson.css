@@ -1,0 +1,253 @@
+body:has(main.home) {
+  background-image:
+    linear-gradient(90deg, #090512ea 0%, #0c0611a1 21%, transparent 46%),
+    url(/assets/ui/crimson.webp);
+}
+.home .title {
+  left: 20%;
+  top: 48%;
+}
+.wordmark h1 {
+  font-size: calc(9.1 * var(--unit));
+  letter-spacing: 0.035em;
+}
+.wordmark h1 span {
+  display: block;
+  font-size: 0.45em;
+  letter-spacing: 0.41em;
+  padding-left: 0.41em;
+}
+.wordmark .subtitle {
+  font-size: calc(1.72 * var(--unit));
+  letter-spacing: 0.19em;
+  margin-top: 1em;
+  color: #ff9992;
+}
+.home nav {
+  margin-top: calc(4 * var(--unit));
+}
+.switch-form {
+  position: absolute;
+  bottom: 10%;
+  z-index: 8;
+  display: flex;
+  gap: 0.2em;
+  background: #110f1df2;
+  border: 1px solid #99744c;
+  padding: 0.23em;
+  border-radius: 0.32em;
+}
+.switch-form span {
+  padding: 0.42em 1.2em;
+  color: #f7d7ad;
+}
+.switch-form[aria-pressed="false"] span:first-child,
+.switch-form[aria-pressed="true"] span:last-child {
+  background: #274bb0;
+  color: white;
+  box-shadow: inset 0 0 0 1px #ffffff45;
+}
+.switch-form[aria-pressed="true"] span:last-child {
+  background: #942337;
+}
+.ico .bonds {
+  display: flex;
+  position: absolute;
+  left: -5%;
+  bottom: -5%;
+  height: 39%;
+  width: 90%;
+  z-index: 6;
+  gap: 1px;
+  pointer-events: auto;
+}
+.bonds:empty {
+  display: none;
+}
+.ico .bonds .bond {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  line-height: 0.76;
+  color: #fffbdf;
+  font: bold 0.94em/1 Georgia;
+  position: relative;
+  aspect-ratio: 1;
+  height: 100%;
+  background: #100c1b center/contain no-repeat;
+  border: 1px solid #b9a782;
+  border-radius: 24%;
+  text-shadow: 0 1px 2px black;
+  opacity: 0.64;
+}
+.ico .bonds .b1 {
+  color: #ff535c;
+}
+.ico .bonds .b2 {
+  opacity: 1;
+  border-color: #90dfae;
+}
+.ico .bonds .b3,
+.ico .bonds .b4 {
+  opacity: 1;
+  color: #ffdc78;
+  border-color: #ffe3a6;
+}
+body:not(.quiet-asc) .bonds .b3 {
+  animation: bond 1.2s alternate infinite;
+}
+@keyframes bond {
+  to {
+    box-shadow: 0 0 0.6em #ffc745;
+  }
+}
+#gear .ico .bonds .bond {
+  font-size: 0.61em;
+}
+#hud[data-aspect="akane"] #res,
+#hud[data-aspect="akane"] #health {
+  background: linear-gradient(90deg, #8f1231, #ff455f);
+}
+#hud[data-aspect="kimi"] #res {
+  background: linear-gradient(90deg, #243689, #60bfff);
+}
+#hud[data-aspect="akane"] #heroName {
+  color: #ff8398;
+}
+#hud[data-aspect="kimi"] #heroName {
+  color: #8dcfff;
+}
+#hud.awakening:after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 15% 0 20%;
+  background:
+    url(/assets/characters/kimi/artwork/kimi-selection-halfbody.webp) 14%
+      18%/35% auto no-repeat,
+    url(/assets/characters/akane/artwork/akane-selection-halfbody.webp) 86%
+      16%/35% auto no-repeat,
+    linear-gradient(115deg, #133fa2ba, transparent 51%, #85091d9c);
+  clip-path: polygon(0 33%, 100% 0, 100% 64%, 0 100%);
+  animation: cutin 0.72s both;
+}
+@keyframes cutin {
+  0%,
+  100% {
+    opacity: 0;
+    translate: -4% 0;
+  }
+  28%,
+  76% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    translate: 4% 0;
+  }
+}
+.rebirth {
+  background: radial-gradient(ellipse at center, #513954a6, #080410f2);
+}
+.rebirth article {
+  text-align: center;
+  position: relative;
+  width: min(92vw, 40em);
+  background: radial-gradient(ellipse at center top, #3c243a, #12101cf7 70%);
+  padding: 2em 2.6em;
+  border: 1px solid #eaba76;
+  outline: 1px solid #bd8a5490;
+  outline-offset: -0.5em;
+  box-shadow: 0 0 5em #ffa44322;
+}
+.rebirth h2 {
+  font-size: 1.72em;
+  margin: 0.65em 0 1em;
+}
+.rebirth .identity {
+  justify-content: center;
+}
+.rebirth img.profile-photo {
+  width: 5em;
+  height: 5em;
+  border: 1px solid #ffe29a;
+  border-radius: 50%;
+  box-shadow: 0 0 2em #e6935566;
+}
+.grace {
+  color: #ffdaa3;
+  line-height: 1.6;
+  margin: 1em auto 1.6em;
+}
+.storm-book h3 {
+  margin-top: 1.2em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bonds .b3,
+  #hud.awakening:after {
+    animation: none !important;
+  }
+  #hud.awakening:after {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 4/3) {
+  .home .title {
+    left: 32%;
+  }
+}
+@media (max-width: 760px) {
+  .home .title {
+    left: 50%;
+  }
+}
+
+@media (min-width: 761px) {
+  .selection .lineup {
+    gap: 0.44em;
+  }
+  .selection .lineup button {
+    padding: 0.22em;
+    gap: 0.17em;
+  }
+  .selection .lineup button :is(.mystery, .profile-photo) {
+    max-width: min(10vh, 100%);
+    max-height: 10vh;
+  }
+  .selection .lineup button span {
+    font-size: 0.76em;
+  }
+}
+.end .grid:has(.dual-stats) {
+  grid-template-columns: 1fr;
+}
+.dual-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  text-align: right;
+}
+.dual-stats small {
+  white-space: nowrap;
+  font-size: 0.75em;
+}
+#hud.awakening:after {
+  background-position:
+    18% 4%,
+    82% 7%,
+    center;
+  clip-path: polygon(0 18%, 100% 0, 100% 66%, 0 86%);
+  inset: 20% 0 21%;
+}
+.revive ~ aside {
+  display: none !important;
+}
+body:has(main.revive) #hud * {
+  animation-play-state: paused !important;
+}
+
+/* Preserve the global rail geometry at all HUD scales. */
+#hud[data-aspect="kimi"] #sheet div,
+#hud[data-aspect="akane"] #sheet div {
+  line-height: 1.04;
+}

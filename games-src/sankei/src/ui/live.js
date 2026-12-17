@@ -1,3 +1,4 @@
+import { numberBR } from "./number";
 import { notice } from "./ascension";
 import { face, portraitPath, badge } from "./collection";
 import { icon, pic, round, clock } from "./art";
@@ -33,8 +34,23 @@ function init(g, o) {
   shown = "";
   cursor = null;
   node.innerHTML = markup(
-    `<div id="vignette"></div><div class="vitals">${face(g.hero, true)}<div><small>${g.mo ? "Mo Feng" : g.hero.name.split(" ").at(-1)} <span id="lv"></span> <span id="protection" title="Escudo restante · Ressurreições disponíveis"></span></small><div class="bar hp"><div id="health"></div><span id="hp"></span></div></div></div><div class="bar xp"><div id="xp"></div></div><div id="sheet"></div><div id="ascNotice" hidden role="status"></div><div id="hoverInfo" hidden></div><div id="focusMeter"></div><div id="timer"></div><div id="rank" style="color:${g.tier.color}"></div><div class="tally">${icon("Skull")}<b id="kills"></b>${pic(15)}<b id="coins"></b>${round("pause", "Pause", "Pausar")}</div><div id="boss"></div><div id="notice"></div><div id="gear"></div><button id="spirit" data-act="form">${badge(g.hero, 0, { kind: "ultimate" })}<div><small id="special"></small><div class="bar res"><div id="res"></div></div></div><kbd>Espaço</kbd></button>${g.arc ? `<div id="learning">${symbol("acumulado")}<div><small id="essence"></small><div class="bar"><div id="study-progress"></div></div></div></div>` : ""}<div id="hint"></div><div id="fps"></div><div id="stick"></div>`,
+    `<div id="vignette"></div><div class="vitals">${face(g.aspect, true)}<div><small><span id="heroName">${g.mo ? "Mo Feng" : g.aspect.name.split(" ").at(-1)}</span> <span id="lv"></span> <span id="protection" title="Escudo restante · Ressurreições disponíveis"></span></small><div class="bar hp"><div id="health"></div><span id="hp"></span></div></div></div><div class="bar xp"><div id="xp"></div></div><div id="sheet"></div><div id="ascNotice" hidden role="status"></div><div id="hoverInfo" hidden></div><div id="focusMeter"></div><div id="timer"></div><div id="rank" style="color:${g.tier.color}"></div><div class="tally">${icon("Skull")}<b id="kills"></b>${pic(15)}<b id="coins"></b>${round("pause", "Pause", "Pausar")}</div><div id="boss"></div><div id="notice"></div><div id="gear"></div><button id="spirit" data-act="form">${badge(g.aspect, 0, { kind: "ultimate" })}<div><small id="special"></small><div class="bar res"><div id="res"></div></div></div><kbd>Espaço</kbd></button>${g.arc ? `<div id="learning">${symbol("acumulado")}<div><small id="essence"></small><div class="bar"><div id="study-progress"></div></div></div></div>` : ""}<div id="hint"></div><div id="fps"></div><div id="stick"></div>`,
   );
+  if (g.storm)
+    for (const n of ["kimi", "akane"]) {
+      const img = new Image();
+      img.src = asset(
+        "./assets/characters/" +
+          n +
+          "/artwork/" +
+          n +
+          "-selection-halfbody.webp",
+      );
+      const head = new Image();
+      head.src = asset(
+        "./assets/characters/" + n + "/portraits/" + n + "-portrait.webp",
+      );
+    }
   const sheet = wrap("sheet");
   sheet.innerHTML =
     "<header>Atributos <kbd></kbd></header>" +
@@ -93,8 +109,8 @@ function updateHUD(g, fps, force = false) {
   const msg = g.asc.notice,
     tag = wrap("ascNotice");
   tag.hidden = !msg || !options.ascNotices || g.time - msg.start > 2.6;
-  if (!tag.hidden && tag.dataset.id !== String(g.asc.auto)) {
-    tag.dataset.id = String(g.asc.auto);
+  if (!tag.hidden && tag.dataset.id !== g.aspect.name + g.asc.auto) {
+    tag.dataset.id = g.aspect.name + g.asc.auto;
     tag.innerHTML = markup(notice(g));
   }
   last = g.time;
@@ -120,25 +136,37 @@ function updateHUD(g, fps, force = false) {
     });
 
   const txt = (idx, i) => {
+      if (typeof i === "number") i = numberBR(i);
       const overlay = wrap(idx);
       overlay.textContent !== String(i) && (overlay.textContent = String(i));
     },
     avatar = wrap("avatar"),
     form = wearingMask(g.form) ? "yokai" : "miko";
-  (!g.mo &&
+  if (g.storm && avatar.alt !== g.aspect.name) {
+    avatar.src = asset(portraitPath(g.aspect));
+    avatar.alt = g.aspect.name;
+    wrap("heroName").textContent = g.aspect.name;
+  }
+  node.dataset.aspect = g.storm ? (g.form ? "akane" : "kimi") : "";
+  node.classList.toggle(
+    "awakening",
+    !!g.storm && g.awakening > 0 && options.flash,
+  );
+  (!g.storm &&
+    !g.mo &&
     !g.arc &&
     !g.fox &&
     avatar.dataset.form !== form &&
     ((avatar.dataset.form = form),
-    (avatar.src = asset(portraitPath(g.hero, form === "yokai"))),
+    (avatar.src = asset(portraitPath(g.aspect, form === "yokai"))),
     (avatar.alt =
       form === "yokai" ? "Hinako com a máscara de kitsune" : "Hinako")),
-    txt("lv", "Nv. " + g.xp.level),
+    txt("lv", "Nv. " + numberBR(g.xp.level)),
     txt(
       "protection",
       g.shield || g.revives ? `◇ ${g.shield} · ↻ ${g.revives}` : "",
     ),
-    txt("hp", Math.ceil(g.hp) + " / " + g.s.max),
+    txt("hp", numberBR(Math.ceil(g.hp)) + " / " + numberBR(g.s.max)),
     (wrap("health").style.width = (g.hp / g.s.max) * 100 + "%"),
     (wrap("xp").style.width = (g.xp.current / g.xp.next) * 100 + "%"),
     txt("timer", clock(g.time)),
@@ -160,30 +188,38 @@ function updateHUD(g, fps, force = false) {
     txt("coins", g.jade),
     txt(
       "special",
-      g.mo
-        ? g.form > 0
-          ? "Silêncio · " + Math.ceil(g.form) + " s"
+      g.storm
+        ? g.form
+          ? "Akane · " + Math.ceil(g.form) + " s"
           : g.res >= 100
-            ? "Silêncio do Dragão · Pronto"
-            : "Ressonância Dracônica · " + Math.floor(g.res) + "%"
-        : g.arc
-          ? g.form > 0 || g.awakening > 0
-            ? "Caligromancia · " + Math.ceil(g.form || 15) + " s"
+            ? "Despertar de Akane · Pronto"
+            : "Trovão · " + Math.floor(g.res) + "%"
+        : g.mo
+          ? g.form > 0
+            ? "Silêncio · " + Math.ceil(g.form) + " s"
             : g.res >= 100
-              ? "Fome Arcana · Pronta"
-              : "Fome Arcana · " + Math.floor(g.res) + "%"
-          : g.form > 0
-            ? (g.fox ? "Foxen Spirit · " : "Yokai · ") +
-              Math.ceil(g.form) +
-              " s"
-            : g.res >= 100
-              ? g.fox
-                ? "Foxen Spirit"
-                : "Manifestar yokai"
-              : "Ressonância · " + Math.floor(g.res) + "%",
+              ? "Silêncio do Dragão · Pronto"
+              : "Ressonância Dracônica · " + Math.floor(g.res) + "%"
+          : g.arc
+            ? g.form > 0 || g.awakening > 0
+              ? "Caligromancia · " + Math.ceil(g.form || 15) + " s"
+              : g.res >= 100
+                ? "Fome Arcana · Pronta"
+                : "Fome Arcana · " + Math.floor(g.res) + "%"
+            : g.form > 0
+              ? (g.fox ? "Foxen Spirit · " : "Yokai · ") +
+                Math.ceil(g.form) +
+                " s"
+              : g.res >= 100
+                ? g.fox
+                  ? "Foxen Spirit"
+                  : "Manifestar yokai"
+                : "Ressonância · " + Math.floor(g.res) + "%",
     ),
     (wrap("res").style.width =
-      (g.form > 0 ? (g.form * 100) / g.hero.special.time : g.res) + "%"),
+      (g.form > 0
+        ? (g.form * 100) / (g.storm?.duration ?? g.aspect.special.time)
+        : g.res) + "%"),
     wrap("spirit").classList.toggle("charged", g.res >= 100));
   if (g.arc) {
     const a = g.arc;
@@ -208,11 +244,26 @@ function updateHUD(g, fps, force = false) {
     txt("notice", g.ttl > 0 ? g.message : ""));
   txt(
     "focusMeter",
-    g.mo && g.mo.ready ? "◆ Disciplina · +15% na próxima magia" : "",
+    g.storm
+      ? g.storm.surge
+        ? "Duas Consciências · +20%"
+        : g.storm.guard
+          ? g.form
+            ? "Guarda da Vingança"
+            : "Barreira · " + Math.ceil(g.storm.guard.hp)
+          : ""
+      : g.mo && g.mo.ready
+        ? "◆ Disciplina · +15% na próxima magia"
+        : "",
   );
   const gear = wrap("gear"),
     hash =
-      g.l.join(",") + g.evolved.join("") + options.hudCooldown + g.asc.total;
+      g.aspect.name +
+      [...g.banned].join("/") +
+      g.l.join(",") +
+      g.evolved.join("") +
+      options.hudCooldown +
+      g.asc.total;
   if (gear.dataset.hash !== hash) {
     gear.dataset.hash = hash;
     function group(ids, n, heading) {
@@ -220,10 +271,12 @@ function updateHUD(g, fps, force = false) {
         .filter((i) => g.l[i])
         .map((i) => {
           const cooldown =
-            options.hudCooldown && i < 6 && !(g.hero.id === "hinako" && i === 1)
+            options.hudCooldown &&
+            i < 6 &&
+            !(g.aspect.id === "hinako" && i === 1)
               ? 0
               : undefined;
-          return `<span data-slot="${i}" class="socket ${g.asc.ranks(i) ? "transcended " : ""}${g.l[i] === max(i) ? "mastered" : ""}">${badge(g.hero, i, { evolved: g.evolved[i], level: g.asc.level(g, i), cooldown }).replace(/ title="[^"]*"/, "")}</span>`;
+          return `<span data-slot="${i}" class="socket ${g.asc.ranks(i) ? "transcended " : ""}${g.l[i] === max(i) ? "mastered" : ""}">${badge(g.aspect, i, { run: g, evolved: g.evolved[i], level: g.asc.level(g, i), cooldown }).replace(/ title="[^"]*"/, "")}</span>`;
         });
       while (slots.length < n)
         slots.push('<span class="socket vacant">◇</span>');
@@ -231,7 +284,7 @@ function updateHUD(g, fps, force = false) {
     }
     const indices = g.l.map((_, i) => i);
     gear.innerHTML = markup(
-      group(indices.slice(0, 6), g.hero.recipes.length, "Ofensivas") +
+      group(indices.slice(0, 6), g.aspect.recipes.length, "Ofensivas") +
         group(indices.slice(6), 6, "Equipamentos"),
     );
     inventory = [...gear.querySelectorAll(".cooldown")].map((el) => [

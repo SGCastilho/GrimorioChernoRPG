@@ -1,11 +1,18 @@
 # Personagens jogáveis
 
+## Kimi · O Relâmpago Azul
+
+Começa disponível com Relâmpago Azul. O Despertar permite jogar com Akane, A Tempestade Carmesim. A seleção mostra os dois visuais na mesma vaga. A troca converte conjurações de controle em ataques de curta distância durante 15 s. Consulte [receitas, atributos, talentos e equipamentos](CRIMSON_AWAKENING.md).
+
+Hinako recebe o título **Emissária Espiritual**.
+
 | Personagem | Combate | Recurso |
 | --- | --- | --- |
 | Shimizu Hinako | Ofudas, órbitas e exorcismo | Ressonância e máscara |
 | Okami | Seis artes espirituais, disponível por segredo | Foxen Spirit |
 | Vaelan | Magias, terrenos e cinco assimilações | Fome Arcana e Caligromancia |
 | Mo Feng · 墨风 | Quatro artes, seis espaços de passivas | Ressonância Dracônica |
+| Kimi e Akane | Relâmpagos a distância e cortes de proximidade | Despertar de Akane |
 
 ## Mo Feng, O Errante Cego
 

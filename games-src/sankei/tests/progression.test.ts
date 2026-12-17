@@ -17,7 +17,7 @@ it.each([1, 2, 3, 4, 5])("migra perfil %i", (version) => {
   s.awards[14] = 1;
   s.options.master = 21;
   const result = copy({ ...s, version });
-  expect(result.version).toBe(7);
+  expect(result.version).toBe(8);
   expect(result.bless).toEqual([...s.bless, ...Array(14).fill(0)]);
   expect(result.pendingAwards).toEqual([]);
   expect(result.jade).toBe(s.jade);
@@ -36,7 +36,7 @@ it("limita campos novos ao esquema 5", () => {
 it("valida o catálogo, limite de compras e reembolso integral", () => {
   const s = fresh();
   expect(catalog).toHaveLength(22);
-  expect(achievements).toHaveLength(49);
+  expect(achievements).toHaveLength(57);
   expect(buy(s, 0)).toBe(false);
   s.jade = 8025;
   expect(buy(s, -1)).toBe(false);
@@ -132,16 +132,22 @@ it.each(roster)("bênçãos e sobrevivência de $name", (hero) => {
   expect(g.s.critPower).toBe(2.25);
   expect(g.s.prosperity).toBe(50);
   expect(g.s.regen).toBe(0.5);
-  expect(g.s.projectile).toBeCloseTo(hero === okami ? 1.4 : g.mo ? 1.5 : 1.25);
+  expect(g.s.projectile).toBeCloseTo(
+    hero === okami || g.storm ? 1.4 : g.mo ? 1.5 : 1.25,
+  );
   expect(g.shield).toBe(25);
   g.hurt(10);
-  expect(g.shield).toBe(hero === vaelan ? 23 : g.mo ? 22 : 21);
+  expect(g.shield).toBe(hero === vaelan ? 23 : g.mo || g.storm ? 22 : 21);
   expect(g.hp).toBe(g.s.max);
   g.form = 5;
   g.snare = 3;
   for (let n = 1; n >= 0; n--) {
     g.inv = 0;
     g.hurt(9999);
+    expect(g.state).toBe("revive");
+    expect(g.revives).toBe(n + 1);
+    expect(g.revive()).toBe(true);
+    expect(g.revive()).toBe(false);
     g.refresh();
     g.hurt(9999);
     expect(g.revives).toBe(n);
@@ -273,7 +279,7 @@ it("preserva prêmios sem creditar abandono, reinício ou laboratório", () => {
   }
   expect(s.runs).toBe(0);
   expect(() => copy({ ...s, pendingAwards: [1, 1] })).toThrow();
-  expect(() => copy({ ...s, pendingAwards: [49] })).toThrow();
+  expect(() => copy({ ...s, pendingAwards: [57] })).toThrow();
   expect(() => copy({ ...fresh(), pendingAwards: [1] })).toThrow();
   const restored = copy(s);
   const lab = new Run(undefined, true);

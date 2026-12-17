@@ -38,6 +38,8 @@ let turbo = false,
   filter = { turbo: false, hero: -1, tier: -1 },
   banning = false,
   target = -1;
+import { numberBR } from "./ui/number";
+let previewRed = false;
 let fighter = 0,
   locked = 1,
   rank = save.difficulty,
@@ -93,8 +95,8 @@ function show(p: string) {
     aside.hidden = true;
     html = `${petals(Math.floor(save.options.density * 0.42))}<div class="tools">${round("mute", music.muted ? "VolumeX" : "Volume2", "Alternar áudio")}${round("full", document.fullscreenElement ? "Minimize" : "Maximize", "Tela cheia")}</div>
  <div class="title">${logo}<nav>${menu.map(([a, t, n], i) => btn(a, t, n, i === selected ? "active" : "")).join("")}</nav></div>
- <footer><span>v0.5.0</span><span><kbd>↑</kbd><kbd>↓</kbd> Navegar &nbsp;&nbsp; <kbd>Enter</kbd> Selecionar</span></footer>`;
-  } else if (p === "hero") html = hero(save, fighter);
+ <footer><span>v0.7.0 · The Crimson Awakening</span><span><kbd>↑</kbd><kbd>↓</kbd> Navegar &nbsp;&nbsp; <kbd>Enter</kbd> Selecionar</span></footer>`;
+  } else if (p === "hero") html = hero(save, fighter, previewRed);
   else if (p === "records") html = records(save, filter);
   else if (p === "secret") html = secret(locked);
   else if (p === "ritual") {
@@ -108,7 +110,7 @@ function show(p: string) {
   else if (p === "pause")
     html = panel(
       "Jornada pausada",
-      `<div class="center"><small>${g!.hero.name} · ${g!.tier.name} · ${g!.mode}</small></div><div class="stack">` +
+      `<div class="center"><small>${g!.aspect.name} · ${g!.tier.name} · ${g!.mode}</small></div><div class="stack">` +
         [
           ["play", "Continuar", "Play"],
           ["stats", "Ver atributos", "Star"],
@@ -133,24 +135,41 @@ function show(p: string) {
   else if (p === "stats")
     html = panel(
       "Atributos",
-      identity(g!.hero) +
+      identity(g!.aspect) +
         attributes(g!.s) +
         (g!.fox
           ? `<p>Spirit Conduit · +${Math.round(g!.s.conduit * 100)}%</p>` +
-            innate(g!.hero)
-          : innate(g!.hero)) +
+            innate(g!.aspect)
+          : innate(g!.aspect)) +
         build(g!),
     );
   else if (p === "skills") html = panel("Habilidades", build(g!, true));
   else if (p === "assimilate") html = assimilation(g!.arc);
   else if (p === "level") html = cards(g!, banning, target);
-  else if (p === "chest") {
+  else if (p === "revive" && g) {
+    keys.clear();
+    ax = ay = 0;
+    html = `<div class="veil rebirth">${petals(15)}<article role="dialog" aria-modal="true"><small>Jornada pausada · Ressurreição</small><h2>Sua jornada ainda não terminou</h2>${identity(g.aspect)}<p>O destino lhe concede outra oportunidade de retornar ao mundo dos vivos.</p><div class="grace">Vida restaurada · ${numberBR(g.s.max / 2)} &nbsp; ◆ &nbsp; Proteção · 3 s<br>Ressurreições disponíveis · ${g.revives}</div>${btn("revive", "RESSURGIR", "Sparkles", "primary")}<p><kbd>Espaço</kbd> para ressurgir</p></article></div>`;
+  } else if (p === "chest") {
     const i = g!.reward,
       ev = g!.evolved[i];
-    html = `<div class="veil"><div class="center treasure"><small>Baú do santuário</small><h2>${ev ? "Evolução espiritual" : "Dádiva espiritual"}</h2>${badge(g!.hero, i, { evolved: ev })}<h3>${ev ? g!.hero.evo[i] : g!.hero.skills[i]}</h3>${jade(g!.bonus)}<br>${btn("take", "Receber", "Sparkles", "primary")}</div></div>`;
+    html = `<div class="veil"><div class="center treasure"><small>Baú do santuário</small><h2>${ev ? "Evolução espiritual" : "Dádiva espiritual"}</h2>${badge(g!.aspect, i, { run: g, evolved: ev })}<h3>${ev ? g!.aspect.evo[i] : g!.aspect.skills[i]}</h3>${jade(g!.bonus)}<br>${btn("take", "Receber", "Sparkles", "primary")}<p>Pressione 1 ou Espaço para continuar.</p></div></div>`;
   } else if (p === "end") html = result(g!);
   else if (p !== "play") html = log(p, save, group);
   main.innerHTML = markup(html);
+  // Only format visible integers. Leave dates, fractional values, IDs and controls intact.
+  const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const n = walker.currentNode;
+    if (n.parentElement?.closest("input,option,textarea,script,style"))
+      continue;
+    const value = n.nodeValue ?? "";
+    if (/\d{4}/.test(value))
+      n.nodeValue = value.replace(
+        /(?<![\d.,/:])\d{4,}(?![\d/:]|[.,]\d)/g,
+        (x) => numberBR(Number(x)),
+      );
+  }
   if (g && document.getElementById("gear")) updateHUD(g, 0, true);
   if (p === "hero") {
     const chosen = main.querySelector<HTMLElement>(
@@ -189,7 +208,7 @@ function end(reason: "end" | "leave" | "restart" = "end") {
 }
 async function start() {
   if (!field.ready) {
-    toast("Carregando o santuário…");
+    toast("Cherno Survivals · Carregando o santuário…");
     await new Promise<void>((resolve) => {
       const id = setInterval(() => {
         if (field.ready) {
@@ -253,6 +272,7 @@ async function start() {
   }
 }
 function back() {
+  if (page === "revive") return;
   if (page === "level" && banning) {
     banning = false;
     target = -1;
@@ -281,6 +301,16 @@ function act(a: string) {
   if (page === "play" && g?.state !== "play") return;
   music.start();
   music.play("ok");
+  if (g?.state === "revive" && page !== "revive") return;
+  if (page === "revive") {
+    if (a === "revive" && g?.revive()) show(g.state);
+    return;
+  }
+  if (a === "aspect" && page === "hero") {
+    previewRed = !previewRed;
+    show("hero");
+    return;
+  }
   if (a === "mute") {
     music.muted = !music.muted;
     show("home");
@@ -298,6 +328,7 @@ function act(a: string) {
       locked = index;
       show("secret");
     } else {
+      previewRed = false;
       fighter = index;
       show("hero");
     }
@@ -433,7 +464,7 @@ document.addEventListener("click", (e) => {
   if (b && !b.disabled && !aside.contains(b) && b.dataset.act) {
     if (
       e.detail &&
-      ["level", "assimilate", "chest", "confirm"].includes(page)
+      ["level", "assimilate", "chest", "revive", "confirm"].includes(page)
     ) {
       // Trocar o HTML entre dois cliques pode reiniciar o contador nativo.
       const time = performance.now(),
@@ -474,6 +505,14 @@ main.oninput = (e) => {
   persist();
 };
 window.addEventListener("keydown", (e) => {
+  if (page === "revive" || page === "chest") {
+    if (["Space", "Enter", "Digit1", "Numpad1"].includes(e.code)) {
+      e.preventDefault();
+      if (!e.repeat && (page === "chest" || e.code === "Space"))
+        act(page === "revive" ? "revive" : "take");
+    }
+    return;
+  }
   if (page === "secret" && (e.key === "Enter" || e.key === "Escape")) {
     e.preventDefault();
     if (!e.repeat) act(e.key === "Enter" ? "reveal" : "back");
@@ -568,7 +607,6 @@ window.addEventListener("keydown", (e) => {
     g?.transform();
   } else if (page === "level" && ["1", "2", "3"].includes(e.key))
     act("pick" + (+e.key - 1));
-  else if (page === "chest" && e.code === "Enter") act("take");
 });
 window.onkeyup = (e) => keys.delete(e.code);
 window.onblur = () => {

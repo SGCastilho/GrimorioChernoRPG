@@ -17,7 +17,8 @@ export function dev(
   const aside = document.querySelector("aside")!;
   const list = (arr: string[]) =>
     arr.map((n, i) => '<option value="' + i + '">' + n + "</option>").join("");
-  aside.innerHTML = `<b>Laboratório • F2</b><br><select id="mob">${list(enemies.map((e) => e[0]))}</select><select id="skill">${skills.map((name, i) => (g.hero.ids[i] ? `<option value="${i}">${name}</option>` : "")).join("")}</select><br><input type="number" value="300" min="0" max="1400"><select id="speed">${[1, 2, 5, 10, 30].map((n) => "<option>" + n + "</option>")}</select> × <br>${["+50 XP", "Nível", "Habilidade", "+100 Jade", "Imortal", "Invocar", "Elite", "Tempo (s)", "Evoluir", "Ultimate", "Colisões", "Baú", "Galeria", "Derrota", "500", "1000", "Máximo", "Evoluir todas", "Desbloquear", "Bloquear", "Revelação", "Trocar personagem", "Trocar dificuldade", "Afixo", "Corrupção", "Dano ×2", "Kyūbi", "Caudas", "Vaelan", potion, ...(g.arc ? ["+3 essências", "Assimilar", "Aprender", "Cinco escolhas", "Repetições", "Terrenos", "Congelar", "Ressonância", "Conjurar"] : [])].map((x, i) => btn("dev" + i, x)).join("")} ${btn("dev50", "Mo Feng")} <select id="rankDev">${list(tiers.map((t) => t.name))}</select><select id="affix">${list(affixes.map((a) => a[0]))}</select>${g.arc ? `<select id="lore">${list(lore.map((l) => l[1]))}</select>` : ""}<div id="gallery"></div>`;
+  aside.innerHTML = `<b>Laboratório • F2</b><br><select id="mob">${list(enemies.map((e) => e[0]))}</select><select id="skill">${skills.map((name, i) => (g.hero.ids[i] ? `<option value="${i}">${name}</option>` : "")).join("")}</select><br><input type="number" value="300" min="0" max="1400"><select id="speed">${[1, 2, 5, 10, 30].map((n) => "<option>" + n + "</option>")}</select> × <br>${["+50 XP", "Nível", "Habilidade", "+100 Jade", "Imortal", "Invocar", "Elite", "Tempo (s)", "Evoluir", "Ultimate", "Colisões", "Baú", "Galeria", "Derrota", "500", "1000", "Máximo", "Evoluir todas", "Desbloquear", "Bloquear", "Revelação", "Trocar personagem", "Trocar dificuldade", "Afixo", "Corrupção", "Dano ×2", "Kyūbi", "Caudas", "Vaelan", potion, ...(g.arc ? ["+3 essências", "Assimilar", "Aprender", "Cinco escolhas", "Repetições", "Terrenos", "Congelar", "Ressonância", "Conjurar"] : [])].map((x, i) => btn("dev" + i, x)).join("")} ${btn("dev50", "Mo Feng")} ${btn("dev80", "Kimi")} ${btn("dev81", "+ Ressurreição")} ${btn("dev82", "Dano alto")}<a href="./gallery.html#storm" target="_blank">Animações</a>
+${g.storm ? `<br><input id="seconds" min="1" max="90" type="number" value="15"> s ${["Despertar", "Voltar a Kimi", "Carregar", "Manifestar", "Versão evoluída", "Equipar quatro"].map((s, j) => btn("dev" + (83 + j), s)).join("")}` : ""} <select id="rankDev">${list(tiers.map((t) => t.name))}</select><select id="affix">${list(affixes.map((a) => a[0]))}</select>${g.arc ? `<select id="lore">${list(lore.map((l) => l[1]))}</select>` : ""}<div id="gallery"></div>`;
   aside.querySelector<HTMLSelectElement>("#rankDev")!.value = String(g.tier.id);
   aside
     .querySelector("#speed")!
@@ -42,7 +43,7 @@ export function dev(
       .join("");
     if ([...modifier.options].some((o) => o.value === id)) modifier.value = id;
     lab.querySelector("#metrics")!.textContent =
-      `${a.mode} · ${a.total} ascensões · ${Math.round(field.game.loop.actualFps)} FPS · ${g.mobs.length} inimigos · ${g.shots.list.length + (g.mo?.bolts.length ?? 0) + (g.arc?.bolts.length ?? 0)} projéteis · ${g.fx.list.length + (g.mo?.bursts.length ?? 0) + (g.arc?.marks.length ?? 0)} efeitos · ${g.arc?.terrain.active.length ?? 0} terrenos. ${a.summary(i)}`;
+      `${Math.round(g.damage.reduce((x, y) => x + y, 0) / Math.max(1, g.time))} DPS · ${a.mode} · ${a.total} ascensões · ${Math.round(field.game.loop.actualFps)} FPS · ${g.mobs.length} inimigos · ${(g.storm?.bolts.length ?? 0) + g.shots.list.length + (g.mo?.bolts.length ?? 0) + (g.arc?.bolts.length ?? 0)} projéteis · ${(g.storm?.fx.length ?? 0) + g.fx.list.length + (g.mo?.bursts.length ?? 0) + (g.arc?.marks.length ?? 0)} efeitos · ${g.arc?.terrain.active.length ?? 0} terrenos. ${a.summary(i)}`;
   }
   lab.ontoggle = inspect;
   skill.onchange = inspect;
@@ -65,6 +66,38 @@ export function dev(
     if (v === 50) return change("hero", 3);
     if (v === 28) return change("hero", 2);
     if (g.state !== "play") return;
+    if (v >= 80 && g.debug) {
+      if (v === 80) return change("hero", 4);
+      if (v === 81) g.revives++;
+      if (v === 82) g.fx.add(g, "number", 24, 1, 0xffdc73, "1.681.928");
+      if (!g.storm) return;
+      const m = g.storm;
+      if (v === 83 && !g.form) {
+        m.duration = Math.max(
+          1,
+          Math.min(
+            90,
+            +aside.querySelector<HTMLInputElement>("#seconds")!.value || 15,
+          ),
+        );
+        g.res = 100;
+        g.transform();
+      }
+      if (v === 84 && g.form) m.swap(g, false);
+      if (v === 85 && !g.form) g.res = 100;
+      if ((v === 86 || v === 87) && i < 6) {
+        g.l[i] = 8;
+        g.evolved[i] = v === 87;
+        g.refresh();
+        m.cast(g, i);
+      }
+      if (v === 88) {
+        g.l.fill(0, 6);
+        g.l.fill(5, 17);
+        g.refresh();
+      }
+      return;
+    }
     if (v >= 60 && g.debug) {
       if (v === 60 || v === 61) {
         complete();

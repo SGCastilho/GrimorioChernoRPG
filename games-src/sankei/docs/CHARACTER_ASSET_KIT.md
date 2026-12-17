@@ -1,5 +1,9 @@
 # Kit por personagem
 
+## Kit de duas formas
+
+Mantenha pastas irmãs `characters/kimi` e `characters/akane`. Use os mesmos índices de ação para os dois conjuntos. A pasta `artwork` recebe o half-body, `portraits` recebe dois recortes e `icons`, `sprites` e `effects` separam os usos na interface e em combate. Os desenhos originais permanecem em `references/storm`. Depois de gerar com `npm run art:storm`, confira transparência, pés, cabelo, trajetória da lâmina e os extremos do quadro em `gallery.html`.
+
 Guarde matrizes em `references/` e versões de execução em `public/assets/characters/<id>/`. O material de referência e a galeria de desenvolvimento ficam fora do site publicado.
 
 - Arte de seleção transparente, mestre PNG em 1536 × 2048 e derivado WebP. Retrato quadrado e miniatura.

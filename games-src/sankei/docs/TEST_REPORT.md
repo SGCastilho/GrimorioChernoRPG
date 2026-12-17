@@ -1,4 +1,40 @@
-# Relatório de testes · Sankei 0.6.0
+# Relatório de testes · Cherno Survivals 0.7.0
+
+16/12/2026 · Windows, Node 22.24.0, npm 10.9.11 e Chrome local sem janela. Dados de teste separados dos perfis dos jogadores. Nenhuma publicação.
+
+## Verificações locais
+
+| Execução | Resultado |
+| --- | --- |
+| `npm test` no jogo | 237 testes aprovados em 7 arquivos. Entre eles há 38 casos em `tests/storm.test.js` |
+| `npm run test:e2e` e `npm run test:mo` | Aprovados no navegador local |
+| `npm run test:ascension` | Aprovado após separar a carta banida daquela usada posteriormente para verificar a HUD. O teste verifica que o banimento ocorreu |
+| `npm run test:storm` | Aprovado com captura de vídeo, quatro tamanhos de tela, as duas formas, os 24 ataques e a galeria |
+| Simulações | 20 jornadas de calibração nas cinco dificuldades, nos dois modos, com e sem bênçãos. [Resultados e limites](BALANCING.md) |
+| Raiz do projeto | `npm ci`, `npm run validate`, `npm run test:admin`, `npm run validate:admin`, `npm run test:foundry` e `npm run test:wiki` concluídos |
+| Integração da Wiki | Dois casos aprovados em `tests/wiki/sankei-integration.test.mjs` |
+| `npm run build:static` | Aprovado. TypeScript e Vite 7.3.1, 1.612 módulos e 670 arquivos no site local. JS principal de 1.401,48 kB e 409,70 kB gzip |
+| `node --test tests/browser/sankei.mjs` | Aprovado. Arte, fontes e cenário carregaram em `/games/sankei/index.html`. O Node emitiu um aviso de tipo de módulo de `wiki/js/field-formats.js` |
+
+Os casos novos incluem leitura de perfil 7 no esquema 8, conservação de prêmios, receitas de todo o elenco, formatação, origem do dano, transformação, recargas proporcionais, defesa, Multiplicidade, ascensões e transparência dos quadros. Para o teste de órbita, o alvo de referência foi posicionado sobre a trajetória atingível.
+
+## Navegador e movimento
+
+Execute `npm run test:storm` com `SANKEI_BROWSER_PATH` apontando para o Chrome local, se necessário, e `SANKEI_SCREENSHOTS` para uma pasta de evidências. Confira o menu, as duas prévias, as cartas e a janela de ressurreição em 1280 × 720, 1366 × 768, 1920 × 1080 e 2560 × 1440. Há capturas adicionais da HUD, das combinações, do baú, do Grimório, da troca de forma, da Ascensão, do resultado e de cada manifestação.
+
+O teste manteve a decisão de ressurgir aberta por 10 s reais e comparou relógio, posições e vida dos inimigos, recargas, forma ativa, zonas, projéteis, experiência e reserva de ressurreições. A simulação permaneceu congelada. As entradas de confirmação do baú não ativaram a Ultimate.
+
+A gravação de cerca de 41 s usa o canvas a até 24 quadros por segundo, sem áudio nem painéis HTML. Foi reproduzida no Chrome, com inspeção de quadros de movimento. A demonstração separa ataques individuais em deslocamento e ações de transformação do teste de horda. A revisão incluiu ajustes de enquadramento, redução da interferência de efeitos à frente da personagem e alinhamento da ficha.
+
+## Desempenho e alcance
+
+Em Turbo, Lua de Sangue, HUD expandida e forma evoluída de Akane, a última amostra local registrou 479 quadros em cerca de 4 s, média de 119,68 FPS e 8,36 ms por quadro. O registro de fim da amostra indicou 520 inimigos, 501 ascensões, 57 efeitos e 53 eventos na fila. São medidas do Chrome sem janela nessa máquina. O vídeo tem cadência própria.
+
+A capa foi gerada a 1.672 × 941 e redimensionada para 1.920 × 1.080. Não há matriz nativa em 4K. As 24 manifestações têm sequências animadas. Elas compartilham poses e camadas de uma mesma forma. A comparação artística com Mo Feng e a percepção sonora dependem também de avaliação humana. A amostra curta não mede a estabilidade térmica ao longo de uma sessão ou o desempenho em outras GPUs.
+
+---
+
+## Histórico · Relatório de testes · Sankei 0.6.0
 
 16/12/2026 · Windows, Node 22.24.0, npm 10.9.11 e Chrome local sem janela. Ensaios locais em perfis de teste. Nenhuma publicação.
 

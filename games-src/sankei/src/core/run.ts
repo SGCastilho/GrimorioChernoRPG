@@ -21,7 +21,15 @@ import { Arcana, rareChance } from "../combat/arcana";
 import { Wanderer } from "../combat/wanderer";
 import { memoryRadius } from "../data/wanderer";
 import { Ascension, rules } from "../systems/ascension";
+import { Storm } from "../combat/storm";
+import { akane } from "../entities/character";
+import { numberBR } from "../ui/number";
 export class Run {
+  storm?: Storm;
+  get aspect() {
+    return this.storm && this.form > 0 ? akane : this.hero;
+  }
+  private resumeAfterRevive: Run["state"] = "play";
   readonly asc = new Ascension();
   mo?: Wanderer;
   get jadeFactor() {
@@ -36,10 +44,19 @@ export class Run {
     return this.s.speed * (this.snare > 0 ? 0.6 : 1);
   }
   get resist() {
-    return this.arc?.domain?.resist ?? 0;
+    return this.storm
+      ? Math.min(
+          0.65,
+          this.s.resistance +
+            (this.form > 0 ? (this.storm.guard?.strength ?? 0) : 0),
+        )
+      : (this.arc?.domain?.resist ?? 0);
   }
   get targetRange() {
-    return (this.progress < 55 ? 340 : 540) * (this.mo ? 1.25 : 1);
+    return (
+      (this.progress < 55 ? 340 : 540) *
+      (this.mo ? 1.25 : this.storm && !this.form ? 1.15 : 1)
+    );
   }
   arc?: Arcana;
   potions = 0;
@@ -61,7 +78,8 @@ export class Run {
 
   accentAt = 0;
   hurtPose = 0;
-  state: "play" | "assimilate" | "level" | "chest" | "win" | "loss" = "play";
+  state: "revive" | "play" | "assimilate" | "level" | "chest" | "win" | "loss" =
+    "play";
   x = 0;
   y = 0;
   w = 1280;
@@ -112,7 +130,14 @@ export class Run {
     e.poise = Math.min(4, e.poise + 1);
   }
   refresh() {
-    this.s = stats(this.b, this.l, this.form > 0, this.hero);
+    this.s = stats(
+      this.b,
+      this.l,
+      this.form > 0,
+      this.hero,
+      !!this.storm?.surge,
+      this.hp,
+    );
     this.arc?.adjust(this);
     this.asc.adjust(this.s);
   }
@@ -159,6 +184,10 @@ export class Run {
       this.l = zero(hero.ids.length);
       this.evolved = Array(hero.recipes.length).fill(false);
     }
+    if (hero.id === "kimi") {
+      this.storm = new Storm();
+      this.l = zero(hero.ids.length);
+    }
     if (hero.id === "vaelan") this.arc = new Arcana();
     this.l[0] = 0;
     this.l[hero.initial] = 1;
@@ -197,7 +226,14 @@ export class Run {
     return t;
   }
   hurt(dmg: number) {
-    if (this.god || this.inv > 0 || this.hp <= 0) return;
+    if (
+      this.state === "revive" ||
+      this.finished ||
+      this.god ||
+      this.inv > 0 ||
+      this.hp <= 0
+    )
+      return;
     dmg *= 1 - this.resist;
     this.hurtPose = 0.24;
     const before = this.hp;
@@ -205,36 +241,48 @@ export class Run {
       1,
       Math.round(((dmg - this.s.armor) * 100) / (100 + this.s.armor * 3)),
     );
-    const absorbed = Math.min(this.shield, damage);
+    const remaining = this.storm?.block(this, damage) ?? damage;
+    const absorbed = Math.min(this.shield, remaining);
     this.shield -= absorbed;
-    this.hp = Math.max(0, this.hp - (damage - absorbed));
+    this.hp = Math.max(0, this.hp - (remaining - absorbed));
+    if (this.storm) this.refresh();
     this.taken += before - this.hp;
     if (this.hp === 0 && this.revives > 0) {
-      this.revives--;
-      this.revivals++;
-      this.hp = this.s.max / 2;
-      this.inv = 3;
-      this.snare = 0;
-      this.hurtPose = 0;
-      this.impact = 0.22;
-      this.grid.visit(this.x, this.y, 210, (e) => this.push(e, 125));
-      this.fx.add(
-        this,
-        "ring",
-        240,
-        0.8,
-        this.arc ? 0xffcc70 : this.fox ? 0x6affee : 0xff94bc,
-      );
-      this.fx.add(this, "revive", 160, 1.05);
-      this.emit("potion");
-      this.notice("Ressurreição · 3 s de proteção");
+      this.resumeAfterRevive = this.state;
+      this.state = "revive";
+      this.emit("fallen");
       return;
     }
     this.inv = 0.72;
     this.impact = 0.16;
     this.emit("hurt");
   }
-  hit(e: Enemy, dmg: number, k: number) {
+  revive() {
+    if (this.state !== "revive" || this.revives <= 0) return false;
+    this.revives--;
+    this.revivals++;
+    this.hp = this.s.max / 2;
+    this.inv = 3;
+    this.snare = 0;
+    this.hurtPose = 0;
+    this.impact = 0.22;
+    this.grid.visit(this.x, this.y, 210, (e) => this.push(e, 125));
+    this.fx.add(
+      this,
+      "ring",
+      240,
+      0.8,
+      this.arc ? 0xffcc70 : this.fox ? 0x6affee : 0xff94bc,
+    );
+    this.fx.add(this, "revive", 160, 1.05);
+    this.emit("returnLife");
+    this.notice("Ressurreição · 3 s de proteção");
+    this.refresh();
+    this.state = this.resumeAfterRevive;
+    if (this.state === "play") this.next();
+    return true;
+  }
+  hit(e: Enemy, dmg: number, k: number, red = this.form > 0) {
     if (e.hp <= 0) return;
     const crit = Math.random() < this.s.crit;
     const n = Math.max(
@@ -246,7 +294,9 @@ export class Run {
           (e.k === 4 ? 4 : 0),
       ),
     );
-    this.damage[k] += Math.round(Math.min(n, e.hp));
+    const actual = Math.round(Math.min(n, e.hp));
+    this.damage[k] += actual;
+    if (this.storm) this.storm.damage[k + (red ? 7 : 0)] += actual;
     e.hp -= n;
     e.flash = 0.09;
     this.fx.add(
@@ -255,9 +305,9 @@ export class Run {
       crit ? 22 : 16,
       0.55,
       crit ? 0xffbc4c : 0xfff7d8,
-      "" + n,
+      numberBR(n),
     );
-    if (!this.mo && this.time >= this.accentAt) {
+    if (!this.storm && !this.mo && this.time >= this.accentAt) {
       const accent = this.arc
         ? [2, 1, 1, 2, 3, 0, 3]
         : this.fox
@@ -273,7 +323,13 @@ export class Run {
       this.accentAt = this.time + 0.085;
     }
     this.fx.add(e, "spark", crit ? 44 : 28, 0.22);
-    if (!this.mo && !this.fox && !this.arc && (k === 2 || k === 4)) {
+    if (
+      !this.storm &&
+      !this.mo &&
+      !this.fox &&
+      !this.arc &&
+      (k === 2 || k === 4)
+    ) {
       this.push(e, k === 2 ? 31 : 25);
       if (k === 4) {
         e.slow = (e.boss ? 0.5 : 1.45) * this.s.duration;
@@ -290,6 +346,7 @@ export class Run {
     this.arc?.drop(this, e);
     if (e.elite && Math.random() < rareChance(this)) this.drop(e, 8);
     this.kills++;
+    if (this.storm && this.form > 0) this.storm.kills++;
     this.killed[e.k]++;
     if (this.form <= 0 && !this.awakening)
       this.res = Math.min(
@@ -424,7 +481,7 @@ export class Run {
     }
   }
   grantId(id: string) {
-    return this.grant(this.hero.ids.indexOf(id));
+    return !!id && this.grant(this.hero.ids.indexOf(id));
   }
   grant(i: number) {
     if (!Number.isInteger(i) || i < 0 || i > Math.max(16, this.l.length - 1))
@@ -437,7 +494,10 @@ export class Run {
         (i >= 6 && !this.l[i] && this.l.slice(6).filter(Boolean).length >= 6)
       )
         return false;
+      const ready = eligible(this.l, this.evolved, this.hero);
       this.l[i]++;
+      if (ready < 0 && eligible(this.l, this.evolved, this.hero) >= 0)
+        this.emit("pair");
     }
     if (i === 14) this.hp = Math.min(this.s.max, this.hp + 35);
     if (i === 15) this.jade += 15;
@@ -463,7 +523,7 @@ export class Run {
     this.fx.add(this, "seal", 180, 0.7);
   }
   next() {
-    if (this.finished) return;
+    if (this.finished || this.state === "revive") return;
     if (this.arc?.ready) {
       this.arc.offer(this);
       return;
@@ -604,6 +664,13 @@ export class Run {
     )
       return;
     this.forms++;
+    if (this.storm) {
+      this.res = 0;
+      this.awakening = 0.72;
+      this.inv = Math.max(this.inv, 0.75);
+      this.emit("gatherStorm");
+      return;
+    }
     this.res = 0;
     if (this.mo) {
       this.awakening = 0.42;
@@ -644,7 +711,11 @@ export class Run {
     this.snare -= dt;
     this.impact -= dt;
     this.magnet -= dt;
-    if (this.form > 0 && (this.form -= dt) <= 0) {
+    if (this.storm && this.form > 0) {
+      this.storm.seconds += Math.min(this.form, dt);
+      if (this.form <= dt + 1e-8) this.storm.swap(this, false);
+      else this.form -= dt;
+    } else if (this.form > 0 && (this.form -= dt) <= 0) {
       this.form = 0;
       this.refresh();
     }
@@ -660,6 +731,7 @@ export class Run {
     this.director.step(this, dt);
     this.grid.build(this.mobs);
     ai(this, dt);
+    if ((this.state as string) === "revive") return;
     if (this.hp <= 0) {
       this.state = "loss";
       this.arc?.clear();
@@ -668,7 +740,8 @@ export class Run {
     }
     if (this.awakening > 0 && (this.awakening -= dt) <= 0) {
       this.awakening = 0;
-      if (this.mo) this.mo.rupture(this);
+      if (this.storm) this.storm.swap(this, true);
+      else if (this.mo) this.mo.rupture(this);
       else if (this.arc) this.arc.rupture(this);
       else {
         this.impact = 0.32;
@@ -682,7 +755,8 @@ export class Run {
         this.spirits.mark(this, 6, 318, 0.62, 3);
       }
     }
-    if (this.mo) this.mo.step(this, dt);
+    if (this.storm) this.storm.step(this, dt);
+    else if (this.mo) this.mo.step(this, dt);
     else if (this.arc) this.arc.step(this, dt);
     else if (this.fox) this.spirits.step(this, dt);
     else this.skills.step(this, dt);

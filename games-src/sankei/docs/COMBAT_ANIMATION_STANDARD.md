@@ -1,5 +1,9 @@
 # Padrão permanente de combate
 
+## Manifestações alternativas
+
+Use Mo Feng como referência de antecipação, contato e recuperação. Compare a silhueta sem partículas e com efeitos ativos em `gallery.html`. Inspecione o braço, a ponta da katana e o deslocamento dos pés de Akane. Em Kimi, verifique a relação entre gesto, descarga, ramificação e impacto. Reproduza a velocidade normal, em câmera lenta e quadro a quadro. Confira o golpe enquanto a personagem caminha. Teste com todos os espaços ativos e em Turbo. Uma interrupção visual por outra ação não deve cancelar acertos já emitidos.
+
 Toda nova habilidade deve ter animação de combate, efeitos visuais próprios, spritesheets ou camadas animadas apropriadas, impacto visual e identidade sonora. Cor, partículas, deslocamento de uma imagem estática ou círculo geométrico isolado são insuficientes. Preserve os desenhos aprovados.
 
 Separe gesto do corpo, concentração, emissão ou área, impacto, dissipação e áudio. Documente etapas inaplicáveis e como a evolução muda a ação. Faça o evento de dano acompanhar a área e o instante do efeito. Simulação em tempo fixo, renderização independente. Limite sons, duração, rastros, entidades e consultas. Valide movimento, primeiro e último quadro, interrupções, direção invertida, mortes e reinícios.

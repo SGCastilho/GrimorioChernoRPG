@@ -91,6 +91,16 @@ export const ascGoals = [
   ["Nas Mãos do Destino", "Receba 25 ascensões automáticas em uma jornada."],
   ["Transcendência", "Alcance 30 ascensões em uma jornada."],
 ];
+export const stormGoals = [
+  ["O Trovão Azul", "Conclua uma jornada com Kimi."],
+  ["Aquela que Dorme", "Desperte Akane."],
+  ["Duas Consciências", "Desperte Akane cinco vezes na mesma jornada."],
+  ["Lâminas da Tempestade", "Obtenha Raijin-Ken."],
+  ["Legado de Arashi", "Reúna os quatro equipamentos de Kimi."],
+  ["Soberania do Trovão", "Evolua as seis artes de Kimi."],
+  ["Despertar Carmesim", "Elimine 1.000 inimigos como Akane."],
+  ["A Tempestade sob a Lua", "Vença Lua de Sangue com Kimi."],
+];
 export const achievements = [
   "Primeira jornada",
   "100 almas purificadas",
@@ -119,4 +129,5 @@ export const achievements = [
   ...turboGoals.map((g) => g[0]),
   ...goals.map((g) => g[0]),
   ...ascGoals.map((g) => g[0]),
+  ...stormGoals.map((g) => g[0]),
 ];

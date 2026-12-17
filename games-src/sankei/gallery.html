@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-  <meta charset="utf-8" /><title>Sankei · Galeria de arte</title>
+  <meta charset="utf-8" /><title>Cherno Survivals · Galeria de arte</title>
   <style>
     @import "@fontsource/cinzel/latin-700.css";
     body {
@@ -36,7 +36,7 @@
     }
     #cast {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 1.6vw;
       margin-top: 1.4em;
     }
@@ -85,7 +85,7 @@
     }
   </style>
   <header>
-    <h1>Sankei · The Blind Wanderer</h1>
+    <h1>Cherno Survivals · The Crimson Awakening</h1>
     <div>
       <button data-bg="">Escuro</button><button data-bg="light">Claro</button
       ><button data-bg="grid">Quadriculado</button
@@ -101,6 +101,8 @@
   <div id="cast"></div>
   <h2>Retratos</h2>
   <div class="row" id="portraits"></div>
+  <section id="storm"></section>
+  <script type="module" src="./src/gallery.js"></script>
   <h2>Mo Feng · Ações e efeitos</h2>
   <div class="row" id="wanderer"></div>
   <h2>Vaelan · Animações</h2>
@@ -115,7 +117,14 @@
     function add(id, html) {
       document.getElementById(id).insertAdjacentHTML("beforeend", html);
     }
-    for (const id of ["hinako", "okami", "vaelan", "mo_feng"]) {
+    for (const id of [
+      "hinako",
+      "okami",
+      "vaelan",
+      "mo_feng",
+      "kimi",
+      "akane",
+    ]) {
       add(
         "cast",
         `<figure><img class="asset" src="${dir + id}/artwork/${id}-selection-halfbody.webp"><figcaption>${id === "mo_feng" ? "Mo Feng" : id}</figcaption></figure>`,

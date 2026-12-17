@@ -1,4 +1,20 @@
-# Inventário · Mo Feng
+# Inventário · The Crimson Awakening
+
+Há 107 saídas em `public/assets`. A capa `ui/crimson.webp` acompanha 53 arquivos para cada forma em `characters/{kimi,akane}`.
+
+| Pasta por forma | Quantidade | Conteúdo |
+| --- | ---: | --- |
+| artwork | 1 | Half-body com transparência |
+| portraits | 2 | Retrato e ícone |
+| icons | 16 | Seis ataques e seis evoluções. Kimi traz ainda as quatro peças e Akane, os três talentos e a Ultimate |
+| sprites | 18 | art0 a art11, idle, walk, hurt, death, rise e return |
+| effects | 16 | art0 a art11 e quatro fileiras phase |
+
+`references/storm` guarda 11 matrizes PNG. São a capa, duas artes de seleção, quatro pranchas de poses, dois conjuntos de ícones e dois de efeitos. `tools/storm-art.mjs` faz o recorte e a composição via Sharp. Os gestos usam sequências de poses de duas pranchas por forma em células de 128 px. As camadas de efeitos têm quatro quadros e são posicionadas, orientadas e animadas em combate. Há blocos de movimento compartilhados entre ataques e evoluções. A animação completa inclui a preparação corporal, a trajetória e o impacto.
+
+---
+
+## Histórico · Inventário · Mo Feng
 
 Originais locais em `references/mo/`. `half.png` é a nova composição. O mestre `master.png` foi redimensionado para 1536 × 2048. `body.png`, `body2.png`, `icons.png`, `vfx.png`, `hits.png` e `dragon.png` são matrizes de produção. Consulte a [prévia corporal](../references/mo/preview.png) e o [atlas de metadados](../references/mo/atlas.json).
 

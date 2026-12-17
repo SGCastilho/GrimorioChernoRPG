@@ -36,7 +36,7 @@ test('Sankei carrega arte, fontes e cenário na subpasta do jogo', async t => {
   await page.goto(base + 'index.html');
   await page.waitForSelector('[data-act="hero"]');
   await checkScreen('menu');
-  assert.ok(loaded.has(base + 'assets/ui/moon.webp'));
+  assert.ok(loaded.has(base + 'assets/ui/crimson.webp'));
   assert.ok([...loaded].some(url => url.startsWith(base) && url.endsWith('.woff2')));
   await click('hero');
   await checkScreen('selecao');
@@ -65,9 +65,9 @@ test('Sankei carrega arte, fontes e cenário na subpasta do jogo', async t => {
   const download = page.waitForEvent('download');
   await click('export');
   const migrated = JSON.parse(await readFile(await (await download).path(), 'utf8'));
-  assert.equal(migrated.version, 7);
+  assert.equal(migrated.version, 8);
   assert.equal(migrated.bless.length, 22);
-  assert.equal(migrated.awards.length, 49);
+  assert.equal(migrated.awards.length, 57);
   assert.deepEqual(migrated.pendingAwards, []);
   assert.equal(migrated.jade, legacy.jade);
   assert.equal(migrated.options.music, legacy.options.music);

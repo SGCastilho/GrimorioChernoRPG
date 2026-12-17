@@ -1,4 +1,12 @@
-# Sankei 0.6.0 · Beyond the Limits
+# Cherno Survivals 0.7.0 · The Crimson Awakening
+
+Sankei — Blood Moon é a primeira ambientação. Kimi entra no elenco inicial. Com a carga cheia, o jogador escolhe entre continuar a controlar grupos a distância ou despertar Akane para romper o cerco de perto. A HUD sinaliza a duração restante. O retorno automático devolve o controle a Kimi. As cartas, a evolução por baú e a Ascensão são compartilhadas. Consulte as [regras da transformação](CRIMSON_AWAKENING.md).
+
+A confirmação da ressurreição devolve ao jogador a escolha do instante da retomada. A jornada congela durante a decisão, inclusive em Turbo.
+
+---
+
+## Histórico · Sankei 0.6.0 · Beyond the Limits
 
 Quando a última melhoria convencional deixa de estar disponível, o nível seguinte abre a [escolha de caminho](ASCENSION_SYSTEM.md). Um baú pendente pode evoluir a arte depois. Banimentos ou um arsenal de quatro artes podem antecipar a escolha.
 
