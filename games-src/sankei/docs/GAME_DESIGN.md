@@ -1,4 +1,16 @@
-# Sankei 0.5.0 · The Blind Wanderer
+# Sankei 0.6.0 · Beyond the Limits
+
+Quando a última melhoria convencional deixa de estar disponível, o nível seguinte abre a [escolha de caminho](ASCENSION_SYSTEM.md). Um baú pendente pode evoluir a arte depois. Banimentos ou um arsenal de quatro artes podem antecipar a escolha.
+
+- A Eternidade mantém as três oferendas de sustentação e economia.
+- A Ascensão Ilimitada permite concentrar a build em uma arte, fortalecer passivas, atualizar, pular ou banir uma categoria de um item.
+- A Ascensão do Destino distribui as melhorias durante o combate. Um lote de níveis produz um aviso agrupado.
+
+A decisão é reversível na pausa. Mudar de caminho mantém a build e os banimentos. Ao concluir, a ficha exibe o resultado e a composição final. A progressão da próxima jornada recomeça do nível convencional.
+
+---
+
+## Histórico · Sankei 0.5.0 · The Blind Wanderer
 
 Mo Feng é o quarto integrante do elenco e está disponível desde o primeiro acesso. Veja [personagens e receitas](CHARACTERS.md). O jogador combina quatro artes de oito níveis, quatro itens exclusivos de cinco níveis e oito passivas comuns. Há seis espaços de passivas ao todo. É possível ocupar todos sem reunir as quatro receitas. O nível 8, um nível do equipamento correspondente e um baú habilitam a evolução. Quando o repertório se esgota, permanecem as oferendas habituais.
 

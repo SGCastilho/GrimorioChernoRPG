@@ -1,5 +1,13 @@
 # HUD de combate
 
+## Ascensão Ilimitada · 0.6.0
+
+O slot transcendido usa realce violeta e nível efetivo. Reserve espaço para três ou mais dígitos e mantenha o indicador de evolução separado do número. A dica mostra nível convencional, ascensões e totais por categoria. Tab abre os atributos com histórico. A tela de resultados mantém a consulta da build.
+
+Use os três ícones transparentes dos caminhos sobre os fundos do jogo. Nas cartas manuais, mostre raridade em texto, item, níveis, incremento e prévia do efeito. No Destino, agrupe avisos e respeite preferências de som, flashes e movimento. Verifique a leitura em 1280 × 720, 1366 × 768, 1920 × 1080 e 2560 × 1440.
+
+## Organização
+
 O topo reúne XP, tempo, dificuldade, modo, abates e jade. A coluna esquerda contém portrait, nível, vida, proteção e duas fileiras de inventário. Diamante de canto indica evolução, aro iluminado indica máximo e véu indica recarga. Na base ficam o recurso, a Ultimate, o atalho e os indicadores especiais de cada personagem.
 
 Use **H** para alternar Automático, Compacto e Expandido. As alternativas são J, K, U e V. Automático expande em nível, atributos, habilidades, baú, assimilação e Grimório em partida. Esc abre a pausa com acesso ao Grimório. Abaixo de 761 px as escolhas têm prioridade e a coluna é ocultada durante a seleção.

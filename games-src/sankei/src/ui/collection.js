@@ -147,7 +147,7 @@ function badge(hero, index, options = {}) {
         : base(hero) + "icons/" + hero.id + "-") +
       id +
       "-icon.png";
-  return `<span role="img" class="ico ${kind || (evolved ? "evolution" : common ? "shared" : "offense")}${selected ? " selected" : ""}${locked ? " sealed" : ""}" aria-label="${label}" title="${kind === "talent" ? hero.talents[index].join(" · ") : label}" ${size ? 'style="width:' + size + "px;height:" + size + 'px"' : ""}>${locked ? icon("Lock") : `<img src="${src}" alt="">`}${cooldown == null ? "" : `<i class="cooldown" style="--remaining:${cooldown}%"></i>`}${locked ? "" : evolved ? '<b aria-label="Evoluída">◆</b>' : level ? `<b>${level}</b>` : ""}</span>`;
+  return `<span role="img" class="ico ${kind || (evolved ? "evolution" : common ? "shared" : "offense")}${selected ? " selected" : ""}${locked ? " sealed" : ""}" aria-label="${label}" title="${kind === "talent" ? hero.talents[index].join(" · ") : label}" ${size ? 'style="width:' + size + "px;height:" + size + 'px"' : ""}>${locked ? icon("Lock") : `<img src="${src}" alt="">`}${cooldown == null ? "" : `<i class="cooldown" style="--remaining:${cooldown}%"></i>`}${locked ? "" : evolved && !level ? '<b aria-label="Evoluída">◆</b>' : level ? `<b>${level}</b>` : ""}</span>`;
 }
 function ultimate(hero, detail = true) {
   return `<div class="power">${badge(hero, 0, { kind: "ultimate" })}<div><small>Ultimate &nbsp; · &nbsp; Espaço</small><b>${hero.special.name}</b>${detail ? `<p>${profile(hero).ultimate}</p>` : ""}</div></div>`;

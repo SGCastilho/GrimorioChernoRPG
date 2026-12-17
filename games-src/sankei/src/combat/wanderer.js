@@ -87,7 +87,7 @@ export class Wanderer {
   cast(g, i, t) {
     if (!g.l[i] || i > 3 || !t || t.hp <= 0) return false;
     const ev = g.evolved[i],
-      p = profile(g,i),
+      p = profile(g, i),
       a = direction(g, t);
     if (!i && dist(g, t) > (p.range * g.s.area + t.r) ** 2) return false;
     const boosted = i > 0 && this.ready;

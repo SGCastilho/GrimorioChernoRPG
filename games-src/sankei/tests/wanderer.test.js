@@ -314,7 +314,7 @@ it("separa as dez categorias e concede seis conquistas sem vazamentos de debug",
         settle(s, g);
         if (debug) expect(s).toEqual(fresh());
       }
-  expect(s.awards.slice(37,43)).toEqual(Array(6).fill(1));
+  expect(s.awards.slice(37, 43)).toEqual(Array(6).fill(1));
   expect(s.moDamage[0]).toBe(500);
   expect(s.moEvos).toEqual([10, 10, 10, 10]);
   expect(Object.keys(s.records)).toHaveLength(10);

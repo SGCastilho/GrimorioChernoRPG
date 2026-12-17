@@ -2,6 +2,8 @@
 
 ## Sankei · ciclo independente em games-src/sankei/
 
+Toda nova habilidade e todo novo equipamento devem definir explicitamente as melhorias elegíveis para a [Ascensão Ilimitada](games-src/sankei/docs/ASCENSION_SYSTEM.md). Antes de integrar um personagem, verifique efeitos reais, limites, prévias, evolução e testes de progressão após completar a build.
+
 Toda nova habilidade deve possuir animação de combate, efeitos visuais próprios, spritesheets ou camadas animadas apropriadas, impacto visual e identidade sonora. Todo novo personagem deve seguir o padrão half-body aprovado e usar ícones ilustrados isolados com transparência. Consulte os padrões de [animação](games-src/sankei/docs/COMBAT_ANIMATION_STANDARD.md), [personagem](games-src/sankei/docs/CHARACTER_CREATION_STANDARD.md) e [HUD](games-src/sankei/docs/HUD_STYLE_GUIDE.md). Preserve os perfis e faça a validação visual das quatro resoluções.
 
 ## Grimório e Wiki

@@ -1,6 +1,6 @@
-# Sankei · Blood Moon 0.5.0 — integração ao Grimório
+# Sankei · Blood Moon 0.6.0 — integração ao Grimório
 
-A versão 0.5.0 acrescenta Mo Feng, uma HUD configurável e seis conquistas. Preserva o Turbo, três ações na subida de nível, 22 bênçãos e um [perfil local compatível com versões anteriores](games-src/sankei/README.md). O Sankei mantém ciclo de versão próprio.
+A versão 0.6.0 acrescenta a [Ascensão Ilimitada](games-src/sankei/docs/ASCENSION_SYSTEM.md), histórico de melhorias e seis conquistas. Preserva o Turbo, três ações na subida de nível, 22 bênçãos e um [perfil local compatível com versões anteriores](games-src/sankei/README.md). O Sankei mantém ciclo de versão próprio.
 
 1. Na raiz do Grimório, use Node 22.x a partir de 22.12. Execute `npm ci` e `npm run build:static`. Para compilar apenas o jogo, use `node tools/build-sankei.mjs`. A instalação das dependências pode precisar de acesso à rede.
 2. Abra `/games/sankei/index.html` no servidor local. O card **Jogar agora** da Wiki abre o jogo em outra aba. **Jogar Sankei** também aparece no menu compartilhado.

@@ -606,7 +606,7 @@ export class Field extends Phaser.Scene {
           petal ? 8 : 0,
           b.x,
           b.y,
-          petal ? 37 : 23,
+          petal ? 37 * (b.r / (19*g.s.area)) : 23,
           1800,
           opacity,
           b.k === 6 ? 0x8fefff : 0xffffff,

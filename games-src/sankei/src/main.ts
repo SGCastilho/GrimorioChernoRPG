@@ -1,3 +1,4 @@
+import { switcher } from "./ui/ascension";
 import { badge, innate, identity } from "./ui/collection";
 import { assimilation } from "./ui/inscriptions";
 import { roster } from "./entities/character";
@@ -76,6 +77,10 @@ function show(p: string) {
   clearTimeout(ritualTimer);
   page = p;
   main.className = p;
+  document.body.classList.toggle(
+    "quiet-asc",
+    !save.options.flash || !save.options.intensity,
+  );
   if (p !== "play" && out.textContent?.startsWith("HUD ·"))
     out.textContent = "";
   let html = "";
@@ -115,7 +120,8 @@ function show(p: string) {
         ]
           .map(([a, t, n]) => btn(a, t, n))
           .join("") +
-        "</div>",
+        "</div>" +
+        switcher(g!),
       "narrow",
     );
   else if (p === "confirm")
@@ -342,6 +348,8 @@ function act(a: string) {
   else if (page === "assimilate" && a.startsWith("learn")) {
     g!.arc!.learn(g!, Number(a.slice(5)));
     show(g!.state);
+  } else if (page === "pause" && g && /^path[012]$/.test(a)) {
+    if (g.asc.select(g, +a.slice(-1))) show("pause");
   } else if (page === "level" && g) {
     if (a === "banSelect") banning = true;
     else if (a === "banCancel") {
@@ -493,7 +501,11 @@ window.addEventListener("keydown", (e) => {
     else if (page === "play") show("stats");
     return;
   }
-  if (e.repeat && ["Enter", "Space"].includes(e.code)) {
+  if (
+    e.repeat &&
+    (["Enter", "Space"].includes(e.code) ||
+      (page === "level" && ["1", "2", "3"].includes(e.key)))
+  ) {
     e.preventDefault();
     return;
   }

@@ -26,7 +26,7 @@ for (const hero of focus ? roster.slice(3) : survival ? roster : [vaelan])
         turbo,
       );
       const bosses = [];
-      let unlocked=null;
+      let unlocked = null;
       g.god = !survival;
       const moments = [];
       while (g.time < 1500 && !g.finished) {
@@ -35,7 +35,11 @@ for (const hero of focus ? roster.slice(3) : survival ? roster : [vaelan])
           g.arc.learn(g, 0);
         } else if (g.state === "chest") g.next();
         else if (g.state === "level") {
-          if(g.asc.pending){unlocked=[Math.floor(g.time),g.xp.level];g.choose(ascend?2:0);continue}
+          if (g.asc.pending) {
+            unlocked = [Math.floor(g.time), g.xp.level];
+            g.choose(ascend ? 2 : 0);
+            continue;
+          }
           const score = (i) =>
             focus && g.hero.recipes.includes(i) && !g.l[i]
               ? 100
@@ -79,7 +83,10 @@ for (const hero of focus ? roster.slice(3) : survival ? roster : [vaelan])
           kills: g.kills,
           elites: g.elites,
           level: g.xp.level,
-          moments,unlocked,ascensions:g.asc.total,highest:g.asc.peak(g),
+          moments,
+          unlocked,
+          ascensions: g.asc.total,
+          highest: g.asc.peak(g),
           forms: g.forms,
           potions: g.potions,
           evolutions: g.evolved.filter(Boolean).length,

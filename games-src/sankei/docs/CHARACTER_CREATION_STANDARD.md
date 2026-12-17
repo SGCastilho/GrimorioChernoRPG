@@ -5,3 +5,5 @@
 3. Siga o [kit](CHARACTER_ASSET_KIT.md), o [guia de ícones](ICON_STYLE_GUIDE.md) e o [padrão audiovisual](COMBAT_ANIMATION_STANDARD.md). Indique reaproveitamentos e pendências artísticas.
 4. Cadastre o personagem no elenco e nas interfaces comuns. Dimensione o arsenal pelas receitas. Exercite níveis, esgotamento, baús, banimentos, multiplicidade, talentos, recursos e desempenho.
 5. Verifique coleção lado a lado, seleção, Grimório, HUD, partida e resultados. Teste perfis novos e antigos, recordes por modo e conquistas fora do laboratório. Anexe capturas antes de solicitar aprovação artística.
+
+6. Toda nova habilidade e todo novo equipamento devem definir explicitamente as melhorias elegíveis para a [Ascensão Ilimitada](ASCENSION_SYSTEM.md). Registre a matriz por forma, os limites, os pesos e a prévia de cada efeito. Só integre o personagem após validar desbloqueio com seu próprio arsenal, os três caminhos, efeito em combate, evolução antes e depois da ascensão, HUD e carga alta em Normal e Turbo.

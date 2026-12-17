@@ -1,4 +1,14 @@
-# Arquitetura do Sankei 0.5.0
+# Arquitetura do Sankei 0.6.0
+
+- `src/systems/ascension.js` centraliza o catálogo, elegibilidade, pesos, limites, efeitos e agregação. `Run` resolve as escolhas na fila existente de XP. O modo de progressão e a tela ativa são independentes.
+- O nível convencional indexa as tabelas. `profile` aplica modificadores locais ao resultado da forma corrente. `Ascension.adjust` recalcula os globais sobre uma ficha nova. A contagem de chaves armazenadas depende dos itens e das categorias, independentemente do número de níveis.
+- `src/ui/telemetry.js` simula uma aquisição para produzir o comparativo. `src/ui/ascension.js` prepara escolhas, controles de pausa e histórico. A notificação automática é transitória e não altera a navegação.
+- O perfil local 7 amplia conquistas, preferências e recordes, conservando os índices anteriores. O marcador de ascensão acompanha a pontuação vencedora de cada categoria. Nenhuma mudança em serviços remotos.
+- Consulte o [contrato da Ascensão](ASCENSION_SYSTEM.md) e os [ensaios da versão](TEST_REPORT.md).
+
+---
+
+## Histórico · Arquitetura do Sankei 0.5.0
 
 - O elenco mantém índices 0–2 e acrescenta `mo_feng` no 3. Em seu vetor, 0–3 são artes, 4–5 ficam vazios, 6–13 são passivas gerais, 14–16 são oferendas e 17–20 são itens exclusivos. A elegibilidade vem de `ids` e `recipes`. Não compacte os índices em saves.
 - `src/data/wanderer.ts` define progressão. `src/combat/wanderer.js` mantém fila, controle do canal, reorientação, alvos atingidos por dardo, 192 projéteis e 90 efeitos no máximo. Duração de voo limitada a 5 s e descarte por distância. O canal usa instantes acumulados em segundos. `Run` conserva a simulação em passos fixos, a grade e o cálculo de dano.

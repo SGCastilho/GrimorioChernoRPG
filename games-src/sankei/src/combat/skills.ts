@@ -32,7 +32,15 @@ export class Skills {
       if (!l) continue;
       this.cd[i] -= dt;
       if (i !== 1 && this.cd[i] > 0) continue;
-      const { damage, cd, n: base, radius, velocity, persistence, extraPierce } = profile(g,i),
+      const {
+          damage,
+          cd,
+          n: base,
+          radius,
+          velocity,
+          persistence,
+          extraPierce,
+        } = profile(g, i),
         n = base + ([0, 1, 3].includes(i) ? s.mult : 0),
         r = radius * s.area,
         dmg = damage * s.damage * (ev ? (i === 3 ? 1.2 : 1.45) : 1);
@@ -41,8 +49,12 @@ export class Skills {
         for (let j = 0; j < this.orbs.length; j++) {
           const outer = ev && j >= 4,
             angle =
-              g.time * (2.2 + l * 0.26) * s.projectile * velocity * (outer ? -1 : 1) +
-              (tau * (outer ? j - 4 : j)) / (ev ? (outer ? n-4 : 4) : n);
+              g.time *
+                (2.2 + l * 0.26) *
+                s.projectile *
+                velocity *
+                (outer ? -1 : 1) +
+              (tau * (outer ? j - 4 : j)) / (ev ? (outer ? n - 4 : 4) : n);
           const p = (this.orbs[j] ??= { x: 0, y: 0 });
           p.x = g.x + Math.cos(angle) * r * (outer ? 1.4 : 1);
           p.y = g.y + Math.sin(angle) * r * (outer ? 1.4 : 1);
@@ -84,7 +96,7 @@ export class Skills {
             i,
             dmg,
             10 * s.area,
-            Math.floor(l / 3)+extraPierce,
+            Math.floor(l / 3) + extraPierce,
             1.6 * s.duration,
             t,
           );
@@ -97,7 +109,7 @@ export class Skills {
             x: g.x,
             y: g.y,
             r,
-            time: 1.65 * s.duration*persistence,
+            time: 1.65 * s.duration * persistence,
             next: 0.45,
             dmg: dmg * 0.35,
             k: i,
@@ -111,8 +123,8 @@ export class Skills {
             (330 + (j % 3) * 40) * s.projectile * velocity,
             i,
             dmg,
-            19 * s.area,
-            20+extraPierce,
+            r,
+            20 + extraPierce,
             1.8 * s.duration,
           );
       } else if (i === 4) {
@@ -143,7 +155,7 @@ export class Skills {
               x: t.x,
               y: t.y,
               r,
-              time: 1.4 * s.duration*persistence,
+              time: 1.4 * s.duration * persistence,
               next: 0.35,
               dmg: dmg * 0.4,
               k: i,

@@ -10,6 +10,11 @@ const scores = [
   [12, 10, 7, 5, 3, 2, 0, -5, 7, 5, 3, 0, 2, 0, -5, 0],
 ];
 const sounds: Record<string, number[]> = {
+  ascUnlock: [147, 294, 440],
+  ascPaths: [587, 740, 880, 1175],
+  ascPick: [660, 990],
+  ascAuto: [784, 988],
+  ascRare: [659, 988, 1319],
   v0: [310, 137],
   v1: [112, 62],
   v2: [1450, 1940, 2450],
@@ -127,6 +132,7 @@ export class Music {
   }
   play = (id: string) => {
     const now = performance.now();
+    if (id.startsWith("asc") && now - this.last[id] < 240) return;
     if (now - this.last[id] < (id === "xp" ? 75 : 55)) return;
     if (id.startsWith("v") && now - this.last.arc < 95) return;
     if (id.startsWith("v")) this.last.arc = now;

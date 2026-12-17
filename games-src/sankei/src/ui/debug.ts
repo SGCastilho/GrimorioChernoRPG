@@ -1,3 +1,4 @@
+import { rules, categories, weighted } from "../systems/ascension";
 import { lore, potion } from "../data/vaelan";
 import { chill } from "../combat/arcana";
 import { enemies } from "../data/enemies";
@@ -23,6 +24,37 @@ export function dev(
     .addEventListener("change", (e) =>
       setSpeed(Number((e.target as HTMLSelectElement).value)),
     );
+  const lab = document.createElement("details");
+  lab.innerHTML = `<summary>∞ Ascensão</summary><div>${["Completar build", "Abrir caminhos", "Eternidade", "Manual", "Destino", "+1", "+10", "+50", "+100", "+500", "Aplicar bônus", "Rara", "Banir bônus", "Evoluir arte", "Indicadores"].map((name, j) => btn("dev" + (60 + j), name)).join("")}</div><select id="modifier"></select><div id="metrics"></div>`;
+  aside.append(lab);
+  const modifier = lab.querySelector("select")!,
+    skill = aside.querySelector<HTMLSelectElement>("#skill")!;
+  function inspect() {
+    const i = +skill.value,
+      a = g.asc;
+    const allowed = a.pool(g);
+    const id = modifier.value;
+    modifier.innerHTML = categories(g, i)
+      .map(
+        (k: string) =>
+          `<option value="${k}">${rules[k].name} · ${a.count(i, k)}/${rules[k].cap === Infinity ? "∞" : rules[k].cap}${allowed.some((c) => c.i === i && c.key === k) ? "" : " · indisponível"}</option>`,
+      )
+      .join("");
+    if ([...modifier.options].some((o) => o.value === id)) modifier.value = id;
+    lab.querySelector("#metrics")!.textContent =
+      `${a.mode} · ${a.total} ascensões · ${Math.round(field.game.loop.actualFps)} FPS · ${g.mobs.length} inimigos · ${g.shots.list.length + (g.mo?.bolts.length ?? 0) + (g.arc?.bolts.length ?? 0)} projéteis · ${g.fx.list.length + (g.mo?.bursts.length ?? 0) + (g.arc?.marks.length ?? 0)} efeitos · ${g.arc?.terrain.active.length ?? 0} terrenos. ${a.summary(i)}`;
+  }
+  lab.ontoggle = inspect;
+  skill.onchange = inspect;
+  function complete() {
+    g.banned.clear();
+    g.l.fill(0);
+    g.l.fill(8, 0, recipes.length);
+    const items = new Set(recipes);
+    for (let j = 6; items.size < 6 && j < 14; j++) items.add(j);
+    for (const j of items) g.l[j] = 5;
+    g.refresh();
+  }
   aside.onclick = (e) => {
     const k = (e.target as HTMLElement).closest("button")?.dataset.act;
     if (!k) return;
@@ -33,6 +65,53 @@ export function dev(
     if (v === 50) return change("hero", 3);
     if (v === 28) return change("hero", 2);
     if (g.state !== "play") return;
+    if (v >= 60 && g.debug) {
+      if (v === 60 || v === 61) {
+        complete();
+        if (v === 61) {
+          g.asc.mode = "normal";
+          g.xp.add(g.xp.next - g.xp.current);
+          g.next();
+          aside.hidden = true;
+        }
+      } else if (v === 74) inspect();
+      else {
+        if (!g.asc.unlocked) {
+          complete();
+          g.asc.mode = "auto";
+        }
+        if (v <= 64) g.asc.select(g, v - 62);
+        else if (v <= 69) {
+          const n = [1, 10, 50, 100, 500][v - 65];
+          for (let j = 0; j < n; j++) {
+            const c = weighted(g.asc.pool(g));
+            if (!c) break;
+            g.asc.add(g, c, true);
+          }
+        } else if (
+          v === 73 &&
+          i < recipes.length &&
+          g.l[i] === 8 &&
+          g.l[recipes[i]]
+        )
+          g.evolved[i] = true;
+        else {
+          const c = g.asc
+            .pool(g)
+            .find((c) =>
+              v === 71
+                ? rules[c.key].weight === 1
+                : c.i === i && c.key === modifier.value,
+            );
+          if (c) {
+            if (v === 72) g.asc.banned.add(c.id);
+            else g.asc.add(g, c, false);
+          }
+        }
+      }
+      inspect();
+      return;
+    }
     if (v === 29) return g.drop({ x: g.x + 104, y: g.y }, 8);
     if (a && v >= 30) {
       const choice = Number(

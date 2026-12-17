@@ -83,14 +83,14 @@ export const turboGoals = [
   ["Domínio Relâmpago", "Obtenha seis evoluções em uma jornada Turbo."],
 ];
 import { goals } from "./wanderer";
-export const ascGoals=[
-["Além dos Limites","Desbloqueie a Ascensão Ilimitada."],
-["Poder sem Horizonte","Leve uma arte ao nível 10."],
-["Ascensão Espiritual","Leve uma arte ao nível 12."],
-["O Infinito é Apenas o Começo","Leve uma arte ao nível 15."],
-["Nas Mãos do Destino","Receba 10 ascensões automáticas em uma jornada."],
-["Transcendência","Alcance 20 ascensões em uma jornada."]
-]
+export const ascGoals = [
+  ["Além dos Limites", "Desbloqueie a Ascensão Ilimitada."],
+  ["Poder sem Horizonte", "Leve uma arte ao nível 10."],
+  ["Ascensão Espiritual", "Leve uma arte ao nível 12."],
+  ["O Infinito é Apenas o Começo", "Leve uma arte ao nível 15."],
+  ["Nas Mãos do Destino", "Receba 25 ascensões automáticas em uma jornada."],
+  ["Transcendência", "Alcance 30 ascensões em uma jornada."],
+];
 export const achievements = [
   "Primeira jornada",
   "100 almas purificadas",
@@ -117,5 +117,6 @@ export const achievements = [
   "Raposa Carmesim",
   ...prize,
   ...turboGoals.map((g) => g[0]),
-  ...goals.map((g) => g[0]),...ascGoals.map(g=>g[0]),
+  ...goals.map((g) => g[0]),
+  ...ascGoals.map((g) => g[0]),
 ];

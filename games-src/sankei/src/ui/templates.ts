@@ -1,3 +1,6 @@
+import { ascGoals } from "../data/meta";
+import { gateway, ascCards, ascLog } from "./ascension";
+import { label, itemName } from "../systems/ascension";
 import { preview, recipe, keys, hudModes } from "./telemetry";
 import { goals, lore, items } from "../data/wanderer";
 import { moFeng } from "../entities/character";
@@ -158,7 +161,7 @@ export function log(page: string, s: Save, group = 0) {
         .join("");
   } else if (page === "awards") {
     title = "Conquistas";
-    content = `<p>${btn("records", "Recordes", "Trophy")} ${s.runs} jornadas &nbsp; ◆ &nbsp; ${s.wins} vitórias &nbsp; ◆ &nbsp; ${s.kills.reduce((a, b) => a + b, 0)} exorcismos</p><div class="grid">${achievements.map((a, i) => ((i === 30 && !s.awards[i]) || (!known(s, 1) && ((i >= 14 && i <= 18) || i === 22)) ? "" : `<div class="row ${s.awards[i] ? "unlocked" : ""}">${i >= 23 && s.awards[i] ? symbol("conquista") : icon(s.awards[i] ? "Trophy" : "Lock")}<div><b>${a}</b>${i >= 14 && i <= 16 ? "<p>" + ["Encontre o espírito secreto.", "Termine uma jornada com Okami.", "Ative Foxen Spirit.", "Leve as seis artes de Okami ao nível 8.", "Evolua as seis artes na mesma jornada.", "Vença como Caçador de Yokai.", "Vença no Pesadelo.", "Vença na Lua de Sangue.", "Vença na Lua de Sangue com Okami.", ...conditions, ...turboGoals.map((t) => t[1]), ...goals.map((t) => t[1])][i - 14] + "</p>" : ""}</div>${s.pendingAwards.includes(i) ? "<small>Pendente</small>" : s.awards[i] ? "<small>Pago</small>" : ""}${jade(20)}</div>`)).join("")}</div>`;
+    content = `<p>${btn("records", "Recordes", "Trophy")} ${s.runs} jornadas &nbsp; ◆ &nbsp; ${s.wins} vitórias &nbsp; ◆ &nbsp; ${s.kills.reduce((a, b) => a + b, 0)} exorcismos</p><div class="grid">${achievements.map((a, i) => ((i === 30 && !s.awards[i]) || (!known(s, 1) && ((i >= 14 && i <= 18) || i === 22)) ? "" : `<div class="row ${s.awards[i] ? "unlocked" : ""}">${i >= 23 && s.awards[i] ? symbol("conquista") : icon(s.awards[i] ? "Trophy" : "Lock")}<div><b>${a}</b>${i >= 14 ? "<p>" + ["Encontre o espírito secreto.", "Termine uma jornada com Okami.", "Ative Foxen Spirit.", "Leve as seis artes de Okami ao nível 8.", "Evolua as seis artes na mesma jornada.", "Vença como Caçador de Yokai.", "Vença no Pesadelo.", "Vença na Lua de Sangue.", "Vença na Lua de Sangue com Okami.", ...conditions, ...turboGoals.map((t) => t[1]), ...goals.map((t) => t[1]), ...ascGoals.map((t) => t[1])][i - 14] + "</p>" : ""}</div>${s.pendingAwards.includes(i) ? "<small>Pendente</small>" : s.awards[i] ? "<small>Pago</small>" : ""}${jade(20)}</div>`)).join("")}</div>`;
   } else if (page === "book") {
     title = "Grimório";
     content =
@@ -186,7 +189,7 @@ export function log(page: string, s: Save, group = 0) {
       `<p>Silêncio do Dragão · Dano total ${s.moDamage[6]}</p>`;
   } else {
     title = "Créditos";
-    content = `<article class="center">${crest}<h3>Sankei</h3><small>Blood Moon &nbsp; ◆ &nbsp; 0.5.0</small><p>Universo e personagem da campanha de RPG Sankei.</p><p>Desenvolvimento, direção de arte e áudio procedural com Codex.<br>Ilustrações e sprites originais gerados com OpenAI Image Generation.</p><p>Phaser · Vite · Lucide · Cinzel · Spectral · Alegreya Sans</p><p>Hinako foi adaptada da ficha visual fornecida pelo criador de Sankei. Os encontros desta jornada não estabelecem o cânone da campanha.</p></article>`;
+    content = `<article class="center">${crest}<h3>Sankei</h3><small>Blood Moon &nbsp; ◆ &nbsp; 0.6.0</small><p>Universo e personagem da campanha de RPG Sankei.</p><p>Desenvolvimento, direção de arte e áudio procedural com Codex.<br>Ilustrações e sprites originais gerados com OpenAI Image Generation.</p><p>Phaser · Vite · Lucide · Cinzel · Spectral · Alegreya Sans</p><p>Hinako foi adaptada da ficha visual fornecida pelo criador de Sankei. Os encontros desta jornada não estabelecem o cânone da campanha.</p></article>`;
   }
   return panel(title, content);
 }
@@ -213,6 +216,7 @@ export function options(s: Save) {
     hudCooldown: "Recargas nos ícones",
     hudTips: "Dicas em combate",
     hudKey: "Alternar HUD",
+    ascNotices: "Avisos de ascensão automática",
   };
   return panel(
     "Configurações",
@@ -227,6 +231,7 @@ export function options(s: Save) {
   );
 }
 export function cards(g: Run, banning = false, target = -1) {
+  if (g.asc.pending) return gateway();
   const n = Math.min(3, g.alternatives.length);
   const control = (
     act: string,
@@ -237,6 +242,10 @@ export function cards(g: Run, banning = false, target = -1) {
   ) =>
     `<button data-act="${act}" ${uses && ok ? "" : "disabled"}><b>${label} · ${uses}</b><span>${desc}</span></button>`;
   const cancel = btn("banCancel", "Cancelar · Esc");
+  if (target >= 0 && g.asc.picking) {
+    const { i, key } = g.asc.offers[target];
+    return `<div class="veil"><section class="narrow center exile">${badge(g.hero, i, { evolved: g.evolved[i] })}<h3>Banir ${label(key)}?</h3><p>Somente ${itemName(g, i)} deixará de receber este bônus. As melhorias anteriores serão mantidas.</p>${btn("banConfirm", "Confirmar banimento", "Lock", "primary")} ${cancel}</section></div>`;
+  }
   if (target >= 0) {
     const i = g.picks[target],
       lost = g.lostEvolution(target);
@@ -259,14 +268,16 @@ export function cards(g: Run, banning = false, target = -1) {
         g.uses.ban,
         g.picks.some((_, j) => g.canBan(j)),
       );
+  if (g.asc.picking) return ascCards(g, banning, controls);
   return `<div class="veil"><div class="choices"><small>Nível ${g.xp.level - g.xp.queue + 1} &nbsp; ◆ &nbsp; ${banning ? "Selecione uma carta para banir" : "Escolha uma bênção"}</small><h2>${banning ? "Banimento" : "Despertar Espiritual"}</h2><div class="cards">${g.picks.map((i, j) => `<button data-act="pick${j}" class="card" ${banning && !g.canBan(j) ? "disabled" : ""}><small>${i >= 14 && i <= 16 ? "Oferenda" : (i < 6 ? "Ofensiva" : "Passiva") + (g.l[i] ? "" : " · Nova")}</small>${badge(g.hero, i)}<b>${g.hero.skills[i]}</b><strong>${i >= 14 && i <= 16 ? "Bônus" : "Nv. " + g.l[i] + " → " + (g.l[i] + 1)}</strong><p>${g.hero.describe(i, g.l[i] + 1)}${g.s.mult && (g.arc ? i === 0 : g.fox ? [0, 4].includes(i) : [0, 1, 3].includes(i)) ? `<br><span class="gold">Multiplicidade · +${g.s.mult}</span>` : ""}</p>${i < 6 ? `<em>${g.l[i] === 7 && g.l[g.hero.recipes[i]] ? "Evolução no próximo baú" : "Combina com " + g.hero.skills[g.hero.recipes[i]]}</em>` : ""}${i >= 6 && recipe(g, i) ? `<em>${recipe(g, i)}</em>` : ""}<span class="estimate">${preview(g, i)}</span><kbd>${j + 1}</kbd></button>`).join("")}</div><div class="destiny">${controls}</div></div></div>`;
 }
 export function build(g: Run, detail = false) {
   return (
+    ascLog(g) +
     g.l
       .map((l, i) =>
         l
-          ? `<div class="row">${badge(g.hero, i, { evolved: g.evolved[i], level: l })}<div><b>${g.evolved[i] ? g.hero.evo[i] : g.hero.skills[i]} · ${l}</b>${detail ? "<p>" + (g.evolved[i] ? g.hero.effects[i] : g.hero.describe(i, l)) + "</p>" : ""}</div>${i < 6 ? "<strong>" + g.damage[i] + "</strong>" : ""}</div>`
+          ? `<div class="row">${badge(g.hero, i, { evolved: g.evolved[i], level: g.asc.level(g, i) })}<div><b>${g.evolved[i] ? g.hero.evo[i] : g.hero.skills[i]} · ${g.asc.level(g, i)}</b>${g.asc.ranks(i) ? `<p class="asc-summary">∞ ${g.asc.ranks(i)} · ${g.asc.summary(i)}</p>` : ""}${detail ? "<p>" + (g.evolved[i] ? g.hero.effects[i] : g.hero.describe(i, l)) + "</p>" : ""}</div>${i < 6 ? "<strong>" + g.damage[i] + "</strong>" : ""}</div>`
           : "",
       )
       .join("") +

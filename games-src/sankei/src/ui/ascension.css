@@ -1,0 +1,346 @@
+/* Ascensão · o brilho e a cor seguem o caminho, sem cobrir a arte. */
+.transcend {
+  background: radial-gradient(ellipse at 60% 48%, #35145394, #090713e8 75%);
+}
+.transcend .choices {
+  position: relative;
+  isolation: isolate;
+  width: min(1100px, 94vw);
+}
+.transcend .aureole {
+  font: normal 3.4em/0.7 Georgia;
+  color: #ffe6ab;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.28em;
+  filter: drop-shadow(0 0 12px #b978ff);
+}
+.aureole:before,
+.aureole:after {
+  content: "";
+  width: min(18%, 200px);
+  height: 0.1em;
+  background: linear-gradient(90deg, transparent, #edbd72);
+  clip-path: polygon(0 42%, 95% 42%, 97% 0, 100% 50%, 97% 100%, 95% 58%, 0 58%);
+}
+.aureole:after {
+  transform: rotate(180deg);
+}
+.transcend .choices h2 {
+  color: #fff1d0;
+  font-size: clamp(2rem, 3.1vw, 3.5rem);
+  margin: 0.18em 0 0.08em;
+  letter-spacing: 0.025em;
+}
+.motto {
+  color: #eadcf8;
+  margin: 0.2em 0 1.35em;
+  font: italic 1.04em Spectral;
+}
+.transcend .cards {
+  gap: 1em;
+}
+main.level .transcend .cards {
+  grid-template-columns: repeat(var(--count, 3), minmax(0, 1fr));
+}
+.transcend .card {
+  --glow: #bb83fa;
+  --tint: #49246f;
+  position: relative;
+  min-height: min(49vh, 23em);
+  gap: 0.6em;
+  padding: 1em 0.9em;
+  border: 1px solid color-mix(in srgb, var(--glow), #b19060 45%);
+  outline: 1px solid #edc29049;
+  outline-offset: -6px;
+  background:
+    radial-gradient(circle at 50% 32%, var(--tint), transparent 51%),
+    repeating-radial-gradient(
+      circle at 50% 32%,
+      transparent 0 21px,
+      #dfb8681c 22px,
+      transparent 23px
+    ),
+    linear-gradient(#1f132d, #120e1e 80%);
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+.transcend .card.standard {
+  --glow: #ffce7f;
+  --tint: #693c1c;
+}
+.transcend .card.auto {
+  --glow: #8de3ff;
+  --tint: #134977;
+}
+.transcend .card:is(:hover, :focus-visible) {
+  box-shadow:
+    0 0 25px var(--tint),
+    inset 0 0 18px var(--tint);
+  border-color: var(--glow);
+  outline-color: var(--glow);
+}
+.transcend .card b {
+  font: 600 1.23em/1.18 Spectral;
+  color: #ffefcf;
+  min-height: 2.4em;
+}
+.transcend .card small,
+.transcend .card p,
+.transcend .card kbd {
+  color: var(--glow);
+}
+.transcend .card .weight-1 {
+  color: #ffe289;
+}
+.transcend .card .weight-4 {
+  color: #84eddf;
+}
+.transcend .path-icon {
+  height: min(16vh, 8.5em);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 5px 9px #05021491);
+}
+.transcend .gateway .card p {
+  color: #efe3d7;
+  line-height: 1.3;
+  max-width: 23em;
+}
+.way-hint {
+  color: #efcf98;
+  font-size: 0.92em;
+  margin: 0.9em auto 0.15em;
+}
+.transcend .asc-manual .card {
+  min-height: min(47vh, 23em);
+}
+.transcend .card .ico {
+  width: min(12vh, 6em);
+  height: min(12vh, 6em);
+  margin: 0.1em auto;
+  filter: drop-shadow(0 3px 10px var(--tint));
+}
+.transcend .card .estimate {
+  font-size: 1em;
+}
+.path-switch,
+.asc-log {
+  border-block: 1px solid #deb36e59;
+  padding: 0.6em 0;
+  text-align: center;
+  margin: 0.65em 0;
+  grid-column: 1/-1;
+  background: linear-gradient(90deg, transparent, #54396a36, transparent);
+}
+.path-switch h3,
+.asc-log h3 {
+  font-size: 1.1em;
+  margin: 0.1em auto 0.3em;
+}
+.path-switch button {
+  width: 100%;
+  gap: 0.65em;
+  font-size: 0.93em;
+  justify-content: start;
+  padding: 0.18em 0.8em;
+  background: #19132b;
+}
+.path-switch button[aria-pressed="true"] {
+  color: #ffe4aa;
+  border-color: #d5a969;
+  background: #493057;
+}
+.path-switch button[aria-pressed="true"]:after {
+  content: "◆";
+  margin-left: auto;
+}
+.path-switch img {
+  width: 2em;
+}
+.path-switch p,
+.asc-log p {
+  font-size: 0.9em;
+  margin: 0.3em 0;
+}
+.pause:has(.path-switch) .stack {
+  gap: 0.18em;
+}
+.pause:has(.path-switch) .stack button {
+  padding-block: 0.34em;
+}
+.asc-summary {
+  color: #cbb2fa;
+  font-size: 0.9em;
+}
+#hud .transcended .ico {
+  border-color: #dd9eff;
+  box-shadow: 0 0 0.44em #b867d7;
+}
+#hud #gear .transcended .ico b {
+  font-size: 0.76em;
+  white-space: nowrap;
+}
+#hud .transcended .ico:before {
+  content: "∞";
+  position: absolute;
+  top: -0.3em;
+  left: -0.24em;
+  font: 700 1em/1 Georgia;
+  color: #f4daff;
+  background: #2f153c;
+  border: 1px solid #bf8eec;
+  border-radius: 50%;
+  z-index: 3;
+}
+#hud #gear .evolution b:before {
+  content: "◆";
+  font-size: 0.7em;
+  color: #ffc957;
+}
+#hud #hoverInfo {
+  max-height: 92vh;
+  font-size: 0.95em;
+}
+#hud #ascNotice {
+  right: var(--inset);
+  top: 8em;
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  color: #ffe8b8;
+  width: max-content;
+  max-width: min(20em, 29vw);
+  background: linear-gradient(90deg, #23112cf7, #100c1ecf);
+  border-right: 2px solid #c697f6;
+  padding: 0.55em 0.8em;
+  pointer-events: none;
+}
+#hud #ascNotice .ico {
+  height: 2.5em;
+  width: 2.5em;
+  flex: none;
+}
+#hud #ascNotice div {
+  display: grid;
+  font-size: 0.91em;
+}
+#ascNotice small {
+  color: #dcaeff;
+}
+#ascNotice span {
+  color: #aee7ff;
+}
+#hud #ascNotice[hidden],
+#hud:not([data-page="play"]) #ascNotice {
+  display: none;
+}
+@keyframes rise-path {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes wander-star {
+  to {
+    transform: translateY(-3em);
+    opacity: 0.15;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.quiet-asc) .gateway .card {
+    animation: rise-path 0.4s ease-out backwards;
+  }
+  body:not(.quiet-asc) .gateway .card:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  body:not(.quiet-asc) .gateway .card:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  body:not(.quiet-asc) .gateway .aureole {
+    animation: rise-path 0.4s ease-out;
+  }
+  body:not(.quiet-asc) .asc-manual,
+  body:not(.quiet-asc) #ascNotice {
+    animation: rise-path 0.14s ease-out;
+  }
+  body:not(.quiet-asc) .gateway:before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 16%;
+    width: 3px;
+    height: 3px;
+    background: #c0a0ff;
+    border-radius: 50%;
+    box-shadow:
+      -15em 2em #fbd784,
+      -22em 1em #fff,
+      -9em 0 #dc80ff,
+      10em 1em #ffbcdc,
+      23em 2em #ffc872,
+      29em 5em #d584ff,
+      -28em 9em #e8b8ff,
+      20em 8em #f9c46d;
+    animation: wander-star 3s infinite alternate;
+    pointer-events: none;
+  }
+}
+@media (max-height: 800px) {
+  .transcend .card {
+    gap: 0.32em;
+  }
+  .transcend .gateway .card b {
+    font-size: 1.1em;
+  }
+  .transcend .aureole {
+    font-size: 2.5em;
+  }
+  .motto {
+    font-size: 0.94em;
+    margin-bottom: 0.8em;
+  }
+  .transcend .card small {
+    letter-spacing: 0.08em;
+  }
+}
+aside:has(details[open]) {
+  max-height: 84vh;
+  overflow: auto;
+}
+aside summary {
+  cursor: pointer;
+  color: #f8d28d;
+  padding: 0.55em;
+}
+aside #metrics {
+  max-width: 22em;
+  overflow-wrap: anywhere;
+}
+#hud #gear .transcended .ico b {
+  font-size: 0.8em;
+  letter-spacing: -0.025em;
+  min-width: 1.4em;
+  text-align: center;
+}
+#hud #gear .transcended .evolution b:before {
+  position: absolute;
+  bottom: 2.25em;
+  right: 0.08em;
+  font-size: 0.86em;
+  text-shadow: 0 1px 2px #19082b;
+}
+#hud #gear .ico {
+  overflow: visible;
+}
+#hud #gear .socket {
+  position: relative;
+}
+#hud #ascNotice b {
+  overflow-wrap: anywhere;
+}

@@ -1,3 +1,10 @@
+## Sankei · Blood Moon 0.6.0 — Beyond the Limits
+
+- A [Ascensão Ilimitada](games-src/sankei/docs/ASCENSION_SYSTEM.md) oferece três caminhos após o esgotamento das escolhas convencionais. A pausa permite trocar de caminho.
+- As 22 artes e os 12 equipamentos têm melhorias próprias. Os bônus sobrevivem à evolução e duram até o fim da jornada.
+- A HUD exibe níveis reais, prévias e histórico agregado. O perfil local 7 preserva versões anteriores e inclui preferências, recordes e seis conquistas novas.
+- O laboratório simula centenas de melhorias. Consulte os [testes e limites da medição](games-src/sankei/docs/TEST_REPORT.md).
+
 ## Sankei · Blood Moon 0.5.0 — The Blind Wanderer
 
 - Mo Feng chega com quatro artes e evoluções, quatro itens, três talentos, Silêncio do Dragão e seis conquistas.

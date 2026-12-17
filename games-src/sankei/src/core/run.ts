@@ -20,9 +20,9 @@ type Drop = Point & { kind: number; value: number; speed: number };
 import { Arcana, rareChance } from "../combat/arcana";
 import { Wanderer } from "../combat/wanderer";
 import { memoryRadius } from "../data/wanderer";
-import {Ascension, rules} from "../systems/ascension"
+import { Ascension, rules } from "../systems/ascension";
 export class Run {
- readonly asc=new Ascension()
+  readonly asc = new Ascension();
   mo?: Wanderer;
   get jadeFactor() {
     return (
@@ -470,24 +470,31 @@ export class Run {
     }
     if (this.xp.queue) {
       this.state = "level";
-      if(!poolFor(this.l,this.hero,this.banned).length){
-        this.asc.resolve(this)
-        if(this.asc.mode==="standard")this.emit("level")
-        return
+      if (!poolFor(this.l, this.hero, this.banned).length) {
+        this.asc.resolve(this);
+        if (this.asc.mode === "standard") this.emit("level");
+        return;
       }
       this.picks = choices(this.l, Math.random, this.hero, this.banned);
       this.emit("level");
     } else this.state = "play";
   }
   get alternatives() {
-    if(this.asc.picking)return this.asc.alternatives(this).map(c=>c.i)
+    if (this.asc.picking) return this.asc.alternatives(this).map((c) => c.i);
     return poolFor(this.l, this.hero, this.banned).filter(
       (i) => !this.picks.includes(i),
     );
   }
   canBan(index: number) {
-    if(this.asc.pending)return false
-    if(this.asc.picking)return this.state==="level"&&!!this.xp.queue&&!!this.uses.ban&&!!this.asc.offers[index]&&this.alternatives.length>0
+    if (this.asc.pending) return false;
+    if (this.asc.picking)
+      return (
+        this.state === "level" &&
+        !!this.xp.queue &&
+        !!this.uses.ban &&
+        !!this.asc.offers[index] &&
+        this.alternatives.length > 0
+      );
     const i = this.picks[index];
     return (
       this.state === "level" &&
@@ -512,9 +519,10 @@ export class Run {
   }
   ban(index: number) {
     if (!this.canBan(index)) return false;
-    if(this.asc.picking){
-      if(!this.asc.replace(this,index))return false
-      this.uses.ban--;return true
+    if (this.asc.picking) {
+      if (!this.asc.replace(this, index)) return false;
+      this.uses.ban--;
+      return true;
     }
     const i = this.picks[index];
     const replacement = choices(
@@ -534,10 +542,11 @@ export class Run {
   reroll() {
     if (this.state !== "level" || !this.xp.queue || this.uses.reroll <= 0)
       return false;
-    if(this.asc.pending)return false
-    if(this.asc.picking){
-      if(!this.asc.replace(this))return false
-      this.uses.reroll--;return true
+    if (this.asc.pending) return false;
+    if (this.asc.picking) {
+      if (!this.asc.replace(this)) return false;
+      this.uses.reroll--;
+      return true;
     }
     const n = Math.min(3, this.alternatives.length);
     if (!n) return false;
@@ -554,7 +563,7 @@ export class Run {
     return true;
   }
   skip() {
-    if(this.asc.pending)return false
+    if (this.asc.pending) return false;
     if (this.state !== "level" || !this.xp.queue || this.uses.skip <= 0)
       return false;
     this.uses.skip--;
@@ -572,14 +581,17 @@ export class Run {
       this.picks[index] === undefined
     )
       return;
-    if(this.asc.pending){this.asc.select(this,index);return}
-    if(this.asc.picking){
-      const c=this.asc.offers[index]
-      if(!c||!this.asc.pool(this).some(x=>x.id===c.id))return
-      this.asc.add(this,c,false)
-      this.emit(rules[c.key].weight===1?"ascRare":"ascPick")
-      this.asc.offers=[]
-    }else if (!this.grant(this.picks[index])) return;
+    if (this.asc.pending) {
+      this.asc.select(this, index);
+      return;
+    }
+    if (this.asc.picking) {
+      const c = this.asc.offers[index];
+      if (!c || !this.asc.pool(this).some((x) => x.id === c.id)) return;
+      this.asc.add(this, c, false);
+      this.emit(rules[c.key].weight === 1 ? "ascRare" : "ascPick");
+      this.asc.offers = [];
+    } else if (!this.grant(this.picks[index])) return;
     this.xp.queue--;
     this.next();
   }

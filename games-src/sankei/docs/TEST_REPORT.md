@@ -1,4 +1,40 @@
-# Relatório de testes · Sankei 0.5.0
+# Relatório de testes · Sankei 0.6.0
+
+16/12/2026 · Windows, Node 22.24.0, npm 10.9.11 e Chrome local sem janela. Ensaios locais em perfis de teste. Nenhuma publicação.
+
+## Resultados
+
+| Execução | Resultado observado |
+| --- | --- |
+| `npm test` | 186 testes passaram em 6 arquivos, incluindo 31 de Ascensão. |
+| `npm run test:ascension` | Caminhos, oferenda de 15 de jade, troca em pausa, banimento, seleção manual, lote automático, dica, histórico, horda, resultado e reinício passaram no Chrome. |
+| `npm run test:e2e` | Fluxos gerais, loja, coleção, HUD, combate e Vaelan passaram. |
+| `npm run test:mo` | Telas, quatro artes e evoluções, Ultimate, horda e escalas de 75% e 125% passaram. |
+| `npm run compare:ascension` | Oito vitórias na calibração em Exorcista, quatro personagens em Normal e Turbo. [Resultados por partida](BALANCING.md). |
+| `npm run build:static` na raiz | TypeScript e Vite concluídos. A distribuição contém 563 arquivos e o jogo em `/games/sankei/index.html`. |
+| `node --test tests/browser/sankei.mjs` na raiz | 1/1 passou com arquivos de produção, importação de perfil antigo, fontes, seleção, Turbo, cenários, Grimório, preferências da HUD e ausência da API de laboratório. |
+
+Na raiz também foram executados `npm ci`, `npm run validate`, `npm run test:admin` (57 testes), `npm run validate:admin` (84 verificações), `npm run test:foundry` e `npm run test:wiki` (33 testes), com sucesso. O Node emitiu o aviso `MODULE_TYPELESS_PACKAGE_JSON` sobre `wiki/js/field-formats.js` no ensaio da distribuição.
+
+## Cobertura da Ascensão
+
+- Cada personagem passou por esgotamento das escolhas convencionais, evolução por baú após o desbloqueio, prévias nas duas formas e lotes de 10, 25, 50, 100, 250, 500 e 1.000 melhorias em Lua de Sangue e Turbo. O teste verifica fila, recargas, dano, números finitos da ficha, totais agregados e combate.
+- As dez combinações de dificuldade e modo foram testadas com Hinako para desbloqueio e aplicação automática. Esses casos usam builds montadas pelo teste. As oito simulações completas em Exorcista estão documentadas separadamente.
+- As regressões incluem banimentos separados, rerrolagem parcial, pulo sem prêmio duplo, preservação das evoluções, Assimilação, repetição de Vaelan, equipamentos, recordes, perfil 6, prêmios pendentes e proteção do laboratório.
+
+## Inspeção no navegador
+
+A janela dos caminhos e as cartas manuais foram inspecionadas em 1280 × 720, 1366 × 768, 1920 × 1080 e 2560 × 1440. O ensaio verifica a posição dos controles e a pausa da simulação durante a escolha. Também foram capturados Eternidade, pausa, confirmação de banimento, Destino e aviso, inventário, dica, histórico, horda e resultado. A leitura do nível de três dígitos foi verificada na HUD com pelo menos 250 níveis. O histórico é acessível por rolagem em Atributos. A tela final do laboratório é identificada como teste sem registro.
+
+## Desempenho e limites da amostra
+
+Mo Feng em Lua de Sangue e Turbo, 520 inimigos, 757 ascensões, Ultimate ativa, multiplicidade ampliada e HUD expandida. Em aproximadamente 3 s, o navegador registrou 224 quadros, 74,43 FPS em média, 13,44 ms por quadro, pico de 28 projéteis e 90 efeitos do personagem. Uma execução anterior da mesma cena marcou 68,04 FPS. O teste verifica continuamente a presença da horda, forma, modo, dificuldade, HUD e estado de combate.
+
+A média de uma janela curta depende da máquina e do navegador. Faltam medições prolongadas com diferentes GPUs e testes com jogadores para avaliar a frequência das novas conquistas. Não houve teste de publicação remota.
+
+---
+
+## Histórico · Relatório de testes · Sankei 0.5.0
 
 16/12/2026 · Windows, Node 22.24.0, npm 10.9.11, Chrome local sem janela. Referência de código 0.4.0 em `89f374d`. Os ensaios usam perfis temporários e dados simulados.
 

@@ -1,4 +1,10 @@
-# Sankei · Blood Moon 0.5.0 — The Blind Wanderer
+# Sankei · Blood Moon 0.6.0 — Beyond the Limits
+
+Ao subir de nível depois de esgotar as melhorias convencionais, escolha um caminho. **Eternidade** oferece vida, jade ou carga. **Ascensão Ilimitada** permite escolher uma melhoria por vez. **Ascensão do Destino** aplica as melhorias automaticamente. A primeira escolha já rende a recompensa daquele nível.
+
+Use **Esc → Progressão de Endgame** para mudar o próximo nível e **Tab** para conferir o histórico. Desative os avisos automáticos nas Configurações se preferir. As evoluções preservam os bônus. Ao iniciar outra jornada, ficam as estatísticas, os recordes e as conquistas. Consulte as [regras por personagem e equipamento](docs/ASCENSION_SYSTEM.md).
+
+## Personagens
 
 **Mo Feng, O Errante Cego**, está disponível ao iniciar uma jornada. O Corte do Errante abre caminho entre inimigos próximos. Acerte um corte para fortalecer a próxima magia e reserve quatro espaços de equipamento se quiser [todas as evoluções](docs/CHARACTERS.md).
 
@@ -25,13 +31,14 @@ Use Node 22.x a partir de 22.12 e npm. Nesta pasta, execute `npm ci` e `npm run 
 | Setas e Enter | Navegar no menu inicial |
 | Botão no topo direito ou F11 do navegador | Tela cheia |
 
-O áudio começa no primeiro gesto. Vitórias e derrotas pagam jade. O Turbo concede 50% da recompensa recorrente. Cada conquista paga 20 de jade em qualquer modo. Sair ou reiniciar salva as descobertas e guarda prêmios novos para a próxima jornada concluída, sem pagar jade nem registrar derrota. Fechar a aba descarta a partida em curso. O save local de versão 6 lê as versões 1 a 6. Antes de mudar de navegador, protocolo, domínio ou porta, exporte o save nas Configurações e importe-o no destino.
+O áudio começa no primeiro gesto. Vitórias e derrotas pagam jade. O Turbo concede 50% da recompensa recorrente. Cada conquista paga 20 de jade em qualquer modo. Sair ou reiniciar salva as descobertas e guarda prêmios novos para a próxima jornada concluída, sem pagar jade nem registrar derrota. Fechar a aba descarta a partida em curso. O save local de versão 7 lê as versões 1 a 7. Antes de mudar de navegador, protocolo, domínio ou porta, exporte o save nas Configurações e importe-o no destino.
 
 ## Desenvolvimento
 
 - `npm test` cobre lógica, progressão, combate e migração.
 - `npm run test:e2e` inicia Vite, abre Chromium e grava capturas em `test-results/` ou `SANKEI_SCREENSHOTS`. Se necessário, informe o executável em `SANKEI_BROWSER_PATH`. `npm run stress` executa essa mesma suíte com a amostra de horda.
 - `npm run balance` compara os quatro personagens. `npm run balance:matrix` percorre os dois modos com três perfis e duas rotas. `npm run compare:survival` testa o catálogo completo em Exorcista com dano real. `npm run compare` simula jornadas de Vaelan nas cinco dificuldades com invulnerabilidade.
+- `npm run test:ascension` verifica os caminhos e a HUD nas quatro resoluções. `npm run compare:ascension` simula oito jornadas. `npm run art:ascension` processa os ícones. Para experimentar, inicie com `?laboratorio=1`, abra F2 e maximize a build. O laboratório não grava progresso.
 - `npm run test:mo` verifica as quatro resoluções, escalas, efeitos e horda, e grava uma demonstração WebM em navegadores compatíveis. `npm run compare:mo` prioriza os equipamentos exclusivos. `npm run art:mo` processa o [kit de Mo Feng](docs/ASSET_MANIFEST.md).
 - `npm run art:vaelan` processa as matrizes locais. Abra `/gallery.html` com o servidor de desenvolvimento para comparar a coleção.
 - Em desenvolvimento, abra `/?laboratorio=1`, inicie uma partida e use F2 para alternar os controles. As partidas modificadas ficam fora dos recordes e das recompensas.

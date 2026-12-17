@@ -117,7 +117,7 @@ export function records(
                   if (f.tier >= 0 && d.id !== f.tier) return "";
                   const r =
                     s.records[recordKey(c.id, d.id, undefined, f.turbo)];
-                  return `<div class="row">${seal(d.id)}<div><b style="color:${d.color}">${d.name} ${r?.wins ? "◆ Concluída" : ""}</b><p>${r ? `Partidas ${r.runs} · Vitórias ${r.wins} · Derrotas ${r.losses} · Melhor pontuação ${r.score}${r.scoreWithAscension?" ∞":""}${r.ascendedRuns?"<br>Com ascensão · "+r.ascendedRuns+" jornadas · máximo "+r.bestAscensions:""}<br>${clock(r.time)} · Nv. ${r.level} · ${r.kills} abates · ${r.damage} de dano${r.first ? " · 1ª vitória em " + new Date(r.first).toLocaleDateString("pt-BR") : ""}` : "Sem registro"}</p></div></div>`;
+                  return `<div class="row">${seal(d.id)}<div><b style="color:${d.color}">${d.name} ${r?.wins ? "◆ Concluída" : ""}</b><p>${r ? `Partidas ${r.runs} · Vitórias ${r.wins} · Derrotas ${r.losses} · Melhor pontuação ${r.score}${r.scoreWithAscension ? " ∞" : ""}${r.ascendedRuns ? "<br>Com ascensão · " + r.ascendedRuns + " jornadas · máximo " + r.bestAscensions : ""}<br>${clock(r.time)} · Nv. ${r.level} · ${r.kills} abates · ${r.damage} de dano${r.first ? " · 1ª vitória em " + new Date(r.first).toLocaleDateString("pt-BR") : ""}` : "Sem registro"}</p></div></div>`;
                 })
                 .join("")}`,
         )

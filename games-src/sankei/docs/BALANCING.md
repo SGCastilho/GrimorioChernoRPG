@@ -1,4 +1,27 @@
-# Balanceamento · 0.5.0
+# Balanceamento · 0.6.0
+
+A curva de XP, os inimigos, as dificuldades e a duração dos modos permanecem iguais. Para evitar que a quantidade de entidades cresça indefinidamente, a potência da arte continua disponível a +5% por aquisição e a multiplicidade local concede até três manifestações adicionais. Os pesos relativos por par são 10, 4 e 1. Consulte a [tabela de incrementos, limites e exceções](ASCENSION_SYSTEM.md).
+
+## Calibração inicial
+
+Oito simulações com `npm run compare:ascension`, uma por personagem e modo, em Exorcista, com bênçãos no máximo, semente 403 e progressão automática. A indicação de tempo corresponde à simulação, em segundos. As oito terminaram em vitória.
+
+| Personagem | Modo | Desbloqueio em s | Nível do jogador | Fim em s | Ascensões | Maior nível de arte |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Hinako | Normal | 916 | 62 | 1209 | 16 | 11 |
+| Hinako | Turbo | 487 | 64 | 604 | 11 | 12 |
+| Okami | Normal | 838 | 58 | 1212 | 21 | 13 |
+| Okami | Turbo | 465 | 64 | 608 | 15 | 12 |
+| Vaelan | Normal | 956 | 65 | 1225 | 14 | 12 |
+| Vaelan | Turbo | 469 | 65 | 611 | 15 | 12 |
+| Mo Feng | Normal | 727 | 57 | 1249 | 26 | 14 |
+| Mo Feng | Turbo | 321 | 51 | 674 | 30 | 15 |
+
+A amostra precede os últimos ajustes de interface e raio das pétalas. As conquistas pedem desbloqueio, níveis de arte 10, 12 e 15, 25 ascensões automáticas e 30 totais em uma jornada. A proposta inicial de níveis 25, 50 e 100 e de 100 ascensões ultrapassava em muito os valores observados. Os dois marcos de quantidade foram alcançados apenas por Mo Feng nessa amostra. Validar novamente com outras sementes, escolhas manuais e perfis intermediários. Cada prêmio segue valendo 20 de jade.
+
+---
+
+## Histórico · Balanceamento · 0.5.0
 
 Mo Feng começa com 110 de vida, 105% de dano, velocidade 185, intervalo de 95%, área e duração de 100%, projéteis a 125%, armadura 1, regeneração e sorte zero, XP de 100%. Preservam-se os valores globais de inimigos, os preços, a economia, as repetições de Vaelan e a curva de experiência.
 

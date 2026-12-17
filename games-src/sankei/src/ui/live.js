@@ -1,3 +1,4 @@
+import { notice } from "./ascension";
 import { face, portraitPath, badge } from "./collection";
 import { icon, pic, round, clock } from "./art";
 import { markup, asset } from "../core/assets";
@@ -32,7 +33,7 @@ function init(g, o) {
   shown = "";
   cursor = null;
   node.innerHTML = markup(
-    `<div id="vignette"></div><div class="vitals">${face(g.hero, true)}<div><small>${g.mo ? "Mo Feng" : g.hero.name.split(" ").at(-1)} <span id="lv"></span> <span id="protection" title="Escudo restante · Ressurreições disponíveis"></span></small><div class="bar hp"><div id="health"></div><span id="hp"></span></div></div></div><div class="bar xp"><div id="xp"></div></div><div id="sheet"></div><div id="hoverInfo" hidden></div><div id="focusMeter"></div><div id="timer"></div><div id="rank" style="color:${g.tier.color}"></div><div class="tally">${icon("Skull")}<b id="kills"></b>${pic(15)}<b id="coins"></b>${round("pause", "Pause", "Pausar")}</div><div id="boss"></div><div id="notice"></div><div id="gear"></div><button id="spirit" data-act="form">${badge(g.hero, 0, { kind: "ultimate" })}<div><small id="special"></small><div class="bar res"><div id="res"></div></div></div><kbd>Espaço</kbd></button>${g.arc ? `<div id="learning">${symbol("acumulado")}<div><small id="essence"></small><div class="bar"><div id="study-progress"></div></div></div></div>` : ""}<div id="hint"></div><div id="fps"></div><div id="stick"></div>`,
+    `<div id="vignette"></div><div class="vitals">${face(g.hero, true)}<div><small>${g.mo ? "Mo Feng" : g.hero.name.split(" ").at(-1)} <span id="lv"></span> <span id="protection" title="Escudo restante · Ressurreições disponíveis"></span></small><div class="bar hp"><div id="health"></div><span id="hp"></span></div></div></div><div class="bar xp"><div id="xp"></div></div><div id="sheet"></div><div id="ascNotice" hidden role="status"></div><div id="hoverInfo" hidden></div><div id="focusMeter"></div><div id="timer"></div><div id="rank" style="color:${g.tier.color}"></div><div class="tally">${icon("Skull")}<b id="kills"></b>${pic(15)}<b id="coins"></b>${round("pause", "Pause", "Pausar")}</div><div id="boss"></div><div id="notice"></div><div id="gear"></div><button id="spirit" data-act="form">${badge(g.hero, 0, { kind: "ultimate" })}<div><small id="special"></small><div class="bar res"><div id="res"></div></div></div><kbd>Espaço</kbd></button>${g.arc ? `<div id="learning">${symbol("acumulado")}<div><small id="essence"></small><div class="bar"><div id="study-progress"></div></div></div></div>` : ""}<div id="hint"></div><div id="fps"></div><div id="stick"></div>`,
   );
   const sheet = wrap("sheet");
   sheet.innerHTML =
@@ -81,7 +82,21 @@ function inspect(g) {
     Math.max(6, Math.min(y + 12, innerHeight - el.offsetHeight - 10)) + "px";
 }
 function updateHUD(g, fps, force = false) {
-  if (!force && g.time >= last && g.time - last < 0.075) return;
+  if (
+    !force &&
+    g.time >= last &&
+    g.time - last < 0.075 &&
+    node.dataset.asc === String(g.asc.total)
+  )
+    return;
+  node.dataset.asc = String(g.asc.total);
+  const msg = g.asc.notice,
+    tag = wrap("ascNotice");
+  tag.hidden = !msg || !options.ascNotices || g.time - msg.start > 2.6;
+  if (!tag.hidden && tag.dataset.id !== String(g.asc.auto)) {
+    tag.dataset.id = String(g.asc.auto);
+    tag.innerHTML = markup(notice(g));
+  }
   last = g.time;
   if (force || !page) {
     page = document.querySelector("main").className;
@@ -196,7 +211,8 @@ function updateHUD(g, fps, force = false) {
     g.mo && g.mo.ready ? "◆ Disciplina · +15% na próxima magia" : "",
   );
   const gear = wrap("gear"),
-    hash = g.l.join(",") + g.evolved.join("") + options.hudCooldown;
+    hash =
+      g.l.join(",") + g.evolved.join("") + options.hudCooldown + g.asc.total;
   if (gear.dataset.hash !== hash) {
     gear.dataset.hash = hash;
     function group(ids, n, heading) {
@@ -207,7 +223,7 @@ function updateHUD(g, fps, force = false) {
             options.hudCooldown && i < 6 && !(g.hero.id === "hinako" && i === 1)
               ? 0
               : undefined;
-          return `<span data-slot="${i}" class="socket ${g.l[i] === max(i) ? "mastered" : ""}">${badge(g.hero, i, { evolved: g.evolved[i], level: g.l[i], cooldown }).replace(/ title="[^"]*"/, "")}</span>`;
+          return `<span data-slot="${i}" class="socket ${g.asc.ranks(i) ? "transcended " : ""}${g.l[i] === max(i) ? "mastered" : ""}">${badge(g.hero, i, { evolved: g.evolved[i], level: g.asc.level(g, i), cooldown }).replace(/ title="[^"]*"/, "")}</span>`;
         });
       while (slots.length < n)
         slots.push('<span class="socket vacant">◇</span>');
