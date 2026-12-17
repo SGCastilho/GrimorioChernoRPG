@@ -1,5 +1,11 @@
 # HUD de combate
 
+## Stability & Clarity · 0.8.1
+
+Com até 25% da vida, aplique borda carmesim e exclamação fixa na barra. Preserve contraste no texto e mantenha o aviso sem piscar. A Ultimate pronta mostra nome, estado e atalho com realce dourado. Ao escolher uma carta, mostre o progresso da parceria e o próximo passo. Diferencie requisito banido, receita pronta para o baú e evolução concluída.
+
+Teste com flashes desligados, toque e teclado. Na arena, preserve a leitura do centro do personagem, do avanço do círculo de perigo e dos projéteis. Compare a mesma sequência de golpes com os números ligados e desligados. Inclua 1024 × 576 como verificação adicional.
+
 ## Feedback de combate · 0.8.0
 
 Mantenha o tremor no campo de jogo, com a interface estável. Separe a confirmação de crítico da leitura da vida e dos avisos de perigo. Confira a sobreposição de impactos e mortes com o HUD expandido em 1280 × 720, 1366 × 768, 1920 × 1080 e 2560 × 1440. Teste também o perfil Reduzido e a opção de redução de flashes.

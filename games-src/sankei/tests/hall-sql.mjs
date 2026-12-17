@@ -9,6 +9,27 @@ assert.equal(
     "utf8",
   ).replaceAll("\r", ""),
 );
+// Reproduzir uma atualização com resultado homologado na versão anterior.
+const old = await database({ legacy: true });
+try {
+  await old.rpc("rename", { name: "Memória" });
+  const prior = { ...config, version: "0.8.0" };
+  const session = (await old.rpc("start", prior)).id;
+  const upload = { session, config: prior, summary: base };
+  const receipt = await old.rpc("finish", upload);
+  assert.equal(receipt.status, "visible");
+  await old.db.exec(
+    readFileSync("supabase/migrations/20261217000300_clarity.sql", "utf8"),
+  );
+  const row = (await old.rpc("board")).best;
+  assert.equal(row.id, receipt.id);
+  assert.equal(row.version, prior.version);
+  assert.deepEqual(row.summary.build, base.build);
+  assert.equal((await old.rpc("finish", upload)).retry, true);
+  assert.ok((await old.rpc("start", config)).id);
+} finally {
+  await old.db.close();
+}
 const { db, rpc } = await database();
 try {
   for (const query of [
@@ -41,6 +62,7 @@ try {
   for (const change of [
     { debug: true },
     { version: "9" },
+    { version: "0.8.0" },
     { category: "competitive", blessed: true },
     { hero: "akane" },
     { tier: 6 },

@@ -2,12 +2,16 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFileSync as read } from "node:fs";
 export const alice = "10000000-0000-4000-8000-000000000001",
   bob = "20000000-0000-4000-8000-000000000002";
-export async function database() {
+export async function database({ legacy = false } = {}) {
   const db = new PGlite();
   await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);
  create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('test.uid',true),'')::uuid$$;
  insert into auth.users values ('${alice}'),('${bob}');`);
-  for (const name of ["20261217000100_hall", "20261217000200_catalog"])
+  for (const name of [
+    "20261217000100_hall",
+    "20261217000200_catalog",
+    ...(legacy ? [] : ["20261217000300_clarity"]),
+  ])
     await db.exec(read("supabase/migrations/" + name + ".sql", "utf8"));
   const rpc = (action, body = {}, who = alice) =>
     db.transaction(async (tx) => {
@@ -23,7 +27,7 @@ export async function database() {
   return { db, rpc };
 }
 export const config = {
-  version: "0.8.0",
+  version: "0.8.1",
   rules: "sankei-1",
   tier: 1,
   hero: "hinako",

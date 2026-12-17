@@ -32,7 +32,11 @@ export class Feedback {
   }
   put(priority, life, death = false) {
     if (!death && this.sparks >= Math.max(4, this.opt.fxLimit)) {
-      const i = this.active.findIndex((f) => !f.death && f.priority < priority);
+      // Pulsos de prioridade zero nunca substituem outro efeito.
+      const i =
+        priority <= 0
+          ? -1
+          : this.active.findIndex((f) => !f.death && f.priority < priority);
       if (i < 0) {
         this.dropped++;
         return;
@@ -181,8 +185,9 @@ export class Feedback {
         a: 0,
       });
   }
-  paint(scene) {
+  paint(scene, pressure = 0) {
     const o = this.opt;
+    const fragmentLimit = Math.round(o.fragments * 2 * (1 - 0.68 * pressure));
     this.particles = 0;
     for (const f of this.active) {
       const u = f.age / f.life;
@@ -211,7 +216,7 @@ export class Feedback {
             f.y + dy,
             f.size,
             1121,
-            0.64 * (1 - u / 0.13),
+            0.64 * (1 - u / 0.13) * (1 - 0.66 * pressure),
             0xffffff,
             0,
             f.flip,
@@ -228,9 +233,9 @@ export class Feedback {
             0xffffff,
             u * 0.8,
           );
-        if (this.particles >= o.fragments * 2) continue;
+        if (this.particles >= fragmentLimit) continue;
         const count = Math.min(
-          o.fragments * 2 - this.particles,
+          fragmentLimit - this.particles,
           Math.round(o.fragments * 0.02 * f.priority),
         );
         for (let j = 0; j < count; j++) {
@@ -255,6 +260,7 @@ export class Feedback {
         }
       } else if (o.hitFX) {
         const n = Math.min(7, Math.floor(u * 8));
+        const strength = 1 - pressure * (f.priority >= 5 ? 0.18 : 0.55);
         scene.img(
           "contact",
           f.row * 8 + n,
@@ -262,7 +268,7 @@ export class Feedback {
           f.y,
           f.size,
           1130,
-          o.flash ? 1 : 0.59,
+          strength * (o.flash ? 1 : 0.59),
           0xffffff,
           f.a,
         );
@@ -274,7 +280,7 @@ export class Feedback {
             f.y,
             f.size * 1.13,
             1131,
-            o.flash ? 0.94 : 0.48,
+            strength * (o.flash ? 0.94 : 0.48),
             0xffffff,
             f.a,
           );

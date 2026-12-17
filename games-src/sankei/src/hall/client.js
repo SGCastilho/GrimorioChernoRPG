@@ -1,4 +1,4 @@
-export const season = { rules: "sankei-1", version: "0.8.0", map: "santuario" };
+export const season = { rules: "sankei-1", version: "0.8.1", map: "santuario" };
 export const score = (d) =>
   Math.floor((d.ms * 2 + d.damage) / 1000) +
   d.kills +

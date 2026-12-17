@@ -24,8 +24,9 @@ import { memoryRadius } from "../data/wanderer";
 import { Ascension, rules } from "../systems/ascension";
 import { Storm } from "../combat/storm";
 import { akane } from "../entities/character";
-import { numberBR } from "../ui/number";
+import { Clarity, isOverkill } from "../impact/clarity";
 export class Run {
+  readonly clarity = new Clarity();
   storm?: Storm;
   get aspect() {
     return this.storm && this.form > 0 ? akane : this.hero;
@@ -310,19 +311,23 @@ export class Run {
       ),
     );
     const actual = Math.round(Math.min(n, e.hp));
+    if (
+      Math.abs(e.x - this.x) < this.w / 2 + e.size &&
+      Math.abs(e.y - this.y) < this.h / 2 + e.size
+    )
+      this.clarity.labels.hit(
+        e,
+        n,
+        crit,
+        isOverkill(n, e.hp, e.max),
+        this.feedback.clock,
+        this.clarity.pressure,
+      );
     this.damage[k] += actual;
     if (this.storm) this.storm.damage[k + (red ? 7 : 0)] += actual;
     e.hp -= n;
     this.feedback.confirm(this, e, k, actual, crit, red, angle, periodic);
     e.flash = 0.09;
-    this.fx.add(
-      e,
-      "number",
-      crit ? 22 : 16,
-      0.55,
-      crit ? 0xffbc4c : 0xfff7d8,
-      numberBR(n),
-    );
     if (!this.storm && !this.mo && this.time >= this.accentAt) {
       const accent = this.arc
         ? [2, 1, 1, 2, 3, 0, 3]
@@ -721,6 +726,7 @@ export class Run {
       return;
     }
     this.feedback.advance(dt);
+    this.clarity.advance(this, dt);
     this.frame++;
     this.time += dt;
     this.ttl -= dt;

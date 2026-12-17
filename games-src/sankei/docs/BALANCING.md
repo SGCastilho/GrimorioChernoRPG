@@ -1,4 +1,30 @@
-# Balanceamento · Cherno Survivals 0.8.0
+# Balanceamento · Cherno Survivals 0.8.1
+
+**Decisão de 17/12/2026.** Manter XP, atributos, preços, inimigos e sorteio. A visibilidade da ameaça e a leitura das escolhas são as mudanças desta entrega. O ensaio demonstra que há caminhos de vitória em Exorcista sem bônus com as cinco fichas nos dois ritmos. A dificuldade percebida ainda precisa de partidas humanas.
+
+## Jornadas automatizadas
+
+`npm run balance:clarity` executa ciclos de simulação a 60 passos por segundo, sem imortalidade. O agente coleta baús, busca fragmentos, evita cercos e projéteis, prioriza a habilidade inicial e receitas e seleciona Ascensão automática. O teste usa os níveis reais das bênçãos. O perfil intermediário tem um nível nos índices 0, 1, 2, 8 e 9 do catálogo. O completo usa todos os máximos. O teste sem bênçãos modela também o combate do Competitivo. A categoria e a exclusão das compras são testadas à parte no navegador.
+
+Cada linha abaixo reúne cinco fichas em Normal e Turbo com a semente 403. Exorcista inclui também a 81. São vitórias por partidas, com 180 desfechos e nenhum limite de tempo atingido.
+
+| Dificuldade | Sem bênçãos | Intermediário | Completo |
+| --- | ---: | ---: | ---: |
+| Aprendiz | 10/10 | 10/10 | 10/10 |
+| Exorcista | 17/20 | 20/20 | 20/20 |
+| Caçador de Yokai | 7/10 | 8/10 | 10/10 |
+| Pesadelo | 0/10 | 3/10 | 8/10 |
+| Lua de Sangue | 0/10 | 0/10 | 7/10 |
+
+Em Exorcista sem bênçãos, Normal teve 8/10 vitórias e Turbo 9/10. As três derrotas foram de Mo Feng. O ensaio complementar `node --import tsx tests/clarity-runs.mjs --mo` amplia o Normal dele para oito sementes, incluindo as duas originais. Foram cinco vitórias e três derrotas entre 19 min 09 s e 19 min 32 s. As causas foram uma pancada em área, contato e um projétil. Priorizar a leitura do fim dessa jornada nos próximos testes humanos.
+
+O percurso circular anterior falhou nas dez tentativas sem bênçãos. Com coleta e desvio, os vinte casos comparáveis da 0.8.0 reproduziram na 0.8.1 o resultado, o tempo em segundos inteiros, o nível, o dano, as eliminações, as evoluções e a Ascensão. Rota e escolhas influenciam o resultado. As amostras pequenas e as decisões programadas não estimam taxa de vitória da comunidade nem demonstram que a alteração visual torna a partida mais fácil.
+
+Os resultados de Pesadelo e Lua de Sangue merecem acompanhamento em testes com jogadores. As filas atingiram no máximo três escolhas pendentes e a lista de inimigos, 521 entradas incluindo chefes.
+
+---
+
+## Histórico · Balanceamento · Cherno Survivals 0.8.0
 
 Não há alteração intencional de vida, resistência, dano, recompensas, progressão ou dificuldade dos inimigos. O limite de efeitos afeta a apresentação. A dispersão ocupa uma cópia visual e não prolonga a colisão. A categoria Livre mantém a loja. Competitivo suprime as bênçãos da conta, inclusive a ressurreição comprada, até o fim da jornada.
 

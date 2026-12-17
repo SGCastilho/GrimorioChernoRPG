@@ -1,6 +1,6 @@
 # Salão dos Sobreviventes · configuração
 
-O ranking da 0.8.0 é opcional. A instalação padrão fica local. A aplicação usa uma função PostgreSQL chamada pela Data API. Não há serviço Node adicional nem Edge Function a publicar. **As migrations pertencem a um projeto Supabase exclusivo do jogo.** Não as aplique no banco da Wiki.
+O ranking da 0.8.1 é opcional. A instalação padrão fica local. A aplicação usa uma função PostgreSQL chamada pela Data API. Não há serviço Node adicional nem Edge Function a publicar. **As migrations pertencem a um projeto Supabase exclusivo do jogo.** Não as aplique no banco da Wiki.
 
 ## 1. Preparar o ambiente
 
@@ -14,6 +14,9 @@ No SQL Editor do projeto escolhido, como proprietário, aplique **uma vez**, em 
 
 1. [20261217000100_hall.sql](../supabase/migrations/20261217000100_hall.sql) instala tabelas, índices, RLS, funções de validação e moderação e a RPC `public.survivors`.
 2. [20261217000200_catalog.sql](../supabase/migrations/20261217000200_catalog.sql) instala o catálogo de regras `sankei-1`.
+3. [20261217000300_clarity.sql](../supabase/migrations/20261217000300_clarity.sql) muda a versão aceita de 0.8.0 para 0.8.1 sem alterar regras, sessões históricas, posições ou recibos.
+
+Se a base dedicada já estiver na 0.8.0, aplique apenas a terceira migration após autorização. Coordene a troca do cliente com o fim das partidas e dos envios pendentes. A RPC rejeita novos inícios da 0.8.0 e o primeiro envio de sessões daquela versão após a troca. Um resultado já aceito pode recuperar o mesmo recibo. O teste local reproduz essa transição.
 
 A segunda migration usa o catálogo fixo do lançamento. Para alterar as regras posteriormente, versione a temporada e crie outra migration. O teste local compara o catálogo com as definições de jogo.
 
@@ -26,7 +29,7 @@ select has_function_privilege('anon','public.survivors(text,jsonb)','execute') a
        has_function_privilege('authenticated','public.survivors(text,jsonb)','execute') as autenticado;
 ```
 
-Espere uma temporada 0.8.0, cinco fichas, visitante falso e autenticado verdadeiro. O SQL instala também as [funções de banco](https://supabase.com/docs/guides/database/functions). A única RPC exposta ao jogo é `survivors`. As tabelas permanecem sem acesso direto para os papéis do cliente.
+Espere uma temporada 0.8.1, cinco fichas, visitante falso e autenticado verdadeiro. O SQL instala também as [funções de banco](https://supabase.com/docs/guides/database/functions). A única RPC exposta ao jogo é `survivors`. As tabelas permanecem sem acesso direto para os papéis do cliente.
 
 ## 3. Configurar o jogo
 

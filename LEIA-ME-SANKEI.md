@@ -1,4 +1,6 @@
-# Cherno Survivals 0.8.0 — integração ao Grimório
+# Cherno Survivals 0.8.1 — integração ao Grimório
+
+Stability & Clarity reduz a sobreposição de efeitos, destaca avisos e agrupa dano por alvo. O [relatório local](games-src/sankei/docs/TEST_REPORT.md) registra a validação. A distribuição permanece independente do ranking. A migração incremental do jogo exige autorização antes de qualquer aplicação remota.
 
 Hall of Legends adiciona o [ranking opcional](games-src/sankei/docs/RANKING_SETUP.md), [impactos](games-src/sankei/docs/COMBAT_IMPACT_SYSTEM.md) e o [Studio](games-src/sankei/docs/AUDIO_CUSTOMIZATION_GUIDE.md). O jogo continua independente da Wiki e funciona sem credenciais. O pacote público pode incluir o manifesto e arquivos OGG, WAV e MP3 nas subpastas de `assets/audio`.
 

@@ -1,7 +1,7 @@
 {
   "name": "sankei-blood-moon",
   "private": true,
-  "version": "0.8.0",
+  "version": "0.8.1",
   "type": "module",
   "scripts": {
     "predev": "npm run audio:scan",
@@ -13,6 +13,8 @@
     "audio:watch": "node --import tsx tools/audio.mjs --watch",
     "art:impacts": "node tools/impacts.mjs",
     "test:hall": "node --import tsx tests/hall-sql.mjs",
+    "test:clarity": "node --import tsx tests/clarity-browser.mjs",
+    "balance:clarity": "node --import tsx tests/clarity-runs.mjs --matrix",
     "test:legends": "node --import tsx tests/legends-browser.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",

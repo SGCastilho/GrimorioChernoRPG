@@ -147,6 +147,7 @@ function updateHUD(g, fps, force = false) {
     avatar.alt = g.aspect.name;
     wrap("heroName").textContent = g.aspect.name;
   }
+  node.classList.toggle("lowHealth", g.hp > 0 && g.hp <= g.s.max / 4);
   node.dataset.aspect = g.storm ? (g.form ? "akane" : "kimi") : "";
   node.classList.toggle(
     "awakening",
@@ -166,8 +167,11 @@ function updateHUD(g, fps, force = false) {
       "protection",
       g.shield || g.revives ? `◇ ${g.shield} · ↻ ${g.revives}` : "",
     ),
-    txt("hp", numberBR(Math.ceil(g.hp)) + " / " + numberBR(g.s.max)),
-    (wrap("health").style.width = (g.hp / g.s.max) * 100 + "%"),
+    txt(
+      "hp",
+      numberBR(Math.max(0, Math.ceil(g.hp))) + " / " + numberBR(g.s.max),
+    ),
+    (wrap("health").style.width = Math.max(0, g.hp / g.s.max) * 100 + "%"),
     (wrap("xp").style.width = (g.xp.current / g.xp.next) * 100 + "%"),
     txt("timer", clock(g.time)),
     txt(
@@ -212,15 +216,18 @@ function updateHUD(g, fps, force = false) {
                 " s"
               : g.res >= 100
                 ? g.fox
-                  ? "Foxen Spirit"
-                  : "Manifestar yokai"
+                  ? "Foxen Spirit · Pronto"
+                  : "Manifestar yokai · Pronto"
                 : "Ressonância · " + Math.floor(g.res) + "%",
     ),
     (wrap("res").style.width =
       (g.form > 0
         ? (g.form * 100) / (g.storm?.duration ?? g.aspect.special.time)
         : g.res) + "%"),
-    wrap("spirit").classList.toggle("charged", g.res >= 100));
+    wrap("spirit").classList.toggle(
+      "charged",
+      g.res >= 100 && !g.form && !g.awakening,
+    ));
   if (g.arc) {
     const a = g.arc;
     txt(

@@ -1,4 +1,7 @@
-# Arquitetura de Cherno Survivals 0.8.0
+# Arquitetura de Cherno Survivals 0.8.1
+
+- `src/impact/clarity.ts` concentra a pressão visual e os totais por alvo. Cada `Run` possui suas filas e usa o relógio do feedback. Não há sorteio extra nem persistência. A apresentação do Phaser preserva uma camada para as bordas de perigo e outra para o preenchimento abaixo do personagem.
+- A migração incremental `20261217000300_clarity.sql` atualiza a versão aceita em `sankei-1`. Verifique a janela de transição em [RANKING_SETUP.md](RANKING_SETUP.md). O formato local do perfil permanece na versão 8.
 
 - `src/core/run.ts` emite as confirmações de combate. `src/impact/` mantém as reações transitórias. `src/scenes/field.ts` projeta deslocamentos e animações, agrupa avisos sobrepostos e conserva o estado físico dos inimigos. Veja [impactos](COMBAT_IMPACT_SYSTEM.md).
 - `src/audio/catalog.js` alimenta o scanner, os eventos e o Studio. O [mixer](AUDIO_SYSTEM.md) limita vozes concorrentes e a retenção de amostras. `vite.config.ts` separa a consulta local da lista de distribuição.

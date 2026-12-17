@@ -1,3 +1,9 @@
+## Cherno Survivals 0.8.1 — Stability & Clarity
+
+- Redução gradual de sobreposições nas hordas e avisos de perigo com indicação de tempo. A HUD destaca vida baixa, Ultimate pronta e progresso das receitas.
+- Golpes rápidos se agrupam por alvo. O Overkill mostra o valor integral do golpe. Dano efetivo, recompensas, perfis e regras de progressão permanecem iguais.
+- [Validação local](games-src/sankei/docs/TEST_REPORT.md) e [transição do ranking](games-src/sankei/docs/RANKING_SETUP.md) para a mesma temporada. Sem aplicação remota.
+
 ## Cherno Survivals 0.8.0 — Hall of Legends
 
 - O Salão dos Sobreviventes oferece registro opcional por apelido, filtros, rankings Livre e Competitivo e consulta de builds. A [infraestrutura Supabase](games-src/sankei/docs/RANKING_SETUP.md) aguarda configuração externa.

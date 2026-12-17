@@ -1,4 +1,10 @@
-# Cherno Survivals 0.8.0 · Hall of Legends
+# Cherno Survivals 0.8.1 · Stability & Clarity
+
+## Leitura da arena
+
+A intensidade dos efeitos se ajusta à pressão perto do jogador. Os avisos hostis indicam onde sair e o arco mostra quando a área será ativada. Números próximos no tempo se acumulam por inimigo. O jogador pode ocultá-los. Consulte as [regras de Overkill](COMBAT_IMPACT_SYSTEM.md).
+
+A ficha sinaliza vida baixa e Ultimate pronta sem novos painéis. As cartas antecipam o progresso de evolução. Permanecem os arsenais individuais, o sorteio, o início no nível 1, a economia e a Ascensão.
 
 ## Uma jornada, dois destinos
 

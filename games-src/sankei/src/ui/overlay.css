@@ -354,3 +354,56 @@ main.level .choices {
     gap: 0.28em;
   }
 }
+
+/* Sinais estáveis, sem pulsos nem novos painéis sobre a arena. */
+#hud #hp {
+  display: grid;
+  place-items: center;
+  font: 700 0.92em/1 "Alegreya Sans";
+  color: #fffaf1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px #1d0815, 0 0 3px #230416;
+  transform: skewX(9deg);
+}
+#hud.lowHealth .vitals {
+  border-color: #ff7b79;
+  background: linear-gradient(105deg, #66152cbf, transparent), var(--ink);
+}
+#hud.lowHealth #hp::before {
+  content: "!";
+  position: absolute;
+  left: 0.42em;
+  color: #fff3ce;
+}
+#hud #spirit.charged #res {
+  background: linear-gradient(90deg, #ef9662, #ffea9c);
+}
+#hud #spirit.charged kbd {
+  color: #241221;
+  background: #ffda96;
+  border-color: #ffefc6;
+  text-shadow: none;
+}
+.level .card em {
+  font: 600 0.94em/1.15 "Alegreya Sans";
+  color: #ebd7b9;
+}
+.level .card em.paired {
+  color: #ffdc86;
+}
+.level .card:focus-visible {
+  outline: 2px solid #ffda96;
+  outline-offset: 2px;
+}
+@media (max-height: 620px) {
+  main.level .choices {
+    padding-block: 0.35em;
+  }
+  main.level .choices h2 {
+    margin-block: 0.18em;
+  }
+  main.level .card {
+    padding-block: 0.65em;
+    gap: 0.28em;
+  }
+}

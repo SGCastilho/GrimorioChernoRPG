@@ -1,5 +1,11 @@
 # Próximas prioridades
 
+## Stability & Clarity · 0.8.1
+
+- Conferir [medições e limites locais](TEST_REPORT.md) e [resultados de Exorcista](BALANCING.md). Priorizar testes humanos do final do Normal com Mo Feng. Validar leitura das rotas de fuga, tempo de quadro e memória em jornadas completas com GPU integrada e outro navegador.
+- Planejamento seguinte, 0.9.0 · Universal Awakening. Manter a inicial do personagem entre seis ativas. No Livre, disponibilizar as habilidades das fichas desbloqueadas. No Competitivo, liberar o arsenal completo apenas naquela partida. Universalizar equipamentos e aplicar talentos e Ultimates compatíveis, incluindo a conversão carmesim de Akane. Preservar receitas e Ascensão. Testar primeiro Vaelan e Mo Feng. Versionar o catálogo do ranking ao mudar as regras. Eventos e relíquias ficam fora desse ciclo.
+- Revisar os comandos antigos `offline`, `atlas` e `awakening` antes de voltar a usá-los. Os geradores correspondentes estão ausentes. A integração estática usa a compilação Vite.
+
 ## Após Hall of Legends · 0.8.0
 
 - Validar o [ranking](RANKING_SETUP.md) em um projeto dedicado após autorização. Comparar dois navegadores, perda de conexão, recuperação do recibo e moderação. Definir retenção e rotina de revisão antes de abrir o serviço.

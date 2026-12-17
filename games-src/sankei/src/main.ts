@@ -122,7 +122,7 @@ function show(p: string) {
     aside.hidden = true;
     html = `${petals(Math.floor(save.options.density * 0.42))}<div class="tools">${round("mute", music.muted ? "VolumeX" : "Volume2", "Alternar áudio")}${round("full", document.fullscreenElement ? "Minimize" : "Maximize", "Tela cheia")}</div>
  <div class="title">${logo}<nav>${menu.map(([a, t, n], i) => btn(a, t, n, i === selected ? "active" : "")).join("")}</nav></div>
- <footer><span>v0.8.0 · Hall of Legends</span><span><kbd>↑</kbd><kbd>↓</kbd> Navegar &nbsp;&nbsp; <kbd>Enter</kbd> Selecionar</span></footer>`;
+ <footer><span>v0.8.1 · Stability &amp; Clarity</span><span><kbd>↑</kbd><kbd>↓</kbd> Navegar &nbsp;&nbsp; <kbd>Enter</kbd> Selecionar</span></footer>`;
   } else if (p === "hero") html = hero(save, fighter, previewRed);
   else if (p === "records") html = records(save, filter);
   else if (p === "secret") html = secret(locked);

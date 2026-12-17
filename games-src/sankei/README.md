@@ -1,4 +1,12 @@
-# Cherno Survivals 0.8.0 — Hall of Legends
+# Cherno Survivals 0.8.1 — Stability & Clarity
+
+## Stability & Clarity
+
+A arena reduz automaticamente a sobreposição de efeitos nas hordas. O círculo de perigo se completa até o ataque. Golpes rápidos no mesmo inimigo atualizam o total sobre ele. O traço carmesim marca Overkill e o dourado destaca críticos. A ficha continua registrando só a vida retirada.
+
+Use `npm run test:clarity` para testar os cinco personagens no navegador e `npm run balance:clarity` para simular jornadas. Veja o [relatório de testes](docs/TEST_REPORT.md) e a [configuração do ranking](docs/RANKING_SETUP.md) antes de preparar uma distribuição.
+
+## Hall of Legends
 
 Abra Ranking para consultar o Salão dos Sobreviventes. Escolha a categoria antes de iniciar uma partida. Competitivo deixa as bênçãos inativas naquela jornada. A publicação do resultado depende da confirmação do jogador. A instalação sem [Supabase configurado](docs/RANKING_SETUP.md) continua local.
 

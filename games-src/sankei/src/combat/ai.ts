@@ -5,6 +5,7 @@ export type Hazard = {
   x: number;
   y: number;
   life: number;
+  duration?: number;
   r: number;
   web: boolean;
   power: number;
@@ -115,6 +116,7 @@ function release(g: Run, e: Enemy) {
 export function ai(g: Run, dt: number) {
   for (let i = g.hazards.length - 1; i >= 0; i--) {
     const h = g.hazards[i];
+    h.duration ??= h.life;
     h.life -= dt;
     if (h.life <= 0) {
       if (dist(h, g) < h.r * h.r) {

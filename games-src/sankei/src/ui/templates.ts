@@ -2,7 +2,7 @@ import { resultHall } from "../hall/panel";
 import { ascGoals } from "../data/meta";
 import { gateway, ascCards, ascLog } from "./ascension";
 import { label, itemName } from "../systems/ascension";
-import { preview, recipe, keys, hudModes } from "./telemetry";
+import { preview, keys, hudModes } from "./telemetry";
 import { goals, lore, items } from "../data/wanderer";
 import { moFeng } from "../entities/character";
 import { grimoire } from "./awakening";
@@ -214,7 +214,7 @@ export function log(page: string, s: Save, group = 0) {
         .join("");
   } else {
     title = "Créditos";
-    content = `<article class="center">${crest}<h3>Cherno Survivals</h3><small>Sankei — Blood Moon · Hall of Legends · 0.8.0</small><p>Universo e personagem da campanha de RPG Sankei.</p><p>Desenvolvimento, direção de arte e áudio procedural com Codex.<br>Ilustrações e sprites originais gerados com OpenAI Image Generation.</p><p>Phaser · Vite · Lucide · Cinzel · Spectral · Alegreya Sans</p><p>Hinako foi adaptada da ficha visual fornecida pelo criador de Sankei. Os encontros desta jornada não estabelecem o cânone da campanha.</p></article>`;
+    content = `<article class="center">${crest}<h3>Cherno Survivals</h3><small>Sankei — Blood Moon · Stability &amp; Clarity · 0.8.1</small><p>Universo e personagem da campanha de RPG Sankei.</p><p>Desenvolvimento, direção de arte e áudio procedural com Codex.<br>Ilustrações e sprites originais gerados com OpenAI Image Generation.</p><p>Phaser · Vite · Lucide · Cinzel · Spectral · Alegreya Sans</p><p>Hinako foi adaptada da ficha visual fornecida pelo criador de Sankei. Os encontros desta jornada não estabelecem o cânone da campanha.</p></article>`;
   }
   return panel(title, content);
 }
@@ -287,6 +287,26 @@ export function options(s: Save) {
   <div class="grid options">${controls(Object.keys(labels).filter((k) => !(k in effects) && !(k in mixer)))}${btn("alias", "Apelido do ranking")} ${btn("full", "Tela cheia", "Maximize")}</div><div class="line">${btn("export", "Exportar save", "Download")}${btn("import", "Importar save", "Upload")}${btn("reset", "Redefinir progresso", "RotateCcw")}</div><input type="file" accept=".json" hidden>`,
   );
 }
+function evolutionHint(g: Run, i: number) {
+  const skill = i < 6 ? i : g.hero.recipes.indexOf(i);
+  if (skill < 0 || skill >= g.hero.recipes.length) return "";
+  const partner = g.hero.recipes[skill];
+  const name = g.aspect.evo[skill];
+  if (g.evolved[skill]) return `<em>◆ ${name} · Evoluída</em>`;
+  if (
+    (g.banned.has(skill) && g.l[skill] < 8) ||
+    (g.banned.has(partner) && !g.l[partner])
+  )
+    return `<em>${name} · Requisito banido</em>`;
+  const level = g.l[skill] + Number(i === skill);
+  const paired = !!g.l[partner] || i === partner;
+  if (level >= 8 && paired)
+    return `<em class="paired">◆ ${name} · Pronta para o baú</em>`;
+  if (i === skill)
+    return `<em class="${paired ? "paired" : ""}">Nv. 8 + ${g.aspect.skills[partner]}${paired ? " ✓" : ""} + baú</em>`;
+  return `<em class="${g.l[skill] ? "paired" : ""}">${g.aspect.skills[skill]} · ${level}/8 + baú</em>`;
+}
+
 export function cards(g: Run, banning = false, target = -1) {
   if (g.asc.pending) return gateway();
   const n = Math.min(3, g.alternatives.length);
@@ -326,7 +346,7 @@ export function cards(g: Run, banning = false, target = -1) {
         g.picks.some((_, j) => g.canBan(j)),
       );
   if (g.asc.picking) return ascCards(g, banning, controls);
-  return `<div class="veil"><div class="choices"><small>Nível ${g.xp.level - g.xp.queue + 1} &nbsp; ◆ &nbsp; ${banning ? "Selecione uma carta para banir" : "Escolha uma bênção"}</small><h2>${banning ? "Banimento" : "Despertar Espiritual"}</h2><div class="cards">${g.picks.map((i, j) => `<button data-act="pick${j}" class="card" ${banning && !g.canBan(j) ? "disabled" : ""}><small>${i >= 14 && i <= 16 ? "Oferenda" : (i < 6 ? "Ofensiva" : "Passiva") + (g.l[i] ? "" : " · Nova")}</small>${badge(g.aspect, i, { run: g })}<b>${g.aspect.skills[i]}</b><strong>${i >= 14 && i <= 16 ? "Bônus" : "Nv. " + g.l[i] + " → " + (g.l[i] + 1)}</strong><p>${g.aspect.describe(i, g.l[i] + 1)}${g.s.mult && (g.storm ? i < 6 : g.arc ? i === 0 : g.fox ? [0, 4].includes(i) : [0, 1, 3].includes(i)) ? `<br><span class="gold">Multiplicidade · +${g.s.mult}</span>` : ""}</p>${i < 6 ? `<em>${g.l[i] === 7 && g.l[g.aspect.recipes[i]] ? "Evolução no próximo baú" : "Combina com " + g.aspect.skills[g.aspect.recipes[i]]}</em>` : ""}${i >= 6 && recipe(g, i) ? `<em>${recipe(g, i)}</em>` : ""}<span class="estimate">${preview(g, i)}</span><kbd>${j + 1}</kbd></button>`).join("")}</div><div class="destiny">${controls}</div></div></div>`;
+  return `<div class="veil"><div class="choices"><small>Nível ${g.xp.level - g.xp.queue + 1} &nbsp; ◆ &nbsp; ${banning ? "Selecione uma carta para banir" : "Escolha uma bênção"}</small><h2>${banning ? "Banimento" : "Despertar Espiritual"}</h2><div class="cards">${g.picks.map((i, j) => `<button data-act="pick${j}" class="card" ${banning && !g.canBan(j) ? "disabled" : ""}><small>${i >= 14 && i <= 16 ? "Oferenda" : (i < 6 ? "Ofensiva" : "Passiva") + (g.l[i] ? "" : " · Nova")}</small>${badge(g.aspect, i, { run: g })}<b>${g.aspect.skills[i]}</b><strong>${i >= 14 && i <= 16 ? "Bônus" : "Nv. " + g.l[i] + " → " + (g.l[i] + 1)}</strong><p>${g.aspect.describe(i, g.l[i] + 1)}${g.s.mult && (g.storm ? i < 6 : g.arc ? i === 0 : g.fox ? [0, 4].includes(i) : [0, 1, 3].includes(i)) ? `<br><span class="gold">Multiplicidade · +${g.s.mult}</span>` : ""}</p>${evolutionHint(g, i)}<span class="estimate">${preview(g, i)}</span><kbd>${j + 1}</kbd></button>`).join("")}</div><div class="destiny">${controls}</div></div></div>`;
 }
 export function build(g: Run, detail = false) {
   return (

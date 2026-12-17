@@ -1,3 +1,5 @@
+import { labelLifetime } from "../impact/clarity";
+import { numberBR } from "../ui/number";
 import { displacement } from "../impact/feedback";
 import { frame, texture } from "../impact/profiles";
 import { paint } from "../effects/kitsune";
@@ -59,6 +61,9 @@ export class Field extends Phaser.Scene {
   used = 0;
   labels: Phaser.GameObjects.Text[] = [];
   label = 0;
+  private drawingSpells = false;
+  private warningFill!: Phaser.GameObjects.Graphics;
+  private danger!: Phaser.GameObjects.Graphics;
   magic!: Phaser.GameObjects.Graphics;
   lines!: Phaser.GameObjects.Graphics;
   private readonly warnings = new Map<string, Run["hazards"][number]>();
@@ -107,6 +112,8 @@ export class Field extends Phaser.Scene {
     tex.refresh();
     this.magic = this.add.graphics().setDepth(11);
     this.lines = this.add.graphics().setDepth(9000);
+    this.warningFill = this.add.graphics().setDepth(2698);
+    this.danger = this.add.graphics().setDepth(8000);
     this.ready = true;
   }
   img(
@@ -134,6 +141,13 @@ export class Field extends Phaser.Scene {
                 ? "red"
                 : "gold";
     }
+    if (this.drawingSpells && this.g) {
+      a *= this.g.clarity.opacity(
+        x - this.g.x,
+        y - this.g.y,
+        Math.max(size, h),
+      );
+    }
     let v = this.pool[this.used++];
     if (!v) {
       v = this.add.image(0, 0, key, f);
@@ -152,6 +166,92 @@ export class Field extends Phaser.Scene {
     if (v.depth !== depth) v.setDepth(depth);
     return v;
   }
+  // O limite de texto independe da fila de efeitos, e os avisos hostis têm precedência.
+  private damageText(g: Run) {
+    if (!this.opt.numbers) return;
+    const { pressure, labels } = g.clarity;
+    const limit = Math.round(6 + (1 - pressure) * (1 + this.opt.quality * 6));
+    let accents = 0;
+    const now = g.feedback.clock;
+    // Evita trocar a ordem dos alvos a cada acerto.
+    for (let pass = 0; pass < 3; pass++) {
+      hits: for (const n of labels.active) {
+        if (this.label >= limit) return;
+        const age = now - n.last;
+        if (
+          (n.priority >= 4 ? 0 : n.priority > 0 ? 1 : 2) !== pass ||
+          age >= labelLifetime
+        )
+          continue;
+        const x = n.x;
+        const center = Math.abs(x - g.x) < 76;
+        const origin =
+          center && n.y > g.y - 74 && n.y < g.y + 85 ? g.y - 74 : n.y;
+        let y = origin - 16 - 36 * Math.min(1, (now - n.start) / labelLifetime);
+        const half = n.amount >= 1000000 ? 60 : n.amount >= 10000 ? 41 : 30;
+        if (
+          Math.abs(x - g.x) > g.w / 2 - half ||
+          Math.abs(y - g.y) > g.h / 2 - 18
+        )
+          continue;
+        // Em combate leve, dar espaço ao segundo número em vez de ocultá-lo atrás do anterior.
+        let shifted = false;
+        for (let j = 0; j < this.label; j++) {
+          const other = this.labels[j];
+          if (
+            Math.abs(other.y - y) < 26 &&
+            Math.abs(other.x - x) < other.displayWidth * 0.5 + half
+          ) {
+            if (pressure > 0.35 || shifted) continue hits;
+            y = other.y - 31;
+            shifted = true;
+            j = -1;
+          }
+        }
+        if (y < g.y - g.h / 2 + (Math.abs(x - g.x) < 110 ? 88 : 18)) continue;
+        const accent =
+          n.overkill && accents < Math.round(2 + 3 * (1 - pressure));
+        const text = (this.labels[this.label++] ??= this.add
+          .text(0, 0, "", {
+            font: "bold 18px Georgia",
+            stroke: "#170e24",
+            strokeThickness: 3,
+          })
+          .setOrigin(0.5)
+          .setDepth(6000));
+        const alpha = Math.min(1, (labelLifetime - age) * 4);
+        const color = n.critical ? "#ffce67" : accent ? "#ff7180" : "#fff7d8";
+        if (text.style.color !== color) text.setColor(color);
+        text
+          .clearTint()
+          .setText(numberBR(n.amount))
+          .setPosition(x, y)
+          .setAlpha(alpha)
+          .setScale(
+            (n.critical ? 1.18 : 0.94) + 0.09 * Math.max(0, 1 - age * 8),
+          )
+          .setVisible(true);
+        if (accent) {
+          accents++;
+          const w = (text.displayWidth * 0.5 + 4) * Math.min(1, 0.55 + age * 5);
+          this.lines
+            .lineStyle(3, 0x430918, alpha)
+            .lineBetween(x - w, y + 14, x + w, y + 10)
+            .lineStyle(1.6, 0xff4059, alpha)
+            .lineBetween(x - w, y + 14, x + w, y + 10)
+            .fillStyle(0xffbda3, alpha)
+            .fillTriangle(
+              x + w - 5,
+              y + 8,
+              x + w + 3,
+              y + 9,
+              x + w - 4,
+              y + 13,
+            );
+        }
+      }
+    }
+  }
   update(_: number, ms: number) {
     const g = this.g;
     if (!g) return;
@@ -164,6 +264,7 @@ export class Field extends Phaser.Scene {
     if (this.g !== g) return;
     cam.setZoom(z);
     cam.centerOn(g.x, g.y);
+    const pressure = g.clarity.pressure;
     const opt = this.opt,
       opacity = opt.opacity / 100,
       amount = opt.intensity / 100,
@@ -187,6 +288,8 @@ export class Field extends Phaser.Scene {
     this.used = 0;
     this.label = 0;
     const L = this.lines.clear();
+    const warning = this.danger.clear(),
+      underHero = this.warningFill.clear();
     const visible = (x: number, y: number, s: number) =>
       Math.abs(x - g.x) < g.w * 0.5 + s && Math.abs(y - g.y) < g.h * 0.5 + s;
     const cx = Math.round(g.x / 1200),
@@ -294,11 +397,13 @@ export class Field extends Phaser.Scene {
         -1800,
       );
     }
-    this.magic.clear();
+    this.magic.clear().setAlpha(1 - 0.62 * pressure);
+    this.drawingSpells = true;
     if (g.storm) paintStorm(this, g, visible);
     if (g.mo) paintWanderer(this, g, visible);
     else if (g.arc) paintArcana(this, g, visible);
     else if (g.fox) paint(this, g);
+    this.drawingSpells = false;
     if (g.corruption) {
       const level = g.corruption,
         x = g.x + g.w * 0.37,
@@ -352,33 +457,52 @@ export class Field extends Phaser.Scene {
       const shown = this.warnings.get(key);
       if (!shown || h.life < shown.life) this.warnings.set(key, h);
     }
+    const fill = 1 / (1 + 0.065 * Math.max(0, this.warnings.size - 3));
     for (const h of this.warnings.values()) {
+      if (!visible(h.x, h.y, h.r)) continue;
       const alpha = h.life > 0 ? 0.16 : h.web ? 0.21 : 0.34;
-      L.fillStyle(h.web ? 0xaa7aff : 0xff2454, alpha)
-        .fillCircle(h.x, h.y, h.r)
-        .lineStyle(2, 0xff3659, 1)
+      const rim = h.web ? 0xe0c3ff : 0xff5267;
+      underHero
+        .fillStyle(h.web ? 0xaa7aff : 0xff2454, alpha * fill)
+        .fillCircle(h.x, h.y, h.r);
+      warning
+        .lineStyle(4, 0x200b1c, 0.83)
+        .strokeCircle(h.x, h.y, h.r)
+        .lineStyle(2, rim, 1)
         .strokeCircle(h.x, h.y, h.r);
+      if (h.life > 0) {
+        const u = 1 - Math.min(1, h.life / (h.duration ?? h.life));
+        warning
+          .lineStyle(2, 0xffecb3, 0.98)
+          .beginPath()
+          .arc(h.x, h.y, h.r, -Math.PI / 2, u * 2 * Math.PI - Math.PI / 2)
+          .strokePath();
+      }
       if (h.web)
         for (let a = 0; a < 6; a++)
-          L.lineStyle(1, 0xd2adff, 0.8).lineBetween(
-            h.x,
-            h.y,
-            h.x + Math.cos(a * 1.047) * h.r,
-            h.y + Math.sin(a * 1.047) * h.r,
-          );
+          underHero
+            .lineStyle(1, 0xd2adff, 0.65)
+            .lineBetween(
+              h.x,
+              h.y,
+              h.x + Math.cos(a * 1.047) * h.r,
+              h.y + Math.sin(a * 1.047) * h.r,
+            );
     }
-    const crowded = !!(g.arc || g.mo || g.storm) && g.mobs.length > 170;
+    const crowded = pressure > 0.58;
     let statusBudget = 12 + opt.quality * 12;
     for (const e of g.mobs) {
       if (e.hp <= 0) continue;
       const { size: s, k } = e,
         r = e.reaction,
         age = r ? g.feedback.clock - r.at : 1;
-      const [dx, offset] =
-        r && age < 0.115 ? displacement(age, r.power, r.a, opt) : [0, 0];
+      if (e.delay <= 0 && !visible(e.x, e.y, s + 20)) continue;
+      let dx = 0,
+        offset = 0;
+      if (r && age < 0.115) [dx, offset] = displacement(age, r.power, r.a, opt);
       const x = e.x + dx,
         y = e.y + offset;
-      if (!visible(x, y, s)) continue;
+      if (!visible(x, y, e.delay > 0 ? 320 : s)) continue;
       const front = y + s * 0.36,
         dy = front - g.y,
         alive = e.hp > 0,
@@ -458,7 +582,11 @@ export class Field extends Phaser.Scene {
             (k === 0 || k === 2 ? Math.sin(t * 4 + e.id) * 4 : 0),
           s,
           dy + 0.1,
-          (Math.min(0.9, r.power * 0.32) * (1 - age / 0.08) * opt.force) / 100,
+          (Math.min(0.9, r.power * 0.32) *
+            (1 - age / 0.08) *
+            (1 - 0.65 * pressure) *
+            opt.force) /
+            100,
           0xffffff,
           0,
           x > g.x,
@@ -474,13 +602,15 @@ export class Field extends Phaser.Scene {
             3,
           );
       if (e.delay > 0) {
-        L.lineStyle(2, 0xff405f, 1);
-        if (e.action === "dash")
-          L.lineBetween(x, y, x + e.ax * 310, y + e.ay * 310)
+        warning.lineStyle(2, 0xff405f, 1);
+        if (e.action === "dash") {
+          warning.lineBetween(x, y, x + e.ax * 310, y + e.ay * 310);
+          underHero
             .lineStyle(e.r * 1.7, 0xff003b, 0.22)
             .lineBetween(x, y, x + e.ax * 310, y + e.ay * 310);
-        else if (e.action === "slam") L.strokeCircle(x, y, e.boss ? 155 : 85);
-        else L.strokeCircle(x, y, e.r + 10 + e.delay * 25);
+        } else if (e.action === "slam")
+          warning.strokeCircle(x, y, e.boss ? 155 : 85);
+        else warning.strokeCircle(x, y, e.r + 10 + e.delay * 25);
       }
       if (
         g.arc &&
@@ -517,7 +647,7 @@ export class Field extends Phaser.Scene {
       }
       if (this.hitboxes) L.lineStyle(1, 0x00ff77).strokeCircle(e.x, e.y, e.r);
     }
-    g.feedback.paint(this);
+    g.feedback.paint(this, pressure);
     if (!g.storm && !g.mo && !g.fox && !g.arc && g.form > 0)
       this.img("fx", 0, g.x, g.y + 15, 145, 19, 0.6, 0xff285b, -t);
     this.img("halo", 0, g.x, g.y + 23, 71, -1000, 0.94, 0x040419, 0, false, 26);
@@ -536,13 +666,16 @@ export class Field extends Phaser.Scene {
     if (g.state === "loss") this.death += ms;
     else this.death = 0;
     const pose = heroPose(g, this.death);
+    // Uma sombra local mantém a silhueta legível sob terrenos e conjurações.
+    if (pressure > 0.01)
+      this.img("halo", 0, g.x, g.y - 12, 147, 2699, pressure * 0.93, 0x050419);
     this.img(
       pose.key,
       pose.frame,
       g.x,
       g.y - (g.arc ? 22 : g.storm ? 22 : g.mo ? 17 : 11),
       g.arc ? 108 : g.storm ? 92 : g.mo ? 98 : 84,
-      25,
+      2700,
       pose.alpha,
       0xffffff,
       0,
@@ -566,6 +699,7 @@ export class Field extends Phaser.Scene {
         opacity * 0.8,
       );
     if (this.hitboxes) L.lineStyle(1, 0x00ff77).strokeCircle(g.x, g.y, 10);
+    this.drawingSpells = true;
     for (const f of g.skills.fields)
       this.img(
         "fx",
@@ -585,10 +719,12 @@ export class Field extends Phaser.Scene {
       const bad = b.k < 0,
         petal = b.k === 3;
       if (bad) {
-        L.fillStyle(0xff1643)
-          .fillCircle(b.x, b.y, 8)
+        L.fillStyle(0x26071b)
+          .fillCircle(b.x, b.y, 8.5)
+          .fillStyle(0xff1643)
+          .fillCircle(b.x, b.y, 7)
           .fillStyle(0xffedbb)
-          .fillCircle(b.x, b.y, 4);
+          .fillCircle(b.x, b.y, 3.5);
       } else {
         if (g.fox) {
           const tone = stage(g.l[0], g.evolved[0]),
@@ -661,9 +797,9 @@ export class Field extends Phaser.Scene {
       }
     }
     let sparks = 0;
-    const budget = crowded
-      ? 10
-      : Math.round(((18 + opt.quality * 14) * opt.density) / 70);
+    const budget = Math.round(
+      (((18 + opt.quality * 14) * opt.density) / 70) * (1 - 0.8 * pressure),
+    );
     for (const e of g.fx.list) {
       if ((e.kind === "spark" || e.kind === "dust") && ++sparks > budget)
         continue;
@@ -683,6 +819,7 @@ export class Field extends Phaser.Scene {
           .setOrigin(0.5)
           .setDepth(6000));
         text
+          .setColor("#ffffff")
           .setText(e.text)
           .setPosition(e.x, e.y - 32 - q * 38)
           .setAlpha(Math.min(1, a * 2))
@@ -773,11 +910,9 @@ export class Field extends Phaser.Scene {
             e.color,
           );
       } else if (e.kind === "ring" || e.kind === "bolt") {
-        L.lineStyle(1 + amount * 3, e.color, opacity * a).strokeCircle(
-          e.x,
-          e.y,
-          r * (1 - a * a),
-        );
+        this.magic
+          .lineStyle(1 + amount * 3, e.color, opacity * a)
+          .strokeCircle(e.x, e.y, r * (1 - a * a));
         if (e.kind === "bolt")
           this.img(
             "halo",
@@ -807,7 +942,11 @@ export class Field extends Phaser.Scene {
     }
     for (
       let i = 0;
-      i < Math.min(110, opt.density * (opt.quality + 1) * 0.28);
+      i <
+      Math.min(
+        110,
+        opt.density * (opt.quality + 1) * 0.28 * (1 - 0.8 * pressure),
+      );
       i++
     ) {
       const x = g.x - g.w / 2 + ((i * 385.1 + t * ((i % 3) + 1) * 22) % g.w),
@@ -827,6 +966,8 @@ export class Field extends Phaser.Scene {
         t + i,
       );
     }
+    this.drawingSpells = false;
+    this.damageText(g);
     for (let i = this.used; i < this.pool.length; i++)
       this.pool[i].setVisible(false);
     for (let i = this.label; i < this.labels.length; i++)
