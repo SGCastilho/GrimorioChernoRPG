@@ -1,3 +1,5 @@
+import { displacement } from "../impact/feedback";
+import { frame, texture } from "../impact/profiles";
 import { paint } from "../effects/kitsune";
 import { colors, stage } from "../data/spirits";
 import { affixes } from "../combat/affix";
@@ -35,6 +37,10 @@ const sheets: Record<string, [string, number]> = {
   castY: ["characters/cast-yokai", 128],
   hero: ["characters/miko", 128],
   cast: ["characters/cast", 128],
+  contact: ["vfx/impacts", 64],
+  "death-a": ["vfx/death-a", 96],
+  "death-b": ["vfx/death-b", 96],
+  "death-boss": ["vfx/death-boss", 256],
   a: ["enemies/a", 96],
   b: ["enemies/b", 96],
   boss: ["bosses/boss", 256],
@@ -55,6 +61,7 @@ export class Field extends Phaser.Scene {
   label = 0;
   magic!: Phaser.GameObjects.Graphics;
   lines!: Phaser.GameObjects.Graphics;
+  private readonly warnings = new Map<string, Run["hazards"][number]>();
   terrain = new Map<string, Prop[]>();
   last = "0,0";
   preload() {
@@ -152,6 +159,7 @@ export class Field extends Phaser.Scene {
       z = Math.max(0.58, Math.min(cam.width / 1150, cam.height / 680, 1.7));
     g.w = cam.width / z;
     g.h = cam.height / z;
+    if (g.finished) g.feedback.advance(ms / 1000);
     this.tick(ms);
     if (this.g !== g) return;
     cam.setZoom(z);
@@ -160,8 +168,22 @@ export class Field extends Phaser.Scene {
       opacity = opt.opacity / 100,
       amount = opt.intensity / 100,
       t = g.time;
-    if (g.impact > 0 && opt.shake && !cam.shakeEffect.isRunning)
-      cam.shake(115, 0.0035);
+    const feedback = g.feedback;
+    if (
+      g.impact > 0 &&
+      opt.shake &&
+      opt.cameraForce &&
+      feedback.clock - feedback.lastShake > 0.45
+    )
+      feedback.lastShake = feedback.clock;
+    const shakeAge = (feedback.clock - feedback.lastShake) / 0.135;
+    if (opt.shake && shakeAge < 1) {
+      const force = (1 - shakeAge) * opt.cameraForce * 0.084;
+      cam.centerOn(
+        g.x + force * Math.sin(shakeAge * 28),
+        g.y + force * Math.sin(shakeAge * 41),
+      );
+    }
     this.used = 0;
     this.label = 0;
     const L = this.lines.clear();
@@ -323,8 +345,16 @@ export class Field extends Phaser.Scene {
           1.6,
         );
     }
+    // Coincident hazards share only their overlay. All damage timers stay independent.
+    this.warnings.clear();
     for (const h of g.hazards) {
-      L.fillStyle(h.web ? 0xaa7aff : 0xff2454, h.life <= 0 ? 0.55 : 0.2)
+      const key = `${h.x}/${h.y}/${h.r}/${h.web}`;
+      const shown = this.warnings.get(key);
+      if (!shown || h.life < shown.life) this.warnings.set(key, h);
+    }
+    for (const h of this.warnings.values()) {
+      const alpha = h.life > 0 ? 0.16 : h.web ? 0.21 : 0.34;
+      L.fillStyle(h.web ? 0xaa7aff : 0xff2454, alpha)
         .fillCircle(h.x, h.y, h.r)
         .lineStyle(2, 0xff3659, 1)
         .strokeCircle(h.x, h.y, h.r);
@@ -340,7 +370,14 @@ export class Field extends Phaser.Scene {
     const crowded = !!(g.arc || g.mo || g.storm) && g.mobs.length > 170;
     let statusBudget = 12 + opt.quality * 12;
     for (const e of g.mobs) {
-      const { x, y, size: s, k } = e;
+      if (e.hp <= 0) continue;
+      const { size: s, k } = e,
+        r = e.reaction,
+        age = r ? g.feedback.clock - r.at : 1;
+      const [dx, offset] =
+        r && age < 0.115 ? displacement(age, r.power, r.a, opt) : [0, 0];
+      const x = e.x + dx,
+        y = e.y + offset;
       if (!visible(x, y, s)) continue;
       const front = y + s * 0.36,
         dy = front - g.y,
@@ -396,10 +433,8 @@ export class Field extends Phaser.Scene {
           false,
           s * 0.3,
         );
-      const f = e.boss
-        ? (k - 8) * 3 + (e.delay > 0 ? 1 : e.dash > 0 || e.next > 2 ? 2 : 0)
-        : (k % 4) * 4 + (Math.floor(t * 7 + e.id) % 4);
-      const v = this.img(
+      const f = frame(e, t);
+      this.img(
         e.boss ? "boss" : k < 4 ? "a" : "b",
         f,
         x,
@@ -413,14 +448,21 @@ export class Field extends Phaser.Scene {
         0,
         x > g.x,
       );
-      if (
-        e.flash > 0 &&
-        opt.flash &&
-        (!crowded || e.boss || e.elite || e.id % 13 === 0)
-      ) {
-        v.setTintFill(0xffe7ee);
-        if (this.game.renderer.type === Phaser.CANVAS) v.setAlpha(0.6);
-      }
+      if (r && age < 0.08 && opt.hitFlash && opt.flash)
+        this.img(
+          "death-" + texture(k),
+          10 * f,
+          x,
+          front -
+            s * 0.48 -
+            (k === 0 || k === 2 ? Math.sin(t * 4 + e.id) * 4 : 0),
+          s,
+          dy + 0.1,
+          (Math.min(0.9, r.power * 0.32) * (1 - age / 0.08) * opt.force) / 100,
+          0xffffff,
+          0,
+          x > g.x,
+        );
       if (e.elite)
         L.fillStyle(0x220d22)
           .fillRect(x - 23, y - s * 0.65, 46, 5)
@@ -473,8 +515,9 @@ export class Field extends Phaser.Scene {
                 : 0x76cfff,
           ).strokeCircle(x, y, e.r + 5);
       }
-      if (this.hitboxes) L.lineStyle(1, 0x00ff77).strokeCircle(x, y, e.r);
+      if (this.hitboxes) L.lineStyle(1, 0x00ff77).strokeCircle(e.x, e.y, e.r);
     }
+    g.feedback.paint(this);
     if (!g.storm && !g.mo && !g.fox && !g.arc && g.form > 0)
       this.img("fx", 0, g.x, g.y + 15, 145, 19, 0.6, 0xff285b, -t);
     this.img("halo", 0, g.x, g.y + 23, 71, -1000, 0.94, 0x040419, 0, false, 26);

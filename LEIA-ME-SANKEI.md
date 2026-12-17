@@ -1,4 +1,6 @@
-# Cherno Survivals 0.7.0 — integração ao Grimório
+# Cherno Survivals 0.8.0 — integração ao Grimório
+
+Hall of Legends adiciona o [ranking opcional](games-src/sankei/docs/RANKING_SETUP.md), [impactos](games-src/sankei/docs/COMBAT_IMPACT_SYSTEM.md) e o [Studio](games-src/sankei/docs/AUDIO_CUSTOMIZATION_GUIDE.md). O jogo continua independente da Wiki e funciona sem credenciais. O pacote público pode incluir o manifesto e arquivos OGG, WAV e MP3 nas subpastas de `assets/audio`.
 
 A versão 0.7.0 traz [Kimi e Akane](games-src/sankei/docs/CRIMSON_AWAKENING.md), nova capa e controles de baús e ressurreição. Mantém a Ascensão Ilimitada, o Turbo e as 22 bênçãos. O [perfil local](games-src/sankei/README.md) migra para a versão 8 na mesma origem. Sankei — Blood Moon identifica a primeira ambientação. O jogo mantém ciclo de versão próprio.
 

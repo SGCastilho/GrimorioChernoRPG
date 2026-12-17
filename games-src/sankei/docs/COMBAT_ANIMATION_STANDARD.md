@@ -1,5 +1,11 @@
 # Padrão permanente de combate
 
+## Contato e eliminação · 0.8.0
+
+Vincule o ponto de contato da animação física a um evento de execução. Associe a confirmação de dano ao elemento, à intensidade, à direção e ao som de acerto da arte. A evolução precisa de efeito animado próprio e alternativa sonora. Verifique críticos, dano periódico, conjurações adicionais e impactos sobrepostos. O recuo visual termina na origem lógica. Registre deslocamentos físicos apenas pela mecânica de combate.
+
+Todo inimigo exige um perfil de reação e [morte](ENEMY_DEATH_STANDARD.md), com orçamento e áudio. Inspecione no jogo e em `/gallery.html#impact` a máscara, a dispersão e a remoção. Confirme em velocidade normal, quadro a quadro e com flashes reduzidos. Consulte [feedback](COMBAT_IMPACT_SYSTEM.md) e [eventos sonoros](AUDIO_SYSTEM.md).
+
 ## Manifestações alternativas
 
 Use Mo Feng como referência de antecipação, contato e recuperação. Compare a silhueta sem partículas e com efeitos ativos em `gallery.html`. Inspecione o braço, a ponta da katana e o deslocamento dos pés de Akane. Em Kimi, verifique a relação entre gesto, descarga, ramificação e impacto. Reproduza a velocidade normal, em câmera lenta e quadro a quadro. Confira o golpe enquanto a personagem caminha. Teste com todos os espaços ativos e em Turbo. Uma interrupção visual por outra ação não deve cancelar acertos já emitidos.

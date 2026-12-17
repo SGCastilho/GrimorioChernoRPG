@@ -170,7 +170,7 @@ export class Spirits {
             ? along >= Math.hypot(x, y) * Math.cos(p.angle / 2)
             : along >= 0 && along <= length && side <= r
         ) {
-          g.hit(e, d, i);
+          g.hit(e, d, i, undefined, a);
           if (i === 1) g.push(e, p.push);
         }
       });

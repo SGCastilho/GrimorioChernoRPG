@@ -1,3 +1,4 @@
+import { Mixer, channel } from "./mixer";
 import type { Save } from "../storage/save";
 type Options = Save["options"];
 const scores = [
@@ -63,6 +64,8 @@ const sounds: Record<string, number[]> = {
   form: [147, 294, 440, 587, 880],
 };
 export class Music {
+  mix = new Mixer(this);
+  run?: import("../core/run").Run;
   ctx?: AudioContext;
   track = 0;
   beat = 0;
@@ -74,6 +77,7 @@ export class Music {
   start() {
     if (!this.ctx) {
       this.ctx = new AudioContext();
+      this.mix.init(this.ctx);
       setInterval(() => this.tick(), 40);
     }
     if (this.ctx.state === "suspended") void this.ctx.resume();
@@ -88,13 +92,7 @@ export class Music {
   ) {
     const c = this.ctx;
     if (!c || this.muted) return;
-    const v =
-      (vol *
-        this.opt.master *
-        (bus
-          ? this.opt.music * (performance.now() < this.duckUntil ? 0.25 : 1)
-          : this.opt.sound)) /
-      10000;
+    const v = vol * (bus && performance.now() < this.duckUntil ? 0.25 : 1);
     if (!v) return;
     const o = c.createOscillator(),
       amp = c.createGain(),
@@ -105,7 +103,8 @@ export class Music {
     amp.gain.setValueAtTime(0.0001, t);
     amp.gain.exponentialRampToValueAtTime(v, t + (duration > 1 ? 0.18 : 0.008));
     amp.gain.exponentialRampToValueAtTime(0.0001, t + duration);
-    o.connect(amp).connect(c.destination);
+    if (!this.mix.connect(o, amp, bus ? "music" : this.mix.group)) return;
+    o.connect(amp);
     o.start(t);
     o.stop(t + duration + 0.02);
   }
@@ -116,7 +115,7 @@ export class Music {
     if (!this.noise) {
       this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
       const d = this.noise.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      for (let i = 0; i < d.length; i++) d[i] = this.mix.random() * 2 - 1;
     }
     const src = c.createBufferSource(),
       filter = c.createBiquadFilter(),
@@ -127,12 +126,10 @@ export class Music {
     filter.frequency.setValueAtTime(hz, t);
     filter.frequency.exponentialRampToValueAtTime(hz * 0.18, t + duration);
     amp.gain.setValueAtTime(0.0001, t);
-    amp.gain.linearRampToValueAtTime(
-      (vol * this.opt.master * this.opt.sound) / 10000,
-      t + 0.025,
-    );
+    amp.gain.linearRampToValueAtTime(vol, t + 0.025);
     amp.gain.exponentialRampToValueAtTime(0.0001, t + duration);
-    src.connect(filter).connect(amp).connect(c.destination);
+    if (!this.mix.connect(src, amp, this.mix.group)) return;
+    src.connect(filter).connect(amp);
     src.start(t);
     src.stop(t + duration);
   }
@@ -144,6 +141,11 @@ export class Music {
     if (id.startsWith("v")) this.last.arc = now;
     this.last[id] = now;
     if (id === "gatherStorm") this.duckUntil = now + 840;
+    if (!this.mix.event(this.run, id)) this.synth(id);
+  };
+  synth(id: string) {
+    const now = performance.now();
+    this.mix.group = channel(id);
     const storm = /^(ki|ak)([0-5])(E?)$/.exec(id);
     if (storm) {
       if (now - this.last.storm < 70) return;
@@ -264,9 +266,14 @@ export class Music {
         n < 155,
       ),
     );
-  };
+  }
   tick() {
-    if (!this.ctx || document.hidden || this.next > this.ctx.currentTime)
+    if (
+      !this.ctx ||
+      this.mix.playing ||
+      document.hidden ||
+      this.next > this.ctx.currentTime
+    )
       return;
     const t = this.track,
       b = this.beat++,

@@ -85,7 +85,7 @@
     }
   </style>
   <header>
-    <h1>Cherno Survivals · The Crimson Awakening</h1>
+    <h1>Cherno Survivals · Hall of Legends</h1>
     <div>
       <button data-bg="">Escuro</button><button data-bg="light">Claro</button
       ><button data-bg="grid">Quadriculado</button
@@ -103,6 +103,7 @@
   <div class="row" id="portraits"></div>
   <section id="storm"></section>
   <script type="module" src="./src/gallery.js"></script>
+  <section id="impact"></section><script type="module" src="./src/impact/gallery.js"></script>
   <h2>Mo Feng · Ações e efeitos</h2>
   <div class="row" id="wanderer"></div>
   <h2>Vaelan · Animações</h2>
@@ -238,7 +239,7 @@
     }
     document.querySelector("select").onchange = (e) =>
       document.body.style.setProperty("--size", e.target.value + "px");
-    for (const b of document.querySelectorAll("button"))
+    for (const b of document.querySelectorAll("button[data-bg]"))
       b.onclick = () => (document.body.className = b.dataset.bg);
   </script>
 </html>

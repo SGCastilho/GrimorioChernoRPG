@@ -1,4 +1,54 @@
-# Relatório de testes · Cherno Survivals 0.7.0
+# Relatório de testes · Cherno Survivals 0.8.0
+
+17/12/2026 · Windows, Node 22.24.0, npm 10.9.11 e Chrome local sem janela. As jornadas de teste usam perfis isolados. Sem publicação e sem conexão a banco remoto.
+
+## Verificações executadas
+
+| Escopo | Comandos e resultados |
+| --- | --- |
+| Raiz | `npm ci --no-audit --no-fund`, `npm run validate`, `npm run test:admin`, `npm run validate:admin`, `npm run test:foundry` e `npm run test:wiki` passaram. |
+| Jogo | `npm test` passou em 8 arquivos, 257 testes, incluindo 20 na suíte nova. Cobertura de reação, bloqueio, abate único, 520 mortes, perfis antigos, sons e pontuação. |
+| SQL | `npm run test:hall` passou. Migrations instaladas em PGlite, com papéis locais e identidade simulada. Verificados acesso, apelido, sessões, repetição do envio, integridade da build, extremos, filtros, paginação, desempates e moderação. |
+| Áudio | `npm run audio:validate` concluiu com 456 eventos e zero alertas. Nenhum arquivo próprio distribuído. O catálogo indica 279 eventos com síntese e 177 sem arquivo. |
+| Regressões | `npm run test:e2e`, `npm run test:mo`, `npm run test:ascension` e `npm run test:storm` passaram. A localização do painel de Ascensão foi especificada para distingui-lo do segundo painel de depuração. |
+| Integração | `npm run test:legends` passou. Cliente Supabase com autenticação e transporte simulados, SQL real em PGlite, filtros, inspeção de build, envio, falha de rede, Studio e combate. Repetida a parte de combate após o ajuste de sobreposição dos avisos. |
+| Produção local | `npm run build` do jogo e `npm run build:static` da raiz concluíram. A última montagem gerou 676 arquivos. `node --test tests/browser/sankei.mjs` passou no site estático. Verificada a ausência do Studio e da galeria no pacote. A pasta de áudio contém apenas o manifesto nesta instalação. |
+
+## Evidências e reprodução
+
+Para reproduzir, em `games-src/sankei`, defina `SANKEI_SCREENSHOTS` com o diretório para capturas e `SANKEI_BROWSER_PATH` com o executável de Chrome quando necessário. Execute `npm run test:legends` com as dependências instaladas. Sem diretório explícito usa `test-results/`. `ONLY_COMBAT=1` restringe a execução ao combate e `ONLY_HALL=1` à integração do Studio e do Salão. Deixe ambas as variáveis ausentes para executar tudo. O teste usa o endereço local e substitui as variáveis de conexão apenas no processo.
+
+Menu, Salão, configurações e Studio foram capturados em 1280 × 720, 1366 × 768, 1920 × 1080 e 2560 × 1440. Também foram registrados filtros, lista vazia, indisponibilidade, apelido, build, fim de partida, recibo, diagnóstico e galeria. O Studio usou sete WAV senoidais temporários em seis eventos, com duas variantes da espada de Akane. A suíte remove seus arquivos ao terminar. Falhas, repetições e dados inválidos são exercitados pelos testes isolados.
+
+Os quatro WebM gravados do canvas com a saída do mixer foram reproduzidos no Chrome, com inspeção de quadros e sinal de áudio. `impactos.webm` registrou dano, recuo, elementos, crítico, dispersão e rupturas de elite, minichefe e chefe. `horda-3.webm`, `horda-2.webm` e `horda-4.webm` registraram Mo Feng, Vaelan e Kimi com a transformação de Akane. Na reprodução foram observados respectivamente 309, 135, 168 e 152 quadros apresentados, com pico de sinal de 0,17, 0,43, 0,27 e 0,32. A gravação do canvas não inclui os painéis HTML.
+
+## Desempenho observado
+
+Chrome sem janela, 1366 × 768, servidor Vite local, Lua de Sangue, Turbo, HUD expandido, Multiplicidade 2, 500 ascensões e Ultimate. Inimigos com vida elevada em cenário controlado. Amostra de 3,5 segundos por horda com gravação ligada. O percentil 95 indica o tempo abaixo do qual ficaram 95% dos intervalos entre quadros.
+
+| Personagem | Inimigos | FPS médios | Quadro médio / p95 em ms | Acertos/s | Efeitos / vozes de pico | Terrenos de pico | Buffers ao fim | Heap JS em MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Mo Feng | 100 | 149,4 | 6,69 / 11,4 | 4.548 | 60 / 37 | 0 | 2 | 32,1 |
+| Vaelan | 300 | 154,7 | 6,46 / 9,2 | 3.920 | 60 / 26 | 38 | 0 | 47,9 |
+| Kimi e Akane | 520 | 113,5 | 8,81 / 15,1 | 29.471 | 60 / 35 | 0 | 3 | 42,5 |
+
+O contador de partículas adicionais permaneceu zerado durante o ataque sustentado. Nas eliminações simultâneas, em janelas de cerca de 410 ms, foram medidos os máximos abaixo. O recorte da câmera e a amostragem após o disparo afetam a quantidade visível.
+
+| Eliminações | Pico de efeitos ativos | Pico de partículas | FPS médios |
+| ---: | ---: | ---: | ---: |
+| 100 | 160 | 100 | 186,8 |
+| 300 | 289 | 120 | 149,5 |
+| 520 | 121 | 61 | 151,0 |
+
+O intervalo de navegação até a primeira partida de laboratório foi de 11,59 s. Inclui carregamento do ambiente de desenvolvimento, cliques automatizados e ativação da depuração. O heap representa memória JavaScript no fim de cada amostra. Não mede o uso total de memória nem a GPU.
+
+## Limites
+
+As medições são curtas e dependem desta máquina. Em especial, os efeitos de área podem encobrir silhuetas quando há muitos terrenos. Testes prolongados em hardware com GPU integrada, audição com as gravações finais, moderação operacional e homologação do serviço hospedado continuam pendentes. Os testes locais não comprovam disponibilidade, latência, entrega de tokens ou resistência a trapaças do serviço real. Consulte o [guia de configuração](RANKING_SETUP.md) e a [política de validação](RANKING_SECURITY.md).
+
+---
+
+## Histórico · Relatório de testes · Cherno Survivals 0.7.0
 
 16/12/2026 · Windows, Node 22.24.0, npm 10.9.11 e Chrome local sem janela. Dados de teste separados dos perfis dos jogadores. Nenhuma publicação.
 

@@ -29,6 +29,7 @@ export class Enemy {
   speed: number;
   damage: number;
   size: number;
+  reaction?: { at: number; power: number; a: number };
   flash = 0;
   slow = 0;
   freeze = 0;

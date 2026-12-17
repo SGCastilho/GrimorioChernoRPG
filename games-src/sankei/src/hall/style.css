@@ -1,0 +1,260 @@
+.hall .hall-detail small {
+  letter-spacing: 0;
+}
+.hall .standing > span:first-child,
+.hall .standing > b:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.hall [data-pos="1"] > b:first-child {
+  color: #ffcf5c;
+}
+.hall-filter select:focus-visible {
+  border-color: #ffdf9d;
+}
+.mixer-title {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1vh;
+  margin: 1vh;
+}
+.mixer-title h3 {
+  margin: 0 auto 0 0;
+  color: #edc586;
+}
+.mixer-title button {
+  font-size: 1.9vh;
+  padding: 0.6vh 1.2vh;
+}
+.settings .grid.options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.52vh 2vh;
+}
+.settings .grid.options label {
+  font-size: 1.9vh;
+  min-width: 0;
+  padding: 0.42vh;
+}
+.settings .options input[type="range"] {
+  max-width: 10vh;
+}
+.hall {
+  width: min(94vw, 156vh);
+  height: 90vh;
+  background: radial-gradient(ellipse at top, #3e1724, #130f1cf7 62%);
+  color: #fff1d3;
+  box-shadow:
+    inset 0 0 0 5px #160e18,
+    inset 0 0 0 6px #936b4366,
+    0 18px 100px #05030b;
+  border: 1px solid #ae8252;
+  padding: 3vh;
+  overflow: auto;
+  font-size: 2vh;
+}
+.hall::backdrop {
+  background: #0a0713ce;
+  backdrop-filter: blur(6px);
+}
+.hall[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6vh;
+}
+.hall header {
+  display: grid;
+  grid-template-columns: 1fr 4fr 1fr;
+  text-align: center;
+  align-items: center;
+  border-bottom: 1px solid #d9ad6333;
+  padding-bottom: 1.4vh;
+}
+.hall h2 {
+  font:
+    600 3.8vh Cinzel,
+    serif;
+  color: #ffe1a4;
+  margin: 0;
+}
+.hall p {
+  margin: 0.3em 0;
+  color: #ccbcc2;
+}
+.hall button,
+.hall select,
+.hall input,
+#hall-result button,
+.hall-setting button {
+  font-size: 1.85vh;
+  padding: 0.7vh 1.4vh;
+  border: 1px solid #a37b545e;
+  color: #ffe8c2;
+  background: #221726;
+  cursor: pointer;
+}
+.hall button:hover,
+.hall button:focus-visible,
+#hall-result button:hover,
+.hall-setting button:hover {
+  background: #681d34;
+  border-color: #e7bb75;
+}
+.hall .primary,
+#hall-result .primary {
+  background: #95233b;
+}
+.hall button:disabled {
+  opacity: 0.45;
+}
+.hall-filter {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.65vh;
+}
+.hall-filter select {
+  min-width: 0;
+}
+.hall-content {
+  flex: 1;
+  overflow: auto;
+  text-align: center;
+  padding: 0.7vh;
+  background: #0c091261;
+}
+.hall-content .standing {
+  display: grid;
+  grid-template-columns: 5% 29% 18% 11% 9% 8% 8% 12%;
+  align-items: center;
+  border: 0;
+  border-bottom: 1px solid #c596552b;
+  background: #181321;
+  width: 100%;
+  text-align: center;
+  padding: 0.65vh 0;
+  font:
+    500 1.85vh Spectral,
+    serif;
+}
+.hall-content .legend {
+  color: #cdb086;
+  position: sticky;
+  top: 0;
+  background: #140e19;
+}
+.standing > span:nth-child(2),
+.hall h3 {
+  display: flex;
+  align-items: center;
+  gap: 1vh;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.standing small {
+  display: block;
+  color: #c9b9ae;
+  font: 1.6vh "Alegreya Sans";
+}
+.hall .profile-photo,
+.hall i {
+  display: inline-block;
+  width: 4.6vh;
+  height: 4.6vh;
+  border: 1px solid #b99760;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 4.5vh;
+}
+.hall [data-pos="1"] {
+  color: #ffd478;
+  background: #49331e;
+}
+.hall [data-pos="2"] {
+  color: #e7eefc;
+  background: #292c3e;
+}
+.hall [data-pos="3"] {
+  color: #ffb786;
+  background: #372022;
+}
+.hall .mine {
+  box-shadow: inset 4px 0 #93ffd7;
+}
+.hall-foot,
+.hall-setting {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5vh;
+}
+.hall-detail {
+  overflow: auto;
+}
+.hall-stats,
+.hall-items {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1vh;
+}
+.hall-items {
+  grid-template-columns: repeat(3, 1fr);
+}
+.hall-stats span,
+.hall-items article {
+  padding: 1.4vh;
+  background: #251825;
+  overflow-wrap: anywhere;
+}
+.hall-items article {
+  display: flex;
+  gap: 1vh;
+  align-items: center;
+}
+.hall-items .ico {
+  width: 6vh;
+  height: 6vh;
+  flex: none;
+}
+.hall-stats b {
+  color: #edbd6e;
+  display: block;
+}
+.hall.enroll {
+  width: min(85vh, 92vw);
+  height: fit-content;
+  max-height: 80vh;
+  text-align: center;
+}
+.hall.enroll form {
+  height: auto;
+  min-height: 0;
+}
+.hall.enroll input {
+  display: block;
+  margin: 1vh auto;
+  width: 90%;
+  font-size: 2.6vh;
+}
+.hall.enroll [role="alert"] {
+  color: #ffac85;
+  min-height: 3vh;
+}
+#hall-result {
+  color: #ffda91;
+  line-height: 1.7;
+  margin: 0.5vh;
+}
+.hall-setting {
+  font-size: 1.85vh;
+  margin: 0.7vh;
+}
+.hall-setting button[aria-pressed="true"] {
+  background: #842138;
+}
+.home nav button {
+  height: 5.8vh;
+}
+.home .title nav {
+  margin-top: 3vh;
+}

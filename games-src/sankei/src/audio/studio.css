@@ -1,0 +1,238 @@
+@import "@fontsource/cinzel/latin-600.css";
+* {
+  box-sizing: border-box;
+}
+body {
+  background:
+    radial-gradient(ellipse at 20% 0, #411c2a, transparent 55%), #100d17;
+  color: #f3e6d1;
+  font: 15px/1.4 system-ui;
+  margin: 0 auto;
+  max-width: 1800px;
+  padding: 2.6vh 3vw;
+}
+header,
+.search,
+#stats,
+section label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+header div,
+.search input[type="search"] {
+  flex: 1;
+}
+h1,
+h2,
+strong {
+  font:
+    600 clamp(22px, 2vw, 42px) Cinzel,
+    serif;
+  margin: 0;
+  color: #ffdfa6;
+}
+h2 {
+  font-size: 22px;
+}
+a,
+small,
+summary,
+output {
+  color: #e6bb83;
+}
+small {
+  display: block;
+  letter-spacing: 0.08em;
+  font-size: 12px;
+}
+button,
+input,
+select,
+a {
+  font: inherit;
+  color: inherit;
+  padding: 0.6em 0.83em;
+  border: 1px solid #82593988;
+  background: #211922;
+  border-radius: 4px;
+  accent-color: #bf4059;
+}
+button,
+summary {
+  cursor: pointer;
+}
+button:hover,
+[aria-current="true"],
+#play {
+  background: #7c243b;
+  border-color: #f0bd80;
+}
+button:disabled {
+  opacity: 0.43;
+  cursor: default;
+}
+#stats {
+  gap: 1px;
+  margin: 2vh 0;
+}
+#stats div {
+  background: #241c26;
+  padding: 1vh 1vw;
+  flex: 1;
+  line-height: 1.2;
+  color: #e7ccae;
+}
+strong {
+  display: block;
+  color: #ffca7d;
+}
+#grid {
+  display: grid;
+  grid-template-columns: minmax(150px, 15%) 1fr minmax(360px, 34%);
+  height: 67vh;
+  gap: 1vw;
+}
+aside,
+main,
+section {
+  overflow: auto;
+  border: 1px solid #77554670;
+  background: #16121cdd;
+  scrollbar-color: #72505c #151017;
+}
+aside button,
+#rows button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid #44353a87;
+}
+#rows button {
+  padding: 12px 16px;
+}
+#rows span {
+  float: right;
+  color: #94ddce;
+  font-size: 13px;
+}
+.search {
+  position: sticky;
+  top: 0;
+  padding: 0.8em;
+  background: #170f19;
+}
+.search input {
+  min-width: 0;
+}
+section,
+details {
+  padding: 1.2em;
+}
+section {
+  border-top: 2px solid #b2885d;
+}
+section label {
+  margin: 1.1em 0;
+}
+section input[type="range"],
+section select {
+  flex: 1;
+  min-width: 0;
+}
+.controls {
+  display: flex;
+  gap: 0.4em;
+  flex-wrap: wrap;
+}
+code {
+  display: block;
+  overflow-wrap: anywhere;
+  background: #0e0a12;
+  padding: 10px;
+  margin: 6px 0 10px;
+  font-size: 13px;
+  color: #b8d7ef;
+}
+#notice {
+  color: #ffd38b;
+}
+#detail p {
+  margin: 0.7em 0;
+}
+details {
+  background: #221a24;
+  margin-top: 1.7vh;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#rows:empty::before {
+  content: "Nenhum evento corresponde aos filtros.";
+}
+@media (max-width: 1000px) {
+  #grid {
+    grid-template-columns: 1fr 1fr;
+    height: auto;
+  }
+  aside {
+    grid-column: 1/-1;
+  }
+  aside button {
+    display: inline-block;
+    width: auto;
+  }
+  main,
+  section {
+    max-height: 70vh;
+  }
+  header,
+  #stats {
+    flex-wrap: wrap;
+  }
+}
+
+@media (min-width: 1001px) and (max-height: 950px) {
+  body {
+    font-size: clamp(12px, 1.68vh, 15px);
+    padding: 1.8vh 2.6vw;
+  }
+  section {
+    padding: 1.3vh;
+  }
+  section label {
+    margin: 0.65vh 0;
+  }
+  section button,
+  section input,
+  section select {
+    padding: 0.53vh 0.58vw;
+  }
+  section input[type="range"] {
+    padding: 0;
+  }
+  section code {
+    font-size: 1.55vh;
+    margin: 0.36vh 0;
+    padding: 0.59vh;
+  }
+  section small {
+    font-size: 1.5vh;
+  }
+  #detail p,
+  #notice {
+    margin: 0.42vh 0;
+  }
+  #detail h2 {
+    font-size: 2.6vh;
+  }
+  #grid {
+    height: 68vh;
+  }
+  details {
+    padding: 1.1vh;
+  }
+}

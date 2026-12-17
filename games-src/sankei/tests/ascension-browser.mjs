@@ -76,7 +76,7 @@ try {
     run.xp.level = 61;
     run.xp.current = 0;
   });
-  await p.locator("aside summary").click();
+  await p.locator("aside summary").filter({ hasText: "∞ Ascensão" }).click();
   await click("dev61");
   await p.waitForSelector(".gateway");
   assert.deepEqual(await state(), ["available", 0, 1, "level"]);

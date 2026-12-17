@@ -1,4 +1,16 @@
-# Inventário · The Crimson Awakening
+# Inventário · Hall of Legends
+
+| Recurso em `public/assets/` | Conteúdo | Reprodução |
+| --- | --- | --- |
+| `vfx/impacts.png` | 12 perfis × 8 fases, células de 64 × 64 | `npm run art:impacts` |
+| `vfx/death-a.png`, `vfx/death-b.png` e `vfx/death-boss.png` | 41 quadros de origem, cada um com máscara e nove fases de dispersão | `npm run art:impacts` |
+| `audio/audio-manifest.json` | 456 eventos públicos, com pastas para seis formas e sons compartilhados | `npm run audio:scan` |
+
+Os efeitos são gerados por código a partir das paletas e dos sprites do projeto. As sequências usam transparência. A [lista completa de caminhos e lacunas](AUDIO_ASSET_CATALOG.md) acompanha a geração. Os WAV de teste são tons temporários. A distribuição inicial mantém a síntese original. `audio-local/` fica fora do Git e da distribuição.
+
+---
+
+## Histórico · Inventário · The Crimson Awakening
 
 Há 107 saídas em `public/assets`. A capa `ui/crimson.webp` acompanha 53 arquivos para cada forma em `characters/{kimi,akane}`.
 

@@ -1,5 +1,11 @@
 # Próximas prioridades
 
+## Após Hall of Legends · 0.8.0
+
+- Validar o [ranking](RANKING_SETUP.md) em um projeto dedicado após autorização. Comparar dois navegadores, perda de conexão, recuperação do recibo e moderação. Definir retenção e rotina de revisão antes de abrir o serviço.
+- Receber e revisar os arquivos sonoros autorizados pelo proprietário. Comparar variantes e volumes no Studio e em jogo. Revisar o [catálogo](AUDIO_ASSET_CATALOG.md) antes de distribuir.
+- Repetir as medições em máquinas com GPU integrada e jornadas completas. Conferir a legibilidade de áreas perigosas em hordas com vários terrenos.
+
 ## Após The Crimson Awakening
 
 - Comparar partidas humanas com e sem bênçãos nas cinco dificuldades. Medir o efeito de guardar a ativação para hordas e chefes.

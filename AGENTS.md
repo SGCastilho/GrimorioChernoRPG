@@ -2,6 +2,11 @@
 
 ## Cherno Survivals · ciclo independente em games-src/sankei/
 
+- Habilidades novas exigem perfil de impacto, elemento, eventos e diretório individual no catálogo sonoro, alternativas quando faltar uma amostra e compatibilidade com Multiplicidade, estatísticas, ranking e Ascensão. Atualize o catálogo de regras por migration incremental e teste a coerência das duas formas.
+- Personagens exigem o kit artístico de Hinako, arte half-body 3:4, retrato 1:1, anime 2D com cel shading, ícones ilustrados isolados, sprites e animações individuais no padrão de Mo Feng e catálogo sonoro próprio.
+- Inimigos exigem sprite, animações, perfil de reação, categoria de impacto, morte animada, eventos sonoros e orçamento de efeitos. Preserve a resposta de morte de cada inimigo visível, salvo desativação pelo jogador. Veja o [padrão de morte](games-src/sankei/docs/ENEMY_DEATH_STANDARD.md).
+- Não misture o Supabase do ranking e o da Wiki. Áudio de teste privado pertence a `games-src/sankei/audio-local/`. Antes de distribuir confira licenças, manifesto, `npm run test:hall` e `npm run test:legends`.
+
 Siga o padrão de Mo Feng em toda habilidade nova. Anime o gesto físico da personagem com sprites, efeitos próprios e impactos sincronizados. Ao mudar de forma, preserve a composição da build, níveis, evoluções e ascensões. Registre as novas receitas na fonte de dados que alimenta automaticamente os indicadores de combinação nos dois sentidos. Formate todo inteiro relevante para o jogador com `numberBR` em pt-BR. Veja as [regras das manifestações](games-src/sankei/docs/CRIMSON_AWAKENING.md).
 
 Toda nova habilidade e todo novo equipamento devem definir explicitamente as melhorias elegíveis para a [Ascensão Ilimitada](games-src/sankei/docs/ASCENSION_SYSTEM.md). Antes de integrar um personagem, verifique efeitos reais, limites, prévias, evolução e testes de progressão após completar a build.

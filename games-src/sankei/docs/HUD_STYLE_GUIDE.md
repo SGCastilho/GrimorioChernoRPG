@@ -1,5 +1,9 @@
 # HUD de combate
 
+## Feedback de combate · 0.8.0
+
+Mantenha o tremor no campo de jogo, com a interface estável. Separe a confirmação de crítico da leitura da vida e dos avisos de perigo. Confira a sobreposição de impactos e mortes com o HUD expandido em 1280 × 720, 1366 × 768, 1920 × 1080 e 2560 × 1440. Teste também o perfil Reduzido e a opção de redução de flashes.
+
 ## Formas e decisões · 0.7.0
 
 Mude retrato, nomes, ícones e duração em conjunto. Na ficha expandida, teste números de sete dígitos e ascensões altas. Use `numberBR` na exibição de inteiros, por exemplo 1.000 e 1.234.567. As receitas devem mostrar o parceiro nos dois sentidos, inclusive quando uma passiva serve a várias habilidades. Confirme os estados ausente, adquirido, elegível, concluído e bloqueado.

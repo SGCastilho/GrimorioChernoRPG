@@ -233,6 +233,7 @@ export const priestessProfile = (g, i) => profile(g, i);
 export const spiritProfile = (g, i) => profile(g, i);
 export class Ascension {
   mode = "normal";
+  used = false;
   manual = 0;
   auto = 0;
   /** @type {Array<{i:number,key:string,id:string}>} */
@@ -411,10 +412,12 @@ export class Ascension {
     if (this.pending) {
       if (g.state !== "level" || !g.xp.queue) return false;
       this.mode = path.id;
+      if (path.id === "auto" || path.id === "manual") this.used = true;
       g.next();
     } else {
       if (g.state !== "play" || g.xp.queue) return false;
       this.mode = path.id;
+      if (path.id === "auto" || path.id === "manual") this.used = true;
     }
     return true;
   }

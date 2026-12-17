@@ -1,3 +1,4 @@
+import { Feedback } from "../impact/feedback";
 import { tiers } from "../data/difficulty";
 import { max } from "../data/skills";
 import { Spirits } from "../combat/spirits";
@@ -125,6 +126,8 @@ export class Run {
       (Math.min(130, force) *
         (e.boss ? 0.09 : e.elite ? (e.affixes.includes(1) ? 0.16 : 0.32) : 1)) /
       (1 + e.poise * 1.8);
+    const event = this.feedback.last;
+    if (event && event.id === e.id) event.knockback = move;
     e.x += (dx / d) * move;
     e.y += (dy / d) * move;
     e.poise = Math.min(4, e.poise + 1);
@@ -163,6 +166,8 @@ export class Run {
   hazards: Hazard[] = [];
   drops: Drop[] = [];
   magnet = 0;
+  feedback = new Feedback();
+  signal: (event: any) => void = () => {};
   emit = (sound: string) => {};
   constructor(
     public b = zero(catalog.length),
@@ -226,6 +231,8 @@ export class Run {
     return t;
   }
   hurt(dmg: number) {
+    if (this.inv > 0 && this.state === "play" && this.hp > 0)
+      this.feedback.defend(this, false);
     if (
       this.state === "revive" ||
       this.finished ||
@@ -244,6 +251,7 @@ export class Run {
     const remaining = this.storm?.block(this, damage) ?? damage;
     const absorbed = Math.min(this.shield, remaining);
     this.shield -= absorbed;
+    if (remaining === absorbed) this.feedback.defend(this, true);
     this.hp = Math.max(0, this.hp - (remaining - absorbed));
     if (this.storm) this.refresh();
     this.taken += before - this.hp;
@@ -282,8 +290,15 @@ export class Run {
     if (this.state === "play") this.next();
     return true;
   }
-  hit(e: Enemy, dmg: number, k: number, red = this.form > 0) {
-    if (e.hp <= 0) return;
+  hit(
+    e: Enemy,
+    dmg: number,
+    k: number,
+    red = this.form > 0,
+    angle?: number,
+    periodic?: boolean,
+  ) {
+    if (e.hp <= 0 || !(dmg > 0) || !Number.isFinite(dmg)) return;
     const crit = Math.random() < this.s.crit;
     const n = Math.max(
       1,
@@ -298,6 +313,7 @@ export class Run {
     this.damage[k] += actual;
     if (this.storm) this.storm.damage[k + (red ? 7 : 0)] += actual;
     e.hp -= n;
+    this.feedback.confirm(this, e, k, actual, crit, red, angle, periodic);
     e.flash = 0.09;
     this.fx.add(
       e,
@@ -322,7 +338,7 @@ export class Run {
       );
       this.accentAt = this.time + 0.085;
     }
-    this.fx.add(e, "spark", crit ? 44 : 28, 0.22);
+
     if (
       !this.storm &&
       !this.mo &&
@@ -362,7 +378,7 @@ export class Run {
                     Math.max(0.14, 1.1 - this.progress / 390)) /
                   Math.max(1, this.tier.spawn)),
       );
-    this.fx.add(e, "dust", e.size, 0.44, 0x96e6ff);
+
     this.emit(e.boss ? "boom" : "kill");
     this.drop(
       e,
@@ -401,7 +417,9 @@ export class Run {
       this.drop(e, 2);
   }
   area(p: Point, r: number, d: number, k: number) {
-    this.grid.visit(p.x, p.y, r, (e) => this.hit(e, d, k));
+    this.grid.visit(p.x, p.y, r, (e) =>
+      this.hit(e, d, k, undefined, Math.atan2(e.y - p.y, e.x - p.x)),
+    );
   }
   drop(p: Point, kind: number, value = 1) {
     if (this.drops.length > 520 && kind === 0) {
@@ -440,7 +458,7 @@ export class Run {
         continue;
       }
       this.drops.splice(i, 1);
-      this.emit("xp");
+      this.emit(d.kind === 4 ? "jade" : d.kind === 2 ? "heal" : "xp");
       switch (d.kind) {
         case 7:
           this.arc?.absorb(this, d.value);
@@ -702,6 +720,7 @@ export class Run {
       this.stop -= dt;
       return;
     }
+    this.feedback.advance(dt);
     this.frame++;
     this.time += dt;
     this.ttl -= dt;

@@ -1,3 +1,4 @@
+import { titles } from "../impact/profiles";
 import { rules, categories, weighted } from "../systems/ascension";
 import { lore, potion } from "../data/vaelan";
 import { chill } from "../combat/arcana";
@@ -25,6 +26,14 @@ ${g.storm ? `<br><input id="seconds" min="1" max="90" type="number" value="15"> 
     .addEventListener("change", (e) =>
       setSpeed(Number((e.target as HTMLSelectElement).value)),
     );
+  const impact = document.createElement("details");
+  impact.innerHTML = `<summary>Impactos e áudio</summary><select id="impactType"><option value="-1">Automático</option>${list(titles)}</select>
+  ${["Acertar", "Crítico", "Eliminar alvo", "Eliminar grupo", "Gerar elite", "Gerar chefe", "Formar horda", "Métricas", "Hit flash", "Tremida", "Recuo"].map((s, i) => btn("dev" + (110 + i), s)).join("")}
+  <div id="meters"></div><a target="_blank" href="./studio.html">Audio Studio</a> · <a target="_blank" href="./gallery.html#impact">Impactos</a>
+  <p>Ranking desabilitado no laboratório. Use npm run test:hall e test:legends para simular erros e duplicatas.</p>`;
+  aside.append(impact);
+  impact.querySelector("select")!.onchange = () =>
+    (g.feedback.alternate = Number(impact.querySelector("select")!.value));
   const lab = document.createElement("details");
   lab.innerHTML = `<summary>∞ Ascensão</summary><div>${["Completar build", "Abrir caminhos", "Eternidade", "Manual", "Destino", "+1", "+10", "+50", "+100", "+500", "Aplicar bônus", "Rara", "Banir bônus", "Evoluir arte", "Indicadores"].map((name, j) => btn("dev" + (60 + j), name)).join("")}</div><select id="modifier"></select><div id="metrics"></div>`;
   aside.append(lab);
@@ -66,6 +75,48 @@ ${g.storm ? `<br><input id="seconds" min="1" max="90" type="number" value="15"> 
     if (v === 50) return change("hero", 3);
     if (v === 28) return change("hero", 2);
     if (g.state !== "play") return;
+    if (v >= 110 && g.debug) {
+      if (v === 114 || v === 115) {
+        g.director.spawn(
+          g,
+          v === 114 ? m % 8 : Math.max(m, 8),
+          v === 114,
+          0,
+          160,
+        );
+        return;
+      }
+      if (v === 116) {
+        for (let j = 0; j < 100; j++)
+          g.director.spawn(g, j % 8, false, j * 2.4, 100 + j * 2);
+        return;
+      }
+      if (v === 117) {
+        const mix = (window as any).music.mix,
+          f = g.feedback;
+        impact.querySelector("#meters")!.textContent =
+          `${field.game.loop.actualFps.toFixed(1)} FPS · ${f.active.length} efeitos · ${f.particles}/${field.opt.fragments * 2} partículas · ${mix.voices.size} vozes · ${mix.buffers.size} buffers · ${f.reused} reutilizações`;
+        return;
+      }
+      if (v >= 118) {
+        const k = (["hitFlash", "hitShake", "recoil"] as const)[v - 118];
+        field.opt[k] = !field.opt[k];
+        return;
+      }
+      const targets =
+        v === 113
+          ? g.mobs.slice()
+          : [g.nearest(g) ?? g.director.spawn(g, m, false, 0, 165)];
+      const crit = g.s.crit;
+      try {
+        g.s.crit = v === 111 ? 1 : 0;
+        for (const target of targets)
+          g.hit(target, v >= 112 ? target.hp * 3 + 100 : 6, i < 6 ? i : 0);
+      } finally {
+        g.s.crit = crit;
+      }
+      return;
+    }
     if (v >= 80 && g.debug) {
       if (v === 80) return change("hero", 4);
       if (v === 81) g.revives++;

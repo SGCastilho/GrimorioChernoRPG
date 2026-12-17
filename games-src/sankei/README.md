@@ -1,4 +1,15 @@
-# Cherno Survivals 0.7.0 — The Crimson Awakening
+# Cherno Survivals 0.8.0 — Hall of Legends
+
+Abra Ranking para consultar o Salão dos Sobreviventes. Escolha a categoria antes de iniciar uma partida. Competitivo deixa as bênçãos inativas naquela jornada. A publicação do resultado depende da confirmação do jogador. A instalação sem [Supabase configurado](docs/RANKING_SETUP.md) continua local.
+
+Em Configurações, ajuste o [feedback de combate](docs/COMBAT_IMPACT_SYSTEM.md) e o mixer. Para ouvir seus arquivos, siga o [guia de áudio](docs/AUDIO_CUSTOMIZATION_GUIDE.md). Execute `npm run dev` e abra `/studio.html` ou `/gallery.html#impact`. Para sons privados use `npm run dev:local`. O Studio é exclusivo do desenvolvimento.
+
+- `npm run test:hall` testa as migrations e a função de banco com PostgreSQL local.
+- `npm run test:legends` testa ranking com transporte isolado, áudio, quatro resoluções e hordas. Use `SANKEI_SCREENSHOTS` e `SANKEI_BROWSER_PATH` conforme o [relatório](docs/TEST_REPORT.md).
+- `npm run audio:scan`, `npm run audio:validate` e `npm run audio:watch` gerenciam o catálogo público.
+- `npm run art:impacts` recalcula o atlas e as máscaras de desintegração.
+
+## The Crimson Awakening · 0.7.0
 
 Escolha Kimi e pressione Espaço com a barra cheia para despertar Akane por 15 s. Alterne a prévia na seleção. Consulte [as duas formas e as receitas](docs/CRIMSON_AWAKENING.md), o [balanceamento](docs/BALANCING.md) e os [testes](docs/TEST_REPORT.md). Sankei — Blood Moon permanece como ambientação inicial.
 

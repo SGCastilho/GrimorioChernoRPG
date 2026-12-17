@@ -7,6 +7,7 @@ export function isPublicFile(relative) {
     !part || part.startsWith('.') || /[. ]$/.test(part))) return false;
   if (publicRootFiles.includes(relative)) return true;
   return /^(?:admin\/index\.html|wiki\/(?:index\.html|gestao\.html|atlas\.svg|css\/[\w-]+\.css|js\/[\w-]+\.js))$/.test(relative)
+    || /^games\/sankei\/assets\/audio\/(?:audio-manifest\.json|[a-z0-9-]+(?:\/[a-z0-9-]+)+\.(?:ogg|mp3|wav))$/.test(relative)
     || /^games\/sankei\/(?:index\.html|assets\/[\w./-]+\.(?:js|css|png|webp|jpe?g|svg|woff2?)|licenses\/[\w-]+\.txt)$/i.test(relative)
     || /^(?:js|data)\/.+\.js$/.test(relative)
     || /^css\/.+\.css$/.test(relative)

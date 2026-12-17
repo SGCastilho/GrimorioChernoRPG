@@ -1,3 +1,5 @@
+import { mixDefault } from "../audio/mixer";
+import { presets } from "../impact/profiles";
 import { achievements, catalog } from "../data/meta";
 export const zero = (n: number): number[] => Array(n).fill(0);
 import { roster } from "../entities/character";
@@ -63,6 +65,8 @@ export const fresh = () => ({
   elites: 0,
   forms: 0,
   options: {
+    ...mixDefault,
+    ...presets[1],
     master: 70,
     music: 50,
     sound: 70,

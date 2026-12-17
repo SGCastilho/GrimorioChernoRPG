@@ -1,3 +1,4 @@
+import { resultHall } from "../hall/panel";
 import { ascGoals } from "../data/meta";
 import { gateway, ascCards, ascLog } from "./ascension";
 import { label, itemName } from "../systems/ascension";
@@ -213,7 +214,7 @@ export function log(page: string, s: Save, group = 0) {
         .join("");
   } else {
     title = "Créditos";
-    content = `<article class="center">${crest}<h3>Cherno Survivals</h3><small>Sankei — Blood Moon · The Crimson Awakening · 0.7.0</small><p>Universo e personagem da campanha de RPG Sankei.</p><p>Desenvolvimento, direção de arte e áudio procedural com Codex.<br>Ilustrações e sprites originais gerados com OpenAI Image Generation.</p><p>Phaser · Vite · Lucide · Cinzel · Spectral · Alegreya Sans</p><p>Hinako foi adaptada da ficha visual fornecida pelo criador de Sankei. Os encontros desta jornada não estabelecem o cânone da campanha.</p></article>`;
+    content = `<article class="center">${crest}<h3>Cherno Survivals</h3><small>Sankei — Blood Moon · Hall of Legends · 0.8.0</small><p>Universo e personagem da campanha de RPG Sankei.</p><p>Desenvolvimento, direção de arte e áudio procedural com Codex.<br>Ilustrações e sprites originais gerados com OpenAI Image Generation.</p><p>Phaser · Vite · Lucide · Cinzel · Spectral · Alegreya Sans</p><p>Hinako foi adaptada da ficha visual fornecida pelo criador de Sankei. Os encontros desta jornada não estabelecem o cânone da campanha.</p></article>`;
   }
   return panel(title, content);
 }
@@ -221,15 +222,41 @@ export function creature(i: number, hidden = false) {
   return `<img class="monster ${hidden ? "hidden" : ""}" alt="" src="./assets/${i >= 8 ? "bosses/boss-" + (i - 8) * 3 : "enemies/" + (i < 4 ? "a" : "b") + "-" + (i % 4) * 4}.png">`;
 }
 export function options(s: Save) {
-  const labels = {
+  const effects = {
+    hitFlash: "Flash no inimigo",
+    hitShake: "Tremida individual",
+    recoil: "Recuo visual",
+    hitFX: "Impactos animados",
+    dissolve: "Desintegração",
+    force: "Intensidade do impacto",
+    cameraForce: "Tremor da câmera",
+    fragments: "Partículas de morte",
+    fxLimit: "Limite de impactos",
+    flash: "Permitir flashes",
+    shake: "Ativar tremor de tela",
+  };
+  const mixer = {
+    ui: "Interface",
+    skills: "Habilidades",
+    hits: "Impactos",
+    enemies: "Inimigos",
+    ambient: "Ambiente",
+    ultimates: "Ultimates",
+    events: "Eventos especiais",
+    muteBlur: "Silenciar fora de foco",
     master: "Volume geral",
     music: "Música",
     sound: "Efeitos sonoros",
+  };
+  const labels = {
+    ...effects,
+    ...mixer,
+
     quality: "Qualidade gráfica",
     density: "Partículas",
-    shake: "Tremor de tela",
+
     numbers: "Números de dano",
-    flash: "Flashes de impacto",
+
     intensity: "Intensidade das habilidades",
     opacity: "Opacidade dos efeitos",
     fps: "Exibir FPS",
@@ -242,16 +269,22 @@ export function options(s: Save) {
     hudKey: "Alternar HUD",
     ascNotices: "Avisos de ascensão automática",
   };
-  return panel(
-    "Configurações",
-    `<div class="grid options">${Object.entries(s.options)
+  const controls = (names: string[]) =>
+    Object.entries(s.options)
+      .filter(([k]) => names.includes(k))
       .map(
         ([k, v]) =>
           `<label>${labels[k as keyof typeof labels]}${["quality", "hudMode", "hudKey"].includes(k) ? `<select data-k="${k}">${(k === "hudMode" ? hudModes : k === "hudKey" ? keys : ["Baixo", "Médio", "Alto", "Ultra"]).map((n, i) => `<option value="${i}" ${i === v ? "selected" : ""}>${n}</option>`).join("")}</select>` : `<input data-k="${k}" type="${typeof v === "boolean" ? "checkbox" : "range"}" min="${k === "hudOpacity" ? 25 : k === "hudScale" ? 75 : k === "opacity" ? 20 : 0}" max="${k === "hudScale" ? 125 : 100}" value="${v}" ${v === true ? "checked" : ""}>${k === "hudScale" || k === "hudOpacity" ? `<span>${v}%</span>` : ""}`}</label>`,
       )
-      .join(
-        "",
-      )}${btn("full", "Tela cheia", "Maximize")}</div><div class="line">${btn("export", "Exportar save", "Download")}${btn("import", "Importar save", "Upload")}${btn("reset", "Redefinir progresso", "RotateCcw")}</div><input type="file" accept=".json" hidden>`,
+      .join("");
+  return panel(
+    "Configurações",
+    `<div class="mixer-title"><h3>Feedback de Combate</h3>${["Reduzido", "Equilibrado", "Cinematográfico"].map((n, i) => btn("preset" + i, n)).join("")}</div>
+  <div class="grid options">${controls(Object.keys(effects))}</div>
+  <div class="mixer-title"><h3>Mixer de áudio</h3>${btn("audioDefaults", "Restaurar volumes")}</div>
+  <div class="grid options">${controls(Object.keys(mixer))}</div>
+  <div class="mixer-title"><h3>Jogo e interface</h3></div>
+  <div class="grid options">${controls(Object.keys(labels).filter((k) => !(k in effects) && !(k in mixer)))}${btn("alias", "Apelido do ranking")} ${btn("full", "Tela cheia", "Maximize")}</div><div class="line">${btn("export", "Exportar save", "Download")}${btn("import", "Importar save", "Upload")}${btn("reset", "Redefinir progresso", "RotateCcw")}</div><input type="file" accept=".json" hidden>`,
   );
 }
 export function cards(g: Run, banning = false, target = -1) {
@@ -317,7 +350,7 @@ export function result(g: Run) {
     g.state === "win" ? "Santuário purificado" : "Jornada interrompida",
     `<div class="center">${identity(g.hero)}${g.storm ? `<p>Kimi · ${numberBR(g.storm.damage.slice(0, 7).reduce((a: number, b: number) => a + b, 0))} de dano &nbsp; ◆ &nbsp; Akane · ${numberBR(g.storm.damage.slice(7).reduce((a: number, b: number) => a + b, 0))} de dano<br>${g.forms} despertares · ${clock(g.storm.seconds)} como Akane · ${g.storm.kills} abates</p>` : ""}<small> ${g.tier.name} · ${g.mode} · ${g.debug ? "Teste sem registro" : g.state === "win" ? "Vitória" : "Derrota"}</small><h3>${clock(g.time)} &nbsp; · &nbsp; Nível ${g.xp.level}</h3><p>${g.kills} abates &nbsp; ◆ &nbsp; ${g.bosses} chefes &nbsp; ◆ &nbsp; ${numberBR(Math.floor(g.xp.total))} EXP &nbsp; ◆ &nbsp; ${numberBR(g.damage.reduce((a, b) => a + b, 0))} de dano · ${numberBR(Math.round(g.damage.reduce((a, b) => a + b, 0) / Math.max(g.time, 1)))} DPS &nbsp; ◆ &nbsp; ${g.debug ? "Laboratório" : jade(g.jade)}</p>${g.debug ? "" : `<p>Jornada ${g.jade - g.prizeJade} (base ${g.base} × ${numberBR(g.tier.jade)} + ${g.victory} de vitória, Prosperidade +${g.s.prosperity}% e fator ${g.turbo ? "50" : "100"}%) · Conquistas +${g.prizeJade} = &nbsp; ${jade(g.jade)}</p>`}
  ${g.state === "win" && !g.debug ? '<p class="gold">◆ Selo de conclusão · ' + g.tier.name + "</p>" : ""}${g.records.length ? "<p>Recordes · " + g.records.join(", ") + "</p>" : ""}${g.awards.length ? '<p class="gold">Conquistas · ' + g.awards.map((i) => achievements[i]).join(" • ") + "</p>" : ""}
- ${btn("start", "Nova partida", "RotateCcw", "primary")} ${btn("home", "Menu principal", "House")}</div><div class="grid">${build(g)}</div>`,
+ ${resultHall(g)} ${btn("start", "Nova partida", "RotateCcw", "primary")} ${btn("home", "Menu principal", "House")}</div><div class="grid">${build(g)}</div>`,
     g.state,
   );
 }

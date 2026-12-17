@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <title>Cherno Audio Studio</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="./src/audio/studio.css" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <small>CHERNO SURVIVALS &nbsp; / &nbsp; LABORATÓRIO</small>
+        <h1>Cherno Audio Studio</h1>
+      </div>
+      <a href="gallery.html#impact">Galeria de impactos ↗</a
+      ><button id="refresh">Atualizar catálogo</button
+      ><button id="download">Exportar ausentes</button>
+    </header>
+    <div id="stats"></div>
+    <div id="grid">
+      <aside id="categories"></aside>
+      <main>
+        <div class="search">
+          <input
+            id="search"
+            type="search"
+            placeholder="Buscar arte, evento ou caminho"
+            aria-label="Pesquisa"
+          /><label
+            ><input type="checkbox" id="missing" /> Sem arquivo próprio</label
+          >
+        </div>
+        <div id="rows"></div>
+      </main>
+      <section>
+        <div id="detail"></div>
+        <label
+          >Variante
+          <select id="variant"></select
+        ></label>
+        <div class="controls">
+          <button id="play">▶ Ouvir</button><button id="pause">Pausar</button
+          ><button id="stop">Parar</button><button id="random">Aleatória</button
+          ><button id="combo">Conjurar + acertar</button>
+        </div>
+        <label
+          >Volume <input type="range" value="65" id="volume" /><output
+            >65%</output
+          ></label
+        >
+        <label
+          >Pitch
+          <input
+            type="range"
+            min=".5"
+            max="2"
+            step=".05"
+            value="1"
+            id="pitch"
+          /><output>1×</output></label
+        >
+        <label><input type="checkbox" id="loop" /> Repetir áudio</label>
+        <button id="copy">Copiar caminho</button>
+        <button id="export">Exportar prévia</button>
+        <p role="status" id="notice"></p>
+      </section>
+    </div>
+    <details id="diagnosis">
+      <summary>Diagnóstico de arquivos</summary>
+      <pre></pre>
+    </details>
+    <script type="module" src="./src/audio/studio.js"></script>
+  </body>
+</html>

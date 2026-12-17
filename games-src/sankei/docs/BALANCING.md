@@ -1,4 +1,19 @@
-# Balanceamento · Cherno Survivals 0.7.0
+# Balanceamento · Cherno Survivals 0.8.0
+
+Não há alteração intencional de vida, resistência, dano, recompensas, progressão ou dificuldade dos inimigos. O limite de efeitos afeta a apresentação. A dispersão ocupa uma cópia visual e não prolonga a colisão. A categoria Livre mantém a loja. Competitivo suprime as bênçãos da conta, inclusive a ressurreição comprada, até o fim da jornada.
+
+A temporada `sankei-1` calcula a pontuação no servidor e usa a mesma expressão para a prévia local.
+
+```text
+piso((2 × duração_em_ms + dano_efetivo) / 1000)
++ eliminações + 25 × elites + 500 × chefes + 50000 × vitória
+```
+
+Vitória vale 1 ou 0. O arredondamento ocorre depois da soma das parcelas de tempo e dano. Os filtros permitem comparar jornadas do mesmo modo e dificuldade. Consulte [validação, desempate e revisão](RANKING_SECURITY.md) e [medições](TEST_REPORT.md).
+
+---
+
+## Histórico · Balanceamento · Cherno Survivals 0.7.0
 
 Veja [valores por forma e conversões](CRIMSON_AWAKENING.md#atributos-e-talentos). A janela de 15 s exige uma escolha do jogador. A cura única é de 15% da vida máxima. A resistência combinada fica em até 65%. Os modificadores de frequência aceleram a recarga. O impulso de Duas Consciências dura 3 s. Permanecem as cinco dificuldades, o Turbo e a economia de jade.
 

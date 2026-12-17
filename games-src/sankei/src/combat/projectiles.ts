@@ -59,8 +59,8 @@ export class Shots {
         g.grid.visit(b.x, b.y, b.r, (e) => {
           if (b.life <= 0 || b.hit.has(e.id)) return;
           b.hit.add(e.id);
-          g.hit(e, b.dmg, b.k === 6 ? 0 : b.k);
-          if (!g.fox&&b.k === 0 && g.evolved[0]) {
+          g.hit(e, b.dmg, b.k === 6 ? 0 : b.k, undefined, b.a);
+          if (!g.fox && b.k === 0 && g.evolved[0]) {
             const t = g.nearest(b, e);
             if (t) this.fire(b, 0, 540, 6, b.dmg * 0.65, 10, 0, 0.75, t);
           }

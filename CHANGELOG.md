@@ -1,3 +1,10 @@
+## Cherno Survivals 0.8.0 — Hall of Legends
+
+- O Salão dos Sobreviventes oferece registro opcional por apelido, filtros, rankings Livre e Competitivo e consulta de builds. A [infraestrutura Supabase](games-src/sankei/docs/RANKING_SETUP.md) aguarda configuração externa.
+- O combate passa a mostrar impacto por elemento e desintegração dos inimigos, com controles de acessibilidade.
+- O [Cherno Audio Studio](games-src/sankei/docs/AUDIO_CUSTOMIZATION_GUIDE.md) aceita músicas, efeitos e variantes por diretório. A distribuição inclui somente os arquivos de áudio aprovados pelo scanner na árvore pública.
+- O jogo mantém o caminho, perfil 8, loja, personagens e regras das jornadas locais.
+
 ## Cherno Survivals 0.7.0 — The Crimson Awakening
 
 - A nova capa e o logotipo apresentam Cherno Survivals. A rota de Sankei, a chave de armazenamento e as versões do compêndio permanecem as mesmas.

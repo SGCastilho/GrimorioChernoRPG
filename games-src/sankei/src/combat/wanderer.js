@@ -141,6 +141,7 @@ export class Wanderer {
     });
   }
   cut(g, j) {
+    g.signal({ h: "mo_feng", i: 0, ev: j.ev, event: "swing" });
     const fin = j.ev && j.n === 2,
       r = j.range * (fin ? 1.38 : 1);
     const a = j.a;
@@ -167,6 +168,8 @@ export class Wanderer {
     if (fin) this.launch(g, j, j.t, a);
   }
   launch(g, j, target, a) {
+    if (j.i !== 0)
+      g.signal({ h: "mo_feng", i: j.i, ev: j.ev, event: "release" });
     if (this.bolts.length >= 192) return;
     const b = this.pool.pop() ?? { hit: new Set(), trail: [] };
     b.hit.clear();
@@ -226,7 +229,7 @@ export class Wanderer {
     g.grid.visit(b.x, b.y, b.r, (e) => {
       if (ended || b.hit.has(e.id)) return;
       b.hit.add(e.id);
-      g.hit(e, b.damage, b.i);
+      g.hit(e, b.damage, b.i, undefined, b.a);
       this.effect("hit" + b.i, e, b.ev ? 91 : 52, 0.27, b.i === 0 ? b.a : 0);
       if (b.i === 0) return;
       if (b.i === 3 && b.bounces > 0) {
@@ -265,6 +268,8 @@ export class Wanderer {
     const t = closest(g, g, c.range);
     if (t) c.a = steer(c.a, direction(g, t), 2.65 * dt);
     while (c.next < c.end - 1e-7 && c.elapsed + 1e-7 >= c.next) {
+      if (!c.next)
+        g.signal({ h: "mo_feng", i: 2, ev: g.evolved[2], event: "release" });
       c.next += c.p.interval;
       this.pulses++;
       let hits = 0;

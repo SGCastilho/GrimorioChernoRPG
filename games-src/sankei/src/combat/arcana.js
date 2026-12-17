@@ -143,7 +143,7 @@ export class Arcana {
         echo,
       });
   }
-  damage(g, e, i, base, echo = false) {
+  damage(g, e, i, base, echo = false, angle = undefined, tick = undefined) {
     if (e.hp <= 0) return;
     const now = g.time,
       element = elements[i],
@@ -165,7 +165,14 @@ export class Arcana {
       (e.sealed > now ? e.vulnerability : 0) +
       0.05 * (ink ? this.stacks[4] : element === "Fogo" ? this.stacks[0] : 0);
     const before = g.damage[i];
-    g.hit(e, base * g.s.damage * mult * (echo ? 0.5 : 1), i);
+    g.hit(
+      e,
+      base * g.s.damage * mult * (echo ? 0.5 : 1),
+      i,
+      undefined,
+      angle,
+      tick,
+    );
     if (echo) this.extraDamage += g.damage[i] - before;
   }
   activate(g) {
@@ -278,6 +285,7 @@ export class Arcana {
     }
   }
   execute(g, { i, p, r, ev, angle, spot, extra, mirrored }) {
+    g.signal({ h: "vaelan", i, ev, event: "release" });
     const hit = (e) => this.damage(g, e, i, p.damage, extra);
     const zone = (kind, limit, duration, interval, opts = {}) =>
       this.terrain.add({
@@ -382,8 +390,10 @@ export class Arcana {
   pulse(g, z) {
     const { kind, p, r, i, extra, ev } = z;
     const impact = (e, damage) => {
-      this.damage(g, e, i, damage, extra);
-      if (z.mirrored && e.hp > 0) this.damage(g, e, i, damage, true);
+      const angle = Math.atan2(e.y - z.y, e.x - z.x);
+      this.damage(g, e, i, damage, extra, angle, true);
+      if (z.mirrored && e.hp > 0)
+        this.damage(g, e, i, damage, true, angle, true);
     };
     let eruption;
     g.grid.visit(z.x, z.y, r, (e) => {
@@ -452,7 +462,7 @@ export class Arcana {
       g.grid.visit(b.x, b.y, b.r, (e) => {
         if (b.hit.size >= b.p.pierce || b.hit.has(e)) return;
         b.hit.add(e);
-        this.damage(g, e, 0, b.p.damage, b.extra);
+        this.damage(g, e, 0, b.p.damage, b.extra, b.angle);
         this.mark("ember", e, 40, 0.28);
         if (e.hp > 0) {
           // Cada origem renova somente a própria queimadura no mesmo alvo.
@@ -479,7 +489,7 @@ export class Arcana {
         }
         if (g.time >= b.next) {
           b.next++;
-          this.damage(g, e, 0, b.damage, key === "echo");
+          this.damage(g, e, 0, b.damage, key === "echo", undefined, true);
         }
       }
       if (!burn.primary && !burn.echo) this.burns.delete(e);

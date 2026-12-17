@@ -108,6 +108,7 @@ export const menu = [
   ["book", "Grimório", "BookOpen"],
   ["awards", "Conquistas", "Trophy"],
   ["settings", "Configurações", "Settings"],
+  ["board", "Ranking", "Trophy"],
   ["credits", "Créditos", "ScrollText"],
 ];
 export const round = (a: string, n: string, t: string) =>

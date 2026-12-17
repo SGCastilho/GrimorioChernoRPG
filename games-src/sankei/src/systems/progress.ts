@@ -1,3 +1,4 @@
+import { score } from "../hall/client";
 import { cost, catalog } from "../data/meta";
 import { entry, type Save } from "../storage/save";
 import { recordKey, tiers } from "../data/difficulty";
@@ -203,14 +204,14 @@ export function settle(
   r.damage = Math.max(r.damage, damage);
   r.score = Math.max(
     r.score,
-    Math.floor(
-      g.time * 2 +
-        g.kills +
-        g.elites * 25 +
-        g.bosses * 500 +
-        damage / 1000 +
-        50000 * +win,
-    ),
+    score({
+      ms: Math.floor(g.time * 1000),
+      kills: g.kills,
+      elites: g.elites,
+      bosses: g.bosses,
+      damage,
+      victory: win,
+    }),
   );
   if (r.score > previousScore) r.scoreWithAscension = Number(g.asc.total > 0);
   if (!g.turbo) {

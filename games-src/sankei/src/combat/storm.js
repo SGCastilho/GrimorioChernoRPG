@@ -97,9 +97,9 @@ export class Storm {
     g.emit(red ? "awakenRed" : "awakenBlue");
     g.impact = 0.2;
   }
-  hit(g, p, e, scale = 1, push = 0) {
+  hit(g, p, e, scale = 1, push = 0, angle = undefined) {
     if (e.hp <= 0) return;
-    g.hit(e, p.damage * scale, p.i, p.red);
+    g.hit(e, p.damage * scale, p.i, p.red, angle);
     if (push) g.push(e, push);
     if (g.time >= this.lastHit) {
       this.lastHit = g.time + 0.035;
@@ -108,13 +108,13 @@ export class Storm {
     }
   }
   radial(g, p, o, r, scale = 1, push = 0) {
-    g.grid.visit(o.x, o.y, r, (e) => this.hit(g, p, e, scale, push));
+    g.grid.visit(o.x, o.y, r, (e) => this.hit(g, p, e, scale, push, dir(o, e)));
   }
   arc(g, p, a, r, angle, scale = 1) {
     const threshold = Math.cos(angle / 2);
     g.grid.visit(g.x, g.y, r, (e) => {
       if (Math.cos(dir(g, e) - a) >= threshold || dist(g, e) < e.r)
-        this.hit(g, p, e, scale, p.push);
+        this.hit(g, p, e, scale, p.push, a);
     });
   }
   gesture(g, p, a = 0, variant = 0) {
@@ -172,6 +172,7 @@ export class Storm {
               if (this.pose?.index === slot(i, p))
                 this.pose.t = Math.max(0.1, this.pose.t);
             }
+            g.signal({ h: "akane", i, ev: p.ev, event: "swing" });
             const r = p.radius * (last ? 1.55 : 1);
             this.visual(p, "slash", g, r, b, 0.21, { variant: n % 3 });
             this.arc(g, p, b, r, p.angle, last ? 1.6 : 1);
@@ -179,6 +180,7 @@ export class Storm {
           });
       } else
         this.schedule(0.11, () => {
+          g.signal({ h: "kimi", i, ev: p.ev, event: "release" });
           for (let n = 0; n < p.count; n++)
             this.bolts.push({
               x: g.x,
@@ -203,6 +205,7 @@ export class Storm {
             this.gesture(g, p, a, n % 2);
             this.schedule(0.15, () => {
               const r = p.radius * (p.ev ? 1 + n * 0.05 : 1);
+              g.signal({ h: "akane", i: 2, ev: p.ev, event: "swing" });
               this.visual(p, "quake", g, r, n * 0.83, 0.35);
               this.radial(g, p, g, r, 1, p.push);
               g.emit("quake");
@@ -255,6 +258,19 @@ export class Storm {
           this.hit(g, p, target);
           if (p.ev) this.radial(g, p, end, p.radius, 0.28);
         }
+        if (first)
+          g.signal({
+            h: p.red ? "akane" : "kimi",
+            i: 1,
+            ev: p.ev,
+            event: p.red ? "swing" : "release",
+          });
+        g.signal({
+          h: p.red ? "akane" : "kimi",
+          i: 1,
+          ev: p.ev,
+          event: "chain",
+        });
         if (seen.size < p.links) this.chain(g, p, end, seen);
       },
       true,
@@ -268,6 +284,8 @@ export class Storm {
     this.schedule(
       0.18,
       () => {
+        if (p.i === 2)
+          g.signal({ h: "kimi", i: 2, ev: p.ev, event: "release" });
         this.visual(p, "bolt", o, p.radius, 0, 0.31);
         this.radial(g, p, o, p.radius);
         g.emit("thunder");
@@ -288,6 +306,12 @@ export class Storm {
     if (!this.guard) return d;
     const p = this.sheet(g, 4);
     this.visual(p, "hit", g, 88, 0.4);
+    g.signal({
+      h: p.red ? "akane" : "kimi",
+      i: 4,
+      ev: p.ev,
+      event: !p.red && this.guard.hp <= d ? "shield-break" : "shield-hit",
+    });
     if (!p.red) {
       const used = Math.min(d, this.guard.hp);
       this.guard.hp -= used;
@@ -430,7 +454,7 @@ export class Storm {
       g.grid.visit(b.x, b.y, p.radius, (e) => {
         if (b.seen.size > p.pierce || b.seen.has(e)) return;
         b.seen.add(e);
-        this.hit(g, p, e);
+        this.hit(g, p, e, 1, 0, b.a);
         if (p.ev) this.radial(g, p, e, 58, 0.3);
       });
       return b.left > 0 && b.age < 3 && b.seen.size <= p.pierce;

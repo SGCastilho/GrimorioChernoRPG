@@ -1,3 +1,9 @@
+import { presets } from "./impact/profiles";
+import { slug } from "./audio/catalog";
+import { begin, complete, record } from "./hall/client";
+import { openName, openBoard, receipt } from "./hall/panel";
+import { recordKey } from "./data/difficulty";
+let competitive = false;
 import { switcher } from "./ui/ascension";
 import { badge, innate, identity } from "./ui/collection";
 import { assimilation } from "./ui/inscriptions";
@@ -64,6 +70,8 @@ function toast(msg: string) {
 }
 function persist() {
   music.opt = field.opt = save.options;
+  music.mix.sync();
+  g?.feedback.configure(save.options);
   if (!dev && !write(save))
     toast("Armazenamento indisponível. Exporte o progresso.");
 }
@@ -77,6 +85,23 @@ function show(p: string) {
     target = -1;
   }
   clearTimeout(ritualTimer);
+  if (p === "play" || p === "home" || p === "end" || !g) {
+    const ctx =
+      p === "play"
+        ? g?.boss
+          ? "bosses"
+          : "stages/sankei"
+        : p === "end"
+          ? g?.state === "win"
+            ? "victory"
+            : "defeat"
+          : p === "shrine"
+            ? "sanctuary"
+            : ["hero", "map", "difficulty", "details"].includes(p)
+              ? "character-selection"
+              : "main-menu";
+    music.mix.scene(ctx, p !== "play");
+  } else music.mix.scene(music.mix.context, true);
   page = p;
   main.className = p;
   document.body.classList.toggle(
@@ -88,6 +113,8 @@ function show(p: string) {
   let html = "";
   if (g && p === "end") aside.hidden = true;
   if (p === "home") {
+    music.mix.reset();
+    music.run = undefined;
     g = field.g = undefined;
     document.body.classList.remove("playing");
     music.track = 0;
@@ -95,7 +122,7 @@ function show(p: string) {
     aside.hidden = true;
     html = `${petals(Math.floor(save.options.density * 0.42))}<div class="tools">${round("mute", music.muted ? "VolumeX" : "Volume2", "Alternar áudio")}${round("full", document.fullscreenElement ? "Minimize" : "Maximize", "Tela cheia")}</div>
  <div class="title">${logo}<nav>${menu.map(([a, t, n], i) => btn(a, t, n, i === selected ? "active" : "")).join("")}</nav></div>
- <footer><span>v0.7.0 · The Crimson Awakening</span><span><kbd>↑</kbd><kbd>↓</kbd> Navegar &nbsp;&nbsp; <kbd>Enter</kbd> Selecionar</span></footer>`;
+ <footer><span>v0.8.0 · Hall of Legends</span><span><kbd>↑</kbd><kbd>↓</kbd> Navegar &nbsp;&nbsp; <kbd>Enter</kbd> Selecionar</span></footer>`;
   } else if (p === "hero") html = hero(save, fighter, previewRed);
   else if (p === "records") html = records(save, filter);
   else if (p === "secret") html = secret(locked);
@@ -104,7 +131,7 @@ function show(p: string) {
     music.play("unlock");
     ritualTimer = window.setTimeout(() => show("hero"), 4700);
   } else if (p === "difficulty" || p === "details")
-    html = difficulty(save, fighter, rank, p === "details", turbo);
+    html = difficulty(save, fighter, rank, p === "details", turbo, competitive);
   else if (p === "map") html = map(save, fighter);
   else if (p === "settings") html = options(save);
   else if (p === "pause")
@@ -157,6 +184,7 @@ function show(p: string) {
   } else if (p === "end") html = result(g!);
   else if (p !== "play") html = log(p, save, group);
   main.innerHTML = markup(html);
+  if (p === "end" && g) receipt(g);
   // Only format visible integers. Leave dates, fractional values, IDs and controls intact.
   const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
@@ -203,7 +231,21 @@ function end(reason: "end" | "leave" | "restart" = "end") {
   if (!g) return;
   g.arc?.clear();
   g.mo?.clear();
+  const previous =
+    save.records[recordKey(g.hero.id, g.tier.id, undefined, g.turbo)]?.score ??
+    0;
   settle(save, g, reason);
+  music.mix.reset();
+  if (reason === "end") {
+    complete(g, previous);
+    if (g.awards.length) music.play("achievement");
+    if (g.state === "loss")
+      music.mix.play(
+        "characters/" +
+          slug(g.aspect === g.hero ? g.hero.id : "akane") +
+          "/death/death",
+      );
+  }
   if (!g.debug) persist();
 }
 async function start() {
@@ -229,12 +271,18 @@ async function start() {
   g?.arc?.clear();
   g?.mo?.clear();
   g = field.g = new Run(
-    save.bless.slice(),
+    competitive ? save.bless.map(() => 0) : save.bless.slice(),
     dev,
     roster[fighter],
     tiers[rank],
     turbo,
   );
+  g.feedback.configure(save.options);
+  begin(g, competitive);
+  music.mix.reset();
+  music.run = g;
+  const owner = g;
+  g.signal = (event) => music.mix.cue(owner, event);
   g.emit = music.play;
   field.opt = save.options;
   field.last = "0,0";
@@ -244,7 +292,7 @@ async function start() {
   updateHUD(g, 0);
   if (dev) {
     const current = g;
-    Object.assign(window, { run: g, field });
+    Object.assign(window, { run: g, field, music });
     const { dev: setup } = await import("./ui/debug");
     if (g !== current) return;
     setup(
@@ -300,7 +348,41 @@ function back() {
 function act(a: string) {
   if (page === "play" && g?.state !== "play") return;
   music.start();
-  music.play("ok");
+  music.play(
+    a === "back"
+      ? "cancel"
+      : ["take", "revive", "start", "yes"].includes(a)
+        ? "confirm"
+        : "ok",
+  );
+  if (a.startsWith("preset") && page === "settings") {
+    const idx = Number(a.slice(6));
+    Object.assign(save.options, presets[idx], {
+      shake: idx !== 0,
+      flash: idx !== 0,
+    });
+    persist();
+    return show(page);
+  }
+  if (a === "audioDefaults" && page === "settings") {
+    const defaults = fresh().options;
+    for (const k of [
+      "master",
+      "music",
+      "sound",
+      "skills",
+      "ui",
+      "ambient",
+      "events",
+      "hits",
+      "enemies",
+      "ultimates",
+      "muteBlur",
+    ] as const)
+      Object.assign(save.options, { [k]: defaults[k] });
+    persist();
+    return show(page);
+  }
   if (g?.state === "revive" && page !== "revive") return;
   if (page === "revive") {
     if (a === "revive" && g?.revive()) show(g.state);
@@ -311,8 +393,19 @@ function act(a: string) {
     show("hero");
     return;
   }
+  if (a === "board") return openBoard(save, record(g)?.config.category);
+  if (a === "register" || a === "alias")
+    return void openName(a === "register" ? g : undefined, () => {
+      music.play("ranking");
+      toast(a === "alias" ? "Apelido atualizado" : "Envio confirmado");
+    });
+  if (a === "competition" && page === "difficulty") {
+    competitive = !competitive;
+    return show(page);
+  }
   if (a === "mute") {
     music.muted = !music.muted;
+    music.mix.sync();
     show("home");
   } else if (a === "full") {
     if (!document.fullscreenEnabled)
@@ -505,6 +598,7 @@ main.oninput = (e) => {
   persist();
 };
 window.addEventListener("keydown", (e) => {
+  if (document.querySelector(".hall[open]")) return;
   if (page === "revive" || page === "chest") {
     if (["Space", "Enter", "Digit1", "Numpad1"].includes(e.code)) {
       e.preventDefault();
@@ -646,6 +740,10 @@ field.tick = (ms) => {
     g.step(1 / 60, x, y);
     elapsed -= 1000 / 60;
   }
+  if (!g.finished) {
+    music.mix.scene(g.boss ? "bosses" : "stages/sankei", g.state !== "play");
+    if (g.state === "play") music.mix.stage(g);
+  }
   music.track =
     g.state === "win"
       ? 5
@@ -663,7 +761,7 @@ field.tick = (ms) => {
     elapsed = 0;
     if (g.state === "win" || g.state === "loss") {
       ending += ms;
-      if (ending >= 800) {
+      if (ending >= (g.state === "win" && save.options.dissolve ? 1440 : 800)) {
         end();
         show("end");
       }

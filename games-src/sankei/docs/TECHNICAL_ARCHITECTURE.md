@@ -1,4 +1,13 @@
-# Arquitetura de Cherno Survivals 0.7.0
+# Arquitetura de Cherno Survivals 0.8.0
+
+- `src/core/run.ts` emite as confirmações de combate. `src/impact/` mantém as reações transitórias. `src/scenes/field.ts` projeta deslocamentos e animações, agrupa avisos sobrepostos e conserva o estado físico dos inimigos. Veja [impactos](COMBAT_IMPACT_SYSTEM.md).
+- `src/audio/catalog.js` alimenta o scanner, os eventos e o Studio. O [mixer](AUDIO_SYSTEM.md) limita vozes concorrentes e a retenção de amostras. `vite.config.ts` separa a consulta local da lista de distribuição.
+- `src/hall/client.js` monta um resumo por identificador de habilidade, autentica e chama `public.survivors`. `src/hall/panel.js` cuida das consultas, do apelido e do recibo. O cliente carrega a biblioteca de autenticação sob demanda. A credencial anônima fica em armazenamento separado por host. O perfil continua no esquema 8, com valores padrão para novas preferências.
+- `supabase/migrations/` instala o esquema privado e o catálogo da temporada. `tools/hall-catalog.mjs` permite comparar regras com o jogo. Os testes usam PostgreSQL local com identidades simuladas. Nenhuma dependência do banco da Wiki. Veja [instalação](RANKING_SETUP.md) e [limites de confiança](RANKING_SECURITY.md).
+
+---
+
+## Histórico · Arquitetura de Cherno Survivals 0.7.0
 
 - `src/data/storm.ts` relaciona índices compartilhados às manifestações. `src/combat/storm.js` calcula a ficha, o tempo restante e os eventos. `src/effects/storm.js` desenha os efeitos. A camada visual não decide dano.
 - `src/core/run.ts` conserva a jornada e a fila. Os atalhos da tela ativa em `src/main.ts` têm prioridade sobre os comandos de combate. Enquanto a janela de retorno aguarda confirmação, não avance timers por relógio de parede.

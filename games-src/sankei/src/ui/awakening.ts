@@ -27,6 +27,7 @@ export function difficulty(
   index: number,
   details = false,
   turbo = false,
+  competitive = false,
 ) {
   const q = tiers[index];
   if (details)
@@ -59,7 +60,7 @@ export function difficulty(
     );
   return panel(
     "Escolha de dificuldade",
-    `<div class="center"><small>${roster[id].name} &nbsp; ◆ &nbsp; SANTUÁRIO DA LUA CARMESIM</small></div><div class="path-tabs modes">${["Normal", "Turbo"].map((m, i) => `<button data-act="mode${i}" aria-pressed="${turbo === !!i}">${icon(i ? "Wind" : "Timer")}<b>${m}</b> · Chefe aos ${i ? 10 : 20} min · ${i ? 50 : 100}% de jade</button>`).join("")}</div><div class="tiers">${tiers
+    `<div class="center"><small>${roster[id].name} &nbsp; ◆ &nbsp; SANTUÁRIO DA LUA CARMESIM</small></div><div class="hall-setting"><button aria-pressed="${competitive}" data-act="competition">${competitive ? "Competitivo · sem bênçãos" : "Livre · bênçãos permitidas"}</button> Alterar categoria antes da jornada · Validação básica</div><div class="path-tabs modes">${["Normal", "Turbo"].map((m, i) => `<button data-act="mode${i}" aria-pressed="${turbo === !!i}">${icon(i ? "Wind" : "Timer")}<b>${m}</b> · Chefe aos ${i ? 10 : 20} min · ${i ? 50 : 100}% de jade</button>`).join("")}</div><div class="tiers">${tiers
       .map((d, k) => {
         const r = s.records[recordKey(roster[id].id, k, undefined, turbo)];
         return `<button data-act="tier${k}" class="rank" style="--hue:${d.color}" aria-pressed="${index === k}"><small>${d.subtitle}</small>${seal(k)}<b>${d.name}</b><em>${d.quote}</em><span>${d.trait}</span><strong>${(d.jade * (turbo ? 0.5 : 1)).toLocaleString("pt-BR", { minimumFractionDigits: 2 }).replace(".", ",")}× Jade</strong><span>${r?.wins ? "✦ Concluído" : "Recorde"} · ${r ? clock(r.time) : "—"}</span><small>${index === k ? "◆ Selecionada" : k === 1 ? "Recomendada" : "◇"}</small></button>`;

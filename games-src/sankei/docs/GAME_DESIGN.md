@@ -1,4 +1,18 @@
-# Cherno Survivals 0.7.0 · The Crimson Awakening
+# Cherno Survivals 0.8.0 · Hall of Legends
+
+## Uma jornada, dois destinos
+
+A categoria Livre permite as bênçãos da conta. Competitivo suspende seus bônus durante a jornada. A escolha acontece antes da partida e acompanha a sessão. Uma jornada offline conserva progressão, conquistas e recordes locais. A consulta ao Salão e o envio são opcionais.
+
+Na tela de resultados, escolha Registrar no Ranking. No primeiro envio, escolha um apelido de 3 a 24 caracteres, inclusive letras acentuadas. Homônimos são possíveis. Agora não mantém o resultado apenas no perfil local. É possível mudar o apelido em Configurações. Se o envio falhar com uma sessão válida, tente novamente antes de sair da tela. O Salão permite filtrar partidas, localizar o recorde da própria conta e abrir uma linha para inspecionar habilidades, evoluções, melhorias e banimentos. A descoberta da forma secreta continua vinculada ao perfil.
+
+## Leitura de combate
+
+O alvo sinaliza a direção e a força do golpe com recuo e oscilação. Faíscas, traços ou fragmentos identificam o elemento. O crítico recebe destaque próprio. A silhueta se dispersa após a eliminação. As respostas visuais e o mixer são personalizáveis. Consulte [impactos](COMBAT_IMPACT_SYSTEM.md), [mortes](ENEMY_DEATH_STANDARD.md) e [áudio](AUDIO_CUSTOMIZATION_GUIDE.md).
+
+---
+
+## Histórico · Cherno Survivals 0.7.0 · The Crimson Awakening
 
 Sankei — Blood Moon é a primeira ambientação. Kimi entra no elenco inicial. Com a carga cheia, o jogador escolhe entre continuar a controlar grupos a distância ou despertar Akane para romper o cerco de perto. A HUD sinaliza a duração restante. O retorno automático devolve o controle a Kimi. As cartas, a evolução por baú e a Ascensão são compartilhadas. Consulte as [regras da transformação](CRIMSON_AWAKENING.md).
 
